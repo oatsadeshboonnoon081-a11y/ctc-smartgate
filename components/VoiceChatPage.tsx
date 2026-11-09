@@ -417,7 +417,7 @@ export default function VoiceChatPage() {
       <div aria-hidden="true" className="voice-chat-page-glow voice-chat-page-glow--two" />
       <div className="relative mx-auto max-w-6xl">
         <header className="mb-6 text-center sm:mb-8">
-          <p className="inline-flex items-center gap-2 rounded-full border border-brand/10 bg-white/85 px-4 py-1.5 text-xs font-bold tracking-wide text-brand shadow-sm">
+          <p className="inline-flex items-center gap-2 rounded-full border border-accent/30 bg-accent/10 px-4 py-1.5 text-xs font-bold tracking-wide text-accent">
             <span aria-hidden="true">🎙️</span>
             ผู้ช่วยประชาสัมพันธ์ออนไลน์
           </p>
@@ -515,7 +515,7 @@ export default function VoiceChatPage() {
           </section>
 
           <section className="flex min-h-[580px] flex-col overflow-hidden rounded-3xl border border-border-subtle bg-white shadow-xl shadow-brand-dark/5 lg:sticky lg:top-5">
-            <div className="flex items-center justify-between gap-3 border-b border-border-subtle bg-white px-4 py-4 sm:px-5">
+            <div className="flex items-center justify-between gap-3 border-b border-border-subtle bg-white/5 px-4 py-4 sm:px-5">
               <div className="flex min-w-0 items-center gap-3">
                 <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-brand to-brand-light text-xl text-white shadow-md shadow-brand/20">
                   🤖
@@ -530,7 +530,7 @@ export default function VoiceChatPage() {
               </span>
             </div>
 
-            <div ref={scrollRef} className="flex-1 space-y-4 overflow-y-auto bg-gradient-to-b from-surface/50 to-white p-4 sm:p-5" aria-live="polite">
+            <div ref={scrollRef} className="flex-1 space-y-4 overflow-y-auto bg-gradient-to-b from-surface/50 to-transparent p-4 sm:p-5" aria-live="polite">
               {messages.map((message, index) => (
                 <article
                   key={`${index}-${message.role}`}
@@ -578,7 +578,7 @@ export default function VoiceChatPage() {
                           href={result.href}
                           className="flex gap-3 rounded-xl border border-border-subtle bg-surface/60 p-3 transition-colors hover:border-brand/50 hover:bg-surface"
                         >
-                          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-xl shadow-sm">
+                          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/10 text-xl">
                             {result.icon}
                           </span>
                           <span>
@@ -617,7 +617,7 @@ export default function VoiceChatPage() {
                         key={question}
                         type="button"
                         onClick={() => setInput(question)}
-                        className="rounded-full border border-brand/15 bg-white px-3 py-2 text-xs font-semibold text-brand-dark transition-colors hover:border-brand/40 hover:bg-surface"
+                        className="rounded-full border border-white/15 bg-white/5 px-3 py-2 text-xs font-semibold text-foreground transition-colors hover:border-accent/50 hover:text-accent"
                       >
                         {question}
                       </button>
@@ -627,9 +627,9 @@ export default function VoiceChatPage() {
               )}
             </div>
 
-            <form onSubmit={handleTextSubmit} className="border-t border-border-subtle bg-white p-3 sm:p-4">
+            <form onSubmit={handleTextSubmit} className="border-t border-border-subtle bg-white/5 p-3 sm:p-4">
               <label htmlFor="voice-chat-input" className="sr-only">พิมพ์คำถาม</label>
-              <div className="flex items-center gap-2 rounded-2xl border border-border-subtle bg-surface/50 p-1.5 pl-3 transition-colors focus-within:border-brand/50 focus-within:bg-white">
+              <div className="flex items-center gap-2 rounded-2xl border border-border-subtle bg-surface/50 p-1.5 pl-3 transition-colors focus-within:border-accent/50 focus-within:bg-surface">
                 <input
                   id="voice-chat-input"
                   value={input}

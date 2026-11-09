@@ -158,7 +158,7 @@ export default function Navbar({
           })}
           <Link
             href="/admission"
-            className="button-motion new-year-cta ml-2 whitespace-nowrap rounded-full bg-brand px-4 py-2 text-sm font-semibold text-white shadow-md shadow-brand/30 transition-transform hover:scale-105 hover:bg-brand-light"
+            className="apply-cta ml-2 inline-flex items-center whitespace-nowrap rounded-full px-5 py-2.5 text-sm font-extrabold xl:text-base"
           >
             ✨ สมัครเรียน
           </Link>
@@ -230,7 +230,7 @@ export default function Navbar({
                 <Link
                   href="/admission"
                   onClick={closeMobile}
-                  className="button-motion new-year-cta mt-2 block rounded-full bg-brand px-3 py-2.5 text-center text-sm font-semibold text-white"
+                  className="apply-cta mt-3 flex justify-center rounded-full px-3 py-3 text-base font-extrabold"
                 >
                   ✨ สมัครเรียน
                 </Link>

@@ -79,9 +79,9 @@ export default function ExecutivesPage() {
   const [director, ...deputies] = executives;
 
   return (
-    <div className="relative isolate overflow-hidden bg-gradient-to-b from-white via-surface/50 to-white">
-      <div aria-hidden="true" className="pointer-events-none absolute -left-24 top-40 h-72 w-72 rounded-full bg-sky-100/70 blur-3xl" />
-      <div aria-hidden="true" className="pointer-events-none absolute -right-24 top-[32rem] h-80 w-80 rounded-full bg-blue-100/60 blur-3xl" />
+    <div className="relative isolate overflow-hidden">
+      <div aria-hidden="true" className="pointer-events-none absolute -left-24 top-40 h-72 w-72 rounded-full bg-sky-400/10 blur-3xl" />
+      <div aria-hidden="true" className="pointer-events-none absolute -right-24 top-[32rem] h-80 w-80 rounded-full bg-accent/10 blur-3xl" />
 
       <div className="relative mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16">
         <ScrollReveal>

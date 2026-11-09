@@ -54,6 +54,25 @@ export default function SiteMotion() {
     };
   }, [pathname]);
 
+  // ระหว่างเลื่อนหน้า ใส่ html.is-scrolling เพื่อหยุดเอฟเฟกต์ตกแต่งชั่วคราว (หิมะ ดาว ไฟประดับ ฯลฯ)
+  // ให้การ์ดจอเหลือแรงไว้เลื่อนหน้า — หยุดเลื่อน 180ms แล้วเล่นต่อ (ดู globals.css)
+  // วัดแล้ว (CPU ช้าลง 4 เท่า): เลื่อนหน้าแรกได้ ~100 → ~127 fps
+  useEffect(() => {
+    const root = document.documentElement;
+    let idleTimer = 0;
+    const onScroll = () => {
+      if (!root.classList.contains("is-scrolling")) root.classList.add("is-scrolling");
+      window.clearTimeout(idleTimer);
+      idleTimer = window.setTimeout(() => root.classList.remove("is-scrolling"), 180);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.clearTimeout(idleTimer);
+      root.classList.remove("is-scrolling");
+    };
+  }, []);
+
   useEffect(() => {
     const main = document.querySelector<HTMLElement>("#site-main");
     if (!main || pathname.startsWith("/admin/print")) return;

@@ -170,7 +170,7 @@ export default function ChatWidget({ defaultOpen = false }: { defaultOpen?: bool
   return (
     <div className="fixed bottom-4 right-4 z-50 flex flex-col items-end sm:bottom-6 sm:right-6 print:hidden">
       {open && (
-        <div className="mb-3 flex h-[70vh] max-h-[560px] w-[92vw] max-w-sm flex-col overflow-hidden rounded-2xl border border-border-subtle bg-white shadow-2xl">
+        <div className="mb-3 flex h-[70vh] max-h-[560px] w-[92vw] max-w-sm flex-col overflow-hidden rounded-2xl border border-accent/30 bg-[#0d2240] shadow-2xl shadow-black/40">
           <div className="flex items-center justify-between bg-gradient-to-r from-brand to-brand-light px-4 py-3 text-white">
             <div className="flex items-center gap-2">
               <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/20 text-lg">🤖</span>
@@ -191,14 +191,14 @@ export default function ChatWidget({ defaultOpen = false }: { defaultOpen?: bool
             </button>
           </div>
 
-          <div ref={scrollRef} className="flex-1 space-y-3 overflow-y-auto bg-surface px-3 py-4">
+          <div ref={scrollRef} className="flex-1 space-y-3 overflow-y-auto bg-brand-dark px-3 py-4">
             {messages.map((m, i) => (
               <div key={i} className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
                 <div
                   className={`max-w-[85%] whitespace-pre-wrap rounded-2xl px-3 py-2 text-sm leading-relaxed shadow-sm ${
                     m.role === "user"
                       ? "bg-gradient-to-br from-brand to-brand-light text-white"
-                      : "border border-border-subtle bg-white text-foreground"
+                      : "border border-border-subtle bg-surface text-foreground"
                   }`}
                 >
                   {m.content || (isStreaming && i === messages.length - 1 ? "กำลังพิมพ์..." : "")}
@@ -212,7 +212,7 @@ export default function ChatWidget({ defaultOpen = false }: { defaultOpen?: bool
                               href={source.href}
                               target={source.href.startsWith("http") ? "_blank" : undefined}
                               rel={source.href.startsWith("http") ? "noopener noreferrer" : undefined}
-                              className="text-xs font-medium text-brand underline underline-offset-2"
+                              className="text-xs font-medium text-sky-300 underline underline-offset-2"
                             >
                               {source.title}
                             </a>
@@ -227,28 +227,28 @@ export default function ChatWidget({ defaultOpen = false }: { defaultOpen?: bool
                       <button
                         type="button"
                         onClick={() => toggleSpeech(i, m.content)}
-                        className="mt-2 block text-xs font-semibold text-brand hover:underline"
+                        className="mt-2 block text-xs font-semibold text-sky-300 hover:underline"
                         aria-label={speakingMessage === i ? "หยุดอ่านคำตอบ" : "อ่านคำตอบออกเสียง"}
                       >
                         {speakingMessage === i ? "หยุดอ่าน ■" : "🔊 อ่านออกเสียง"}
                       </button>
                     )}
                   {m.role === "assistant" && speechError?.index === i && (
-                    <p role="alert" className="mt-2 text-xs text-red-600">{speechError.message}</p>
+                    <p role="alert" className="mt-2 text-xs text-red-300">{speechError.message}</p>
                   )}
                 </div>
               </div>
             ))}
           </div>
 
-          <div className="flex items-end gap-2 border-t border-border-subtle bg-white p-2">
+          <div className="flex items-end gap-2 border-t border-border-subtle bg-[#0d2240] p-2">
             <textarea
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={onKeyDown}
               rows={1}
               placeholder="พิมพ์คำถาม เช่น สาขาไอทีเรียนอะไรบ้าง"
-              className="max-h-24 flex-1 resize-none rounded-xl border border-border-subtle px-3 py-2 text-sm outline-none focus:border-brand"
+              className="max-h-24 flex-1 resize-none rounded-xl border border-border-subtle bg-surface px-3 py-2 text-sm text-foreground outline-none placeholder:text-foreground/50 focus:border-accent"
             />
             <button
               type="button"

@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AdmissionTimeline } from "@/components/AdmissionCountdown";
+import ApplyButton from "@/components/ApplyButton";
 import PageHeader from "@/components/PageHeader";
-import { ADMISSION_APPLY_URL } from "@/lib/links";
 import { admission, college, getAdmissionQuotaTotals } from "@/lib/college-data";
 
 export const metadata: Metadata = {
@@ -19,22 +19,28 @@ export default function AdmissionPage() {
         eyebrow={`ปีการศึกษา ${admission.academicYear}`}
         title="การรับสมัครนักเรียน นักศึกษา"
         description={`ตรวจสอบรอบรับสมัคร คุณสมบัติ เอกสาร และขั้นตอนการสมัครเรียนที่ ${college.name}`}
+      />
+
+      {/* กล่องสมัครเรียน — จุดที่เด่นที่สุดของหน้า */}
+      <section
+        aria-labelledby="apply-heading"
+        className="apply-panel mt-10 flex flex-col items-center gap-5 rounded-3xl border-2 border-accent/60 p-6 text-center sm:p-10"
       >
-        <a
-          href={ADMISSION_APPLY_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="button-motion rounded-full bg-white px-6 py-3 text-sm font-semibold text-brand-dark shadow-lg"
-        >
-          📝 สมัครเรียนออนไลน์ (ระบบ สอศ.) ↗
-        </a>
-        <Link
-          href="/programs"
-          className="button-motion rounded-full border border-white/25 px-6 py-3 text-sm font-semibold text-white hover:bg-white/10"
-        >
-          ดูสาขาที่เปิดรับ
-        </Link>
-      </PageHeader>
+        <div>
+          <p className="text-sm font-bold tracking-wide text-accent">🔥 เปิดรับสมัครแล้ว · ปีการศึกษา {admission.academicYear}</p>
+          <h2 id="apply-heading" className="mt-2 text-2xl font-extrabold text-brand-dark sm:text-3xl">
+            พร้อมแล้ว? สมัครเรียนออนไลน์ได้เลย
+          </h2>
+        </div>
+        <ApplyButton size="lg" />
+        <p className="max-w-xl text-sm leading-6 text-foreground/70">
+          สมัครผ่านระบบรับสมัครของสำนักงานคณะกรรมการการอาชีวศึกษา (สอศ.) แล้วเลือก <strong className="text-brand-dark">{college.name}</strong>
+          {" "}· ยังไม่แน่ใจว่าจะเรียนสาขาไหน?{" "}
+          <Link href="/quiz" className="font-semibold text-sky-300 hover:underline">ทำแบบทดสอบหาสาขา</Link>
+          {" "}หรือ{" "}
+          <Link href="/programs" className="font-semibold text-sky-300 hover:underline">ดูสาขาที่เปิดรับ</Link>
+        </p>
+      </section>
 
       <dl className="mt-10 grid grid-cols-3 gap-3 sm:gap-5">
         {[
@@ -116,14 +122,7 @@ export default function AdmissionPage() {
             หรือถาม &ldquo;น้องเทคนิค&rdquo; ผู้ช่วย AI ของวิทยาลัย ที่ไอคอนแชทมุมขวาล่าง
           </p>
         </div>
-        <a
-          href={ADMISSION_APPLY_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="button-motion shrink-0 rounded-full bg-white px-6 py-3 text-center text-sm font-semibold text-brand-dark shadow-md"
-        >
-          สมัครเรียนออนไลน์ ↗
-        </a>
+        <ApplyButton className="shrink-0" />
       </div>
     </div>
   );
