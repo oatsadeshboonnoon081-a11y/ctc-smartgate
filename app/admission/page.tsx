@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { AdmissionTimeline } from "@/components/AdmissionCountdown";
 import PageHeader from "@/components/PageHeader";
+import { ADMISSION_APPLY_URL } from "@/lib/links";
 import { admission, college, getAdmissionQuotaTotals } from "@/lib/college-data";
 
 export const metadata: Metadata = {
@@ -19,12 +20,14 @@ export default function AdmissionPage() {
         title="การรับสมัครนักเรียน นักศึกษา"
         description={`ตรวจสอบรอบรับสมัคร คุณสมบัติ เอกสาร และขั้นตอนการสมัครเรียนที่ ${college.name}`}
       >
-        <Link
-          href="/admission/apply"
+        <a
+          href={ADMISSION_APPLY_URL}
+          target="_blank"
+          rel="noopener noreferrer"
           className="button-motion rounded-full bg-white px-6 py-3 text-sm font-semibold text-brand-dark shadow-lg"
         >
-          📝 กรอกใบสมัครออนไลน์
-        </Link>
+          📝 สมัครเรียนออนไลน์ (ระบบ สอศ.) ↗
+        </a>
         <Link
           href="/programs"
           className="button-motion rounded-full border border-white/25 px-6 py-3 text-sm font-semibold text-white hover:bg-white/10"
@@ -113,12 +116,14 @@ export default function AdmissionPage() {
             หรือถาม &ldquo;น้องเทคนิค&rdquo; ผู้ช่วย AI ของวิทยาลัย ที่ไอคอนแชทมุมขวาล่าง
           </p>
         </div>
-        <Link
-          href="/admission/apply"
+        <a
+          href={ADMISSION_APPLY_URL}
+          target="_blank"
+          rel="noopener noreferrer"
           className="button-motion shrink-0 rounded-full bg-white px-6 py-3 text-center text-sm font-semibold text-brand-dark shadow-md"
         >
-          กรอกใบสมัคร →
-        </Link>
+          สมัครเรียนออนไลน์ ↗
+        </a>
       </div>
     </div>
   );

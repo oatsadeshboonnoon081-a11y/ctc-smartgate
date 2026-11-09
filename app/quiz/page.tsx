@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import PageHeader from "@/components/PageHeader";
+import { ADMISSION_APPLY_URL } from "@/lib/links";
 import { college } from "@/lib/college-data";
 import {
   LEVEL_QUESTION,
@@ -195,12 +196,14 @@ function QuizResults({ answers }: { answers: QuizAnswers }) {
                 ดูรายละเอียดสาขา →
               </Link>
               {result.openForLevel && (
-                <Link
-                  href="/admission/apply"
+                <a
+                  href={ADMISSION_APPLY_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="button-motion rounded-full bg-accent px-5 py-2.5 text-sm font-bold text-[#10233e]"
                 >
-                  📝 สมัครสาขานี้
-                </Link>
+                  📝 สมัครสาขานี้ ↗
+                </a>
               )}
             </div>
           </li>

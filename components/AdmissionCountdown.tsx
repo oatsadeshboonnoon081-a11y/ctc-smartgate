@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useSyncExternalStore } from "react";
 import { admissionRounds, type AdmissionRound } from "@/lib/admission-rounds";
+import { ADMISSION_APPLY_URL } from "@/lib/links";
 
 /*
  * นับถอยหลังรอบรับสมัคร — หน้าเว็บสร้างไว้ล่วงหน้า (static) จึงต้องคำนวณ "วันนี้" ฝั่งเบราว์เซอร์
@@ -90,9 +91,14 @@ export function AdmissionCountdownBanner() {
     >
       <div aria-live="polite">{headline}</div>
       <div className="flex shrink-0 flex-wrap gap-2">
-        <Link href="/admission/apply" className="button-motion rounded-full bg-accent px-5 py-2.5 text-sm font-bold text-[#10233e]">
-          📝 สมัครเรียน
-        </Link>
+        <a
+          href={ADMISSION_APPLY_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="button-motion rounded-full bg-accent px-5 py-2.5 text-sm font-bold text-[#10233e]"
+        >
+          📝 สมัครเรียน ↗
+        </a>
         <Link href="/admission" className="button-motion rounded-full border border-white/25 px-5 py-2.5 text-sm font-semibold text-white hover:bg-white/10">
           ดูกำหนดการ
         </Link>

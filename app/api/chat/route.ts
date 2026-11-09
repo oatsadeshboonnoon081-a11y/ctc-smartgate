@@ -5,6 +5,7 @@ import {
   getRelevantPrograms,
   news,
 } from "@/lib/college-data";
+import { ADMISSION_APPLY_URL } from "@/lib/links";
 
 export const runtime = "nodejs";
 
@@ -41,6 +42,7 @@ function getChatSources(query: string): ChatSource[] {
 
   if (/สมัคร|รับสมัคร|รับกี่คน|จำนวนรับ|เปิดรับ|รับไหม|คุณสมบัติ|เอกสาร|โควตา|รายงานตัว|ปวช|ปวส/.test(normalizedQuery)) {
     addSource("ข้อมูลการรับสมัครในเว็บไซต์นี้", "/admission");
+    addSource("สมัครเรียนออนไลน์ (ระบบรับสมัคร สอศ.)", ADMISSION_APPLY_URL);
     addSource("ประกาศรับสมัครจากวิทยาลัย", "https://www.ccollege.ac.th/join");
   }
 
