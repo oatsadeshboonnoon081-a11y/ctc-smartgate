@@ -1,12 +1,14 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 
 const DISMISSED_KEY = "ctc-announcement-popup-dismissed-2026";
 
 export default function WelcomePopup() {
   const [visible, setVisible] = useState(false);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (window.sessionStorage.getItem(DISMISSED_KEY)) return;
@@ -30,6 +32,8 @@ export default function WelcomePopup() {
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     window.addEventListener("keydown", handleKeyDown);
+    // โฟกัสปุ่มปิดโดยไม่ให้เบราว์เซอร์เลื่อนหน้า (autoFocus เคยทำให้หน้ากระโดดไปกลางเว็บ)
+    closeButtonRef.current?.focus({ preventScroll: true });
 
     return () => {
       document.body.style.overflow = previousOverflow;
@@ -39,7 +43,9 @@ export default function WelcomePopup() {
 
   if (!visible) return null;
 
-  return (
+  // render ใต้ <body> โดยตรง: ถ้าอยู่ใน #site-main ซึ่งมี transform/filter ระหว่างเอฟเฟกต์เปิดหน้า
+  // position: fixed จะไปยึดกับ #site-main แทนหน้าจอ ป๊อปอัปจะไปลอยกลางเว็บและดึงหน้าเลื่อนตาม
+  return createPortal(
     <div
       className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-black/75 p-3 backdrop-blur-sm sm:p-6 print:hidden"
       onClick={dismiss}
@@ -62,14 +68,15 @@ export default function WelcomePopup() {
           />
         </div>
         <button
+          ref={closeButtonRef}
           type="button"
           onClick={dismiss}
-          autoFocus
           className="mt-3 w-full rounded-full bg-gradient-to-r from-brand to-brand-light px-6 py-3 text-base font-bold text-white shadow-md transition-transform hover:scale-[1.01] sm:mt-4 sm:w-auto sm:min-w-48"
         >
           ปิดประกาศและเข้าเว็บไซต์
         </button>
       </section>
-    </div>
+    </div>,
+    document.body,
   );
 }
