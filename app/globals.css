@@ -2482,3 +2482,24 @@ button:focus-visible,
     animation-play-state: paused;
   }
 }
+
+/* กล่องนับถอยหลังหน้าแรก (AdmissionCountdownBanner) */
+@layer site {
+  .countdown-hero {
+    background: #0d2240;
+    background:
+      radial-gradient(ellipse at 15% 0%, rgba(241, 203, 117, 0.28), transparent 60%),
+      radial-gradient(ellipse at 100% 100%, rgba(125, 211, 252, 0.14), transparent 55%),
+      linear-gradient(150deg, #133a6b 0%, #0b2140 55%, #081a33 100%);
+    box-shadow:
+      0 0 0 4px rgba(241, 203, 117, 0.12),
+      0 24px 70px rgba(0, 0, 0, 0.4),
+      0 0 60px rgba(241, 203, 117, 0.18);
+  }
+
+  .countdown-box {
+    background: #f1cb75;
+    background: linear-gradient(160deg, #ffe7a3 0%, #f1cb75 55%, #e3a93c 100%);
+    box-shadow: 0 8px 22px rgba(241, 203, 117, 0.3), inset 0 1px rgba(255, 255, 255, 0.6);
+  }
+}

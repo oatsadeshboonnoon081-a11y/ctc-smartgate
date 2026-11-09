@@ -18,6 +18,11 @@ export default function HomePage() {
       <section aria-label="ข่าวประชาสัมพันธ์จากวิทยาลัย">
         <ImageSlideshow slides={promoSlides} />
       </section>
+
+      {/* นับถอยหลังรอบรับสมัคร — สิ่งแรกที่เห็นใต้สไลด์ */}
+      <div className="mx-auto max-w-6xl px-4 pt-6 sm:px-6 sm:pt-8">
+        <AdmissionCountdownBanner />
+      </div>
       <nav aria-label="ทางลัดหน้าแรก" className="mx-auto grid max-w-6xl gap-3 px-4 py-5 sm:grid-cols-3 sm:px-6">
         {[
           {
@@ -59,9 +64,6 @@ export default function HomePage() {
         ))}
       </nav>
 
-      <div className="mx-auto max-w-6xl px-4 pb-6 sm:px-6">
-        <AdmissionCountdownBanner />
-      </div>
 
       <section className="relative isolate overflow-hidden bg-brand-dark text-white">
         <Image

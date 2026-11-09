@@ -38,63 +38,97 @@ const STATUS_LABEL: Record<Status, string> = {
   closed: "ปิดรับแล้ว",
 };
 
+// นาฬิกานับถอยหลังเดินทุกวินาที (ใช้เฉพาะกล่องใหญ่หน้าแรก)
+function subscribeSeconds(onChange: () => void) {
+  const timer = window.setInterval(onChange, 1000);
+  return () => window.clearInterval(timer);
+}
+const getNowSeconds = () => Math.floor(Date.now() / 1000) * 1000;
+
+function splitDuration(ms: number) {
+  const total = Math.max(0, Math.floor(ms / 1000));
+  return {
+    days: Math.floor(total / 86400),
+    hours: Math.floor((total % 86400) / 3600),
+    minutes: Math.floor((total % 3600) / 60),
+    seconds: total % 60,
+  };
+}
+
+const pad = (n: number) => String(n).padStart(2, "0");
+
+function TimeBox({ value, label }: { value: string; label: string }) {
+  return (
+    <div className="countdown-box flex min-w-0 flex-1 flex-col items-center rounded-2xl px-1 py-3 sm:px-3 sm:py-4">
+      <span className="text-3xl font-extrabold leading-none tabular-nums text-[#10233e] sm:text-5xl lg:text-6xl">{value}</span>
+      <span className="mt-1.5 text-[11px] font-bold text-[#10233e]/75 sm:text-sm">{label}</span>
+    </div>
+  );
+}
+
 export function AdmissionCountdownBanner() {
-  const now = useSyncExternalStore(subscribe, getNow, getServerNow);
+  const now = useSyncExternalStore(subscribeSeconds, getNowSeconds, getServerNow);
   const current = now === null ? null : admissionRounds.find((round) => roundStatus(round, now) !== "closed");
   const status = current && now !== null ? roundStatus(current, now) : null;
+  const target = current && status ? (status === "open" ? current.closes : (current.opens as string)) : null;
+  const left = target && now !== null ? splitDuration(Date.parse(target) - now) : null;
+  const lastDay = status === "open" && left !== null && left.days === 0;
 
-  let headline: React.ReactNode;
+  let eyebrow: string;
+  let title: string;
   if (now === null) {
-    headline = (
-      <>
-        <span className="block text-lg font-bold text-brand-dark sm:text-xl">เปิดรับสมัครรอบโควตา ปีการศึกษา 2570</span>
-        <span className="mt-1 block text-sm text-foreground/70">
-          {admissionRounds.map((round) => `${round.name} ${round.label}`).join(" · ")}
-        </span>
-      </>
-    );
+    eyebrow = "📅 กำหนดการรับสมัคร";
+    title = "เปิดรับสมัครรอบโควตา ปีการศึกษา 2570";
   } else if (!current || !status) {
-    headline = (
-      <>
-        <span className="block text-lg font-bold text-brand-dark sm:text-xl">รอบโควตาปีการศึกษา 2570 ปิดรับแล้ว</span>
-        <span className="mt-1 block text-sm text-foreground/70">ติดตามประกาศรอบทั่วไปจากวิทยาลัย</span>
-      </>
-    );
+    eyebrow = "📅 กำหนดการรับสมัคร";
+    title = "รอบโควตาปีการศึกษา 2570 ปิดรับแล้ว";
+  } else if (status === "open") {
+    eyebrow = lastDay ? "⏰ วันสุดท้ายแล้ว! รีบสมัครเลย" : "🔥 เปิดรับสมัครอยู่ตอนนี้";
+    title = `${current.name} ปิดรับสมัครใน`;
   } else {
-    const target = status === "open" ? current.closes : (current.opens as string);
-    const days = daysUntil(target, now);
-    headline = (
-      <span className="flex items-center gap-4">
-        <span className="countdown-number flex h-16 w-16 shrink-0 flex-col items-center justify-center rounded-2xl bg-accent text-[#10233e] sm:h-20 sm:w-20">
-          <span className="text-2xl font-extrabold leading-none tabular-nums sm:text-3xl">{days}</span>
-          <span className="mt-0.5 text-[10px] font-bold">วัน</span>
-        </span>
-        <span>
-          <span className="block text-xs font-bold tracking-wide text-accent">
-            {status === "open" ? (days <= 1 ? "⏰ วันสุดท้าย!" : "🔥 เปิดรับสมัครอยู่ตอนนี้") : "📅 เร็ว ๆ นี้"}
-          </span>
-          <span className="mt-1 block text-lg font-bold text-brand-dark sm:text-xl">
-            {status === "open" ? `${current.name} ปิดรับในอีก ${days} วัน` : `${current.name} จะเปิดในอีก ${days} วัน`}
-          </span>
-          <span className="block text-sm text-foreground/70">
-            {current.name} · {current.label} (ตามร่างประกาศ)
-          </span>
-        </span>
-      </span>
-    );
+    eyebrow = "📅 เร็ว ๆ นี้";
+    title = `${current.name} จะเปิดรับสมัครใน`;
   }
 
   return (
-    <section
-      aria-label="กำหนดการรับสมัคร"
-      className="flex flex-col gap-4 rounded-2xl border border-accent/30 bg-gradient-to-r from-accent/10 via-surface/60 to-surface/30 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6"
-    >
-      <div aria-live="polite">{headline}</div>
-      <div className="flex shrink-0 flex-wrap gap-2">
-        <ApplyButton label="สมัครเรียนเลย" />
-        <Link href="/admission" className="button-motion rounded-full border border-white/25 px-5 py-2.5 text-sm font-semibold text-white hover:bg-white/10">
-          ดูกำหนดการ
-        </Link>
+    <section aria-labelledby="countdown-title" className="countdown-hero relative overflow-hidden rounded-3xl border-2 border-accent/70 p-5 sm:p-8 lg:p-10">
+      <div className="relative grid items-center gap-6 lg:grid-cols-[1.35fr_1fr] lg:gap-10">
+        <div>
+          <p className="text-sm font-extrabold tracking-wide text-accent sm:text-base">{eyebrow}</p>
+          <h2 id="countdown-title" className="mt-1 text-2xl font-extrabold text-brand-dark sm:text-3xl">{title}</h2>
+
+          {left ? (
+            <div role="timer" aria-live="off" className="mt-5 flex items-stretch gap-1.5 sm:gap-3">
+              <TimeBox value={String(left.days)} label="วัน" />
+              <span aria-hidden="true" className="self-center text-2xl font-extrabold text-accent sm:text-4xl">:</span>
+              <TimeBox value={pad(left.hours)} label="ชั่วโมง" />
+              <span aria-hidden="true" className="self-center text-2xl font-extrabold text-accent sm:text-4xl">:</span>
+              <TimeBox value={pad(left.minutes)} label="นาที" />
+              <span aria-hidden="true" className="self-center text-2xl font-extrabold text-accent sm:text-4xl">:</span>
+              <TimeBox value={pad(left.seconds)} label="วินาที" />
+            </div>
+          ) : (
+            <p className="mt-4 text-base leading-7 text-foreground/80">
+              {admissionRounds.map((round) => `${round.name} ${round.label}`).join(" · ")}
+            </p>
+          )}
+
+          {current && (
+            <p className="mt-4 text-sm text-foreground/70">
+              {current.name} · {current.label} (ตามร่างประกาศ)
+            </p>
+          )}
+        </div>
+
+        <div className="flex flex-col items-stretch gap-3 sm:items-center lg:items-stretch">
+          <ApplyButton size="lg" label="สมัครเรียนเลย" className="w-full sm:w-auto lg:w-full" />
+          <Link
+            href="/admission"
+            className="button-motion rounded-full border border-white/25 px-6 py-3 text-center text-sm font-semibold text-white hover:bg-white/10"
+          >
+            ดูกำหนดการและเอกสารที่ต้องใช้ →
+          </Link>
+        </div>
       </div>
     </section>
   );
