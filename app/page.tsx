@@ -4,6 +4,7 @@ import AchievementImage from "@/components/AchievementImage";
 import { AdmissionCountdownBanner } from "@/components/AdmissionCountdown";
 import CollegeJourney from "@/components/CollegeJourney";
 import ImageSlideshow from "@/components/ImageSlideshow";
+import ProgramIcon from "@/components/ProgramIcon";
 import ScrollReveal from "@/components/ScrollReveal";
 import WelcomePopup from "@/components/WelcomePopup";
 import { admission, college, programs, promoSlides } from "@/lib/college-data";
@@ -264,9 +265,12 @@ export default function HomePage() {
                 <article className="home-program-card group relative h-full overflow-hidden rounded-2xl border border-white bg-white/90 p-5 shadow-lg shadow-brand-dark/5 backdrop-blur transition-all duration-300 hover:-translate-y-1.5 hover:border-brand/20 hover:shadow-xl">
                   <span aria-hidden="true" className="home-program-card-accent" />
                   <div className="flex items-start justify-between gap-3">
-                    <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-surface to-white text-2xl shadow-sm ring-1 ring-brand/5 transition-transform duration-300 group-hover:scale-110 group-hover:rotate-3">
-                      {program.emoji}
-                    </span>
+                    <ProgramIcon
+                      slug={program.slug}
+                      emoji={program.emoji}
+                      size={48}
+                      className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-surface to-white text-2xl shadow-sm ring-1 ring-brand/5 transition-transform duration-300 group-hover:scale-110 group-hover:rotate-3"
+                    />
                     <span className="rounded-full bg-surface px-2.5 py-1 text-[10px] font-bold text-brand">
                       สาขา {String(index + 1).padStart(2, "0")}
                     </span>

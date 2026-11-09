@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import DepartmentTeachers from "@/components/DepartmentTeachers";
 import PageHeader from "@/components/PageHeader";
+import ProgramIcon from "@/components/ProgramIcon";
 import { college, programGroups, supportDepartments, type DepartmentTeacher } from "@/lib/college-data";
 
 export const metadata: Metadata = {
@@ -105,9 +106,12 @@ export default function TeachersPage() {
               >
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div className="flex items-start gap-4">
-                    <span aria-hidden="true" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white/10 text-2xl">
-                      {section.emoji}
-                    </span>
+                    <ProgramIcon
+                      slug={section.id}
+                      emoji={section.emoji}
+                      size={48}
+                      className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white/10 text-2xl"
+                    />
                     <div>
                       <h3 id={`${section.id}-title`} className="text-lg font-bold text-brand-dark sm:text-xl">
                         {section.name}

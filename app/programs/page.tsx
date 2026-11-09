@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import PageHeader from "@/components/PageHeader";
+import ProgramIcon from "@/components/ProgramIcon";
 import { college, programGroups, programs } from "@/lib/college-data";
 
 export const metadata: Metadata = {
@@ -50,9 +51,12 @@ export default function ProgramsPage() {
                   className="group flex h-full flex-col rounded-2xl border border-border-subtle bg-white p-6 shadow-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand"
                 >
                   <div className="flex items-start gap-3">
-                    <span aria-hidden="true" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-surface text-2xl">
-                      {program.emoji}
-                    </span>
+                    <ProgramIcon
+                      slug={program.slug}
+                      emoji={program.emoji}
+                      size={48}
+                      className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-surface text-2xl"
+                    />
                     <div className="min-w-0">
                       <h3 className="text-lg font-bold leading-snug text-brand-dark">{program.name}</h3>
                       <p className="mt-0.5 text-xs text-foreground/55">{program.department}</p>

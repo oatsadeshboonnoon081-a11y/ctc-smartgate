@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import PageHeader from "@/components/PageHeader";
+import ProgramIcon from "@/components/ProgramIcon";
 import ApplyButton from "@/components/ApplyButton";
 import { college } from "@/lib/college-data";
 import {
@@ -143,9 +144,12 @@ function QuizResults({ answers }: { answers: QuizAnswers }) {
             className={`rounded-3xl border bg-surface/50 p-6 sm:p-8 ${index === 0 ? "border-accent/60 shadow-lg shadow-accent/10" : "border-border-subtle"}`}
           >
             <div className="flex flex-wrap items-start gap-4">
-              <span aria-hidden="true" className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-white/10 text-3xl">
-                {result.program.emoji}
-              </span>
+              <ProgramIcon
+                slug={result.program.slug}
+                emoji={result.program.emoji}
+                size={56}
+                className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-white/10 text-3xl"
+              />
               <div className="min-w-0 flex-1">
                 <p className="text-xs font-bold tracking-wide text-accent">
                   {index === 0 ? "🏆 เหมาะที่สุด" : `อันดับ ${index + 1}`}

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import DepartmentAdmissionTable from "@/components/DepartmentAdmissionTable";
 import DepartmentTeachers from "@/components/DepartmentTeachers";
+import ProgramIcon from "@/components/ProgramIcon";
 import { MEDAL_EMOJI, getAchievementsForProgram } from "@/lib/achievements";
 import { college, programs } from "@/lib/college-data";
 
@@ -64,9 +65,12 @@ export default async function ProgramDetailPage({ params }: ProgramPageProps) {
       <header className="relative mt-6 overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-brand/50 via-surface to-brand-dark p-6 shadow-xl sm:p-10">
         <span aria-hidden="true" className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-accent/10 blur-3xl" />
         <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center">
-          <span aria-hidden="true" className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-white/10 text-4xl ring-1 ring-white/15">
-            {program.emoji}
-          </span>
+          <ProgramIcon
+            slug={program.slug}
+            emoji={program.emoji}
+            size={64}
+            className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-white/10 text-4xl ring-1 ring-white/15"
+          />
           <div>
             <p className="text-sm font-semibold text-accent">{program.department}</p>
             <h1 className="mt-1 text-3xl font-extrabold text-brand-dark sm:text-4xl">{program.name}</h1>
