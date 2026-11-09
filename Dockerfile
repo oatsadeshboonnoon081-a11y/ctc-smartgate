@@ -29,6 +29,10 @@ COPY --from=builder /app/public ./public
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
 
+# โฟลเดอร์ cache รูปที่ย่อแล้ว — docker-compose mount เป็น volume เพื่อไม่ให้หายตอน build ใหม่
+# ต้องสร้างและให้สิทธิ์ nextjs ไว้ก่อน volume ใหม่จะได้สิทธิ์เดียวกันตอนสร้างครั้งแรก
+RUN mkdir -p .next/cache && chown -R nextjs:nodejs .next/cache
+
 USER nextjs
 
 EXPOSE 3000

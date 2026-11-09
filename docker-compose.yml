@@ -65,6 +65,9 @@ services:
     build: .
     ports:
       - "3000:3000"
+    # เก็บ cache รูปที่ Next.js ย่อแล้วไว้ข้าม build — ไม่งั้นหลัง build ทุกครั้งผู้เข้าชมคนแรกจะเห็นรูปช้า/ว่าง
+    volumes:
+      - web_next_cache:/app/.next/cache
     env_file:
       - .env.local
     environment:
@@ -118,5 +121,6 @@ services:
 volumes:
   ollama_data:
   mariadb_data:
+  web_next_cache:
   web_dev_node_modules:
   web_dev_next:
