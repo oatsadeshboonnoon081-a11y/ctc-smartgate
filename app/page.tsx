@@ -67,7 +67,6 @@ export default function HomePage() {
           src="/hero-science-week.webp"
           alt=""
           fill
-          priority
           sizes="100vw"
           className="z-0 object-cover object-center opacity-30"
         />

@@ -92,7 +92,7 @@ export default function Navbar({
             width={40}
             height={40}
             className="h-10 w-10 shrink-0 drop-shadow-sm"
-            priority
+            loading="eager"
           />
           <span className="leading-tight">
             <span className="block text-sm font-semibold text-brand-dark sm:text-base">{collegeName}</span>

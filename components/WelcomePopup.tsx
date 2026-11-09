@@ -62,7 +62,8 @@ export default function WelcomePopup() {
             src="/welcome-college-introduction.jpg"
             alt="ภาพแนะนำวิทยาลัยเทคนิคชัยภูมิและคณะผู้บริหาร"
             fill
-            priority
+            loading="eager"
+            fetchPriority="high"
             sizes="(max-width: 640px) 96vw, 90vw"
             className="object-contain"
           />

@@ -74,6 +74,9 @@ export default function ImageSlideshow({ slides }: { slides: Slide[] }) {
               alt=""
               fill
               sizes="100vw"
+              // พื้นหลังเบลอของสไลด์แรกคือ element ใหญ่สุดบนจอ (LCP) — ใช้ไฟล์เดียวกับรูปหลัก จึงโหลดพร้อมกัน
+              loading={i === 0 ? "eager" : "lazy"}
+              fetchPriority={i === 0 ? "high" : "auto"}
               className="scale-110 object-cover opacity-60 blur-2xl saturate-125 transition-transform duration-1000"
             />
             <div className="absolute inset-0 bg-gradient-to-r from-blue-950/20 via-white/10 to-blue-950/20" />
@@ -81,7 +84,9 @@ export default function ImageSlideshow({ slides }: { slides: Slide[] }) {
               src={slide.src}
               alt={slide.alt}
               fill
-              priority={i === 0}
+              // สไลด์แรกคือรูปใหญ่สุดบนจอแรก (LCP) — Next 16 เลิกใช้ priority แนะนำ fetchPriority แทน
+              loading={i === 0 ? "eager" : "lazy"}
+              fetchPriority={i === 0 ? "high" : "auto"}
               sizes="100vw"
               className={`promo-slide-image object-contain${i === index ? " promo-slide-image-active" : ""}`}
             />

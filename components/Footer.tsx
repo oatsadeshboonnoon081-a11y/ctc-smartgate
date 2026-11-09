@@ -29,7 +29,7 @@ export default function Footer() {
               height={44}
               className="h-11 w-11 shrink-0"
             />
-            <h3 className="text-lg font-semibold">{college.name}</h3>
+            <p className="text-lg font-semibold">{college.name}</p>
           </div>
           <p className="mt-1 text-sm text-white/70">{college.englishName}</p>
           <p className="mt-3 text-sm leading-relaxed text-white/80">📍 {college.address}</p>
@@ -37,9 +37,9 @@ export default function Footer() {
         </div>
 
         <div>
-          <h4 className="text-sm font-semibold uppercase tracking-wide text-white/60">
+          <h2 className="text-sm font-semibold uppercase tracking-wide text-white/60">
             🔗 ลิงก์ด่วน
-          </h4>
+          </h2>
           <ul className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
             {FOOTER_LINKS.map((link) => (
               <li key={link.href}>
@@ -52,9 +52,9 @@ export default function Footer() {
         </div>
 
         <div>
-          <h4 className="text-sm font-semibold uppercase tracking-wide text-white/60">
+          <h2 className="text-sm font-semibold uppercase tracking-wide text-white/60">
             📞 ติดต่อวิทยาลัย
-          </h4>
+          </h2>
           <ul className="mt-3 space-y-2 text-sm text-white/80">
             <li>
               📞{" "}
