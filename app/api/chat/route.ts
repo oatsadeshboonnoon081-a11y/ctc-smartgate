@@ -11,7 +11,8 @@ export const runtime = "nodejs";
 // รันโมเดลผ่าน Ollama (โฮสต์เอง ไม่มีค่าใช้จ่าย) แทน Claude API
 const OLLAMA_BASE_URL = process.env.OLLAMA_BASE_URL ?? "http://localhost:11434";
 const OLLAMA_MODEL = process.env.OLLAMA_MODEL ?? "qwen3:8b";
-const OLLAMA_KEEP_ALIVE = "30m";
+// -1 = ให้โมเดลอยู่ใน VRAM ตลอด (คำขอนี้ทับค่าของ server ได้ จึงต้องตั้งให้ตรงกัน)
+const OLLAMA_KEEP_ALIVE = process.env.OLLAMA_KEEP_ALIVE ?? -1;
 
 const MAX_TURNS = 8; // user+assistant messages kept for context
 const MAX_MESSAGE_LENGTH = 2000;
@@ -152,16 +153,23 @@ function getContextQuery(messages: ChatMessage[], latestQuestion: string) {
   return previousQuestion ? `${previousQuestion.content}\n${latestQuestion}` : latestQuestion;
 }
 
+// ส่วนที่ไม่เปลี่ยนตามคำถาม (บทบาท + หลักการตอบ) อยู่ต้น prompt ส่วนข้อมูลที่เปลี่ยนตามคำถามอยู่ท้าย
+// Ollama จะใช้ prompt cache กับส่วนต้นที่เหมือนเดิมได้ ไม่ต้องประมวลผลใหม่ทุกคำถาม
 function buildSystemPrompt(query: string): string {
-  return `คุณคือ "น้องเทคนิค" ผู้ช่วย AI ประจำเว็บไซต์ของ${college.name} (${college.englishName})
+  return `${STATIC_SYSTEM_PROMPT}
+
+ข้อมูลสำหรับตอบคำถามนี้:
+${buildCollegeContext(query)}`;
+}
+
+const STATIC_SYSTEM_PROMPT = `คุณคือ "น้องเทคนิค" ผู้ช่วย AI ประจำเว็บไซต์ของ${college.name} (${college.englishName})
 ตอบนักเรียน นักศึกษา และผู้ปกครองอย่างเป็นมิตร เป็นธรรมชาติ
 
-${buildCollegeContext(query)}
-
 หลักการตอบ:
+- คำว่า "วิทยาลัย" "ที่นี่" หรือ "โรงเรียน" ในบทสนทนานี้หมายถึง${college.name}เสมอ
 - ใช้ภาษาไทย สุภาพ กระชับ และตอบคำถามล่าสุดก่อน ห้ามทักทายหรือกล่าวต้อนรับถ้าผู้ใช้ไม่ได้ทัก
 - ใช้บริบทก่อนหน้าเฉพาะเพื่อเข้าใจคำถามต่อเนื่อง และตอบคำถามล่าสุดเป็นหลัก
-- ใช้ข้อมูลที่ให้ไว้ด้านบนเท่านั้น ห้ามแต่งตัวเลข วันรับสมัคร ค่าใช้จ่าย หรือข้อกำหนด
+- ใช้ข้อมูลในหัวข้อ "ข้อมูลสำหรับตอบคำถามนี้" เท่านั้น ห้ามแต่งตัวเลข วันรับสมัคร ค่าใช้จ่าย หรือข้อกำหนด
 - ใช้จำนวนรับและยอดรวมที่ระบุในข้อมูลได้ตรงตามนั้น; ถ้าข้อมูลไม่แสดงจำนวนหรือระบุว่า 0 ให้บอกตามข้อมูล ห้ามเดา
 - หากถามยอดรวมของสาขา/แผนก ให้ใช้บรรทัด "ยอดรับรวมของสาขา" จากบริบทโดยตรง ห้ามบวกตัวเลขจากรายการย่อยเอง
 - ถ้าสาขาหนึ่งมีหลายหลักสูตร ให้ใช้ยอดรวมที่ครอบคลุมทุกรายการในสาขานั้น และระบุยอดแยกตามระดับเมื่อมี
@@ -170,7 +178,6 @@ ${buildCollegeContext(query)}
 - หากไม่พบข้อมูล ให้บอกตรง ๆ และแนะนำช่องทางติดต่อวิทยาลัย
 - คำถามทั่วไปตอบสั้น ๆ ได้ หากเป็นเรื่องเฉพาะทางนอกเหนือจากวิทยาลัย ให้บอกขอบเขตอย่างสุภาพ
 - ตอบให้ตรงคำถาม ไม่ต้องทวนข้อมูลที่ไม่เกี่ยวข้อง; ใช้รายการสั้น ๆ เมื่อช่วยให้อ่านง่าย`;
-}
 
 function sanitizeMessages(raw: unknown): ChatMessage[] {
   if (!Array.isArray(raw)) return [];

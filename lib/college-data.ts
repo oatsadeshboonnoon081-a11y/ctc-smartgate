@@ -689,7 +689,10 @@ export function buildCollegeContext(query = ""): string {
   const relevantPrograms = getRelevantPrograms(query);
   const asksAboutPrograms = /สาขา|หลักสูตร|เรียน|อาชีพ|วิชา|แผนก/.test(normalizedQuery);
   const asksAboutTeachers = /ครู|อาจารย์|ผู้สอน/.test(normalizedQuery);
-  const asksAboutAdmission = /สมัคร|รับสมัคร|รับกี่คน|จำนวนรับ|เปิดรับ|ยังรับ|รับไหม|รับหรือไม่|คุณสมบัติ|เอกสาร|โควตา|รายงานตัว|ค่าเทอม|ค่าใช้จ่าย/.test(normalizedQuery);
+  // "รับ" กับ "กี่คน/ไหม" มักมีคำอื่นคั่น เช่น "การบัญชีรับ ปวช. กี่คน" — จับแบบมีช่องว่างคั่นได้ด้วย
+  const asksAboutAdmission =
+    /สมัคร|จำนวนรับ|เปิดรับ|ยังรับ|คุณสมบัติ|เอกสาร|โควตา|รายงานตัว|ค่าเทอม|ค่าใช้จ่าย|กี่คน|ที่นั่ง|ทวิภาคี/.test(normalizedQuery) ||
+    /รับ.{0,20}(คน|ไหม|มั้ย|หรือเปล่า|หรือไม่|ปวช|ปวส)|(ปวช|ปวส).{0,20}รับ/.test(normalizedQuery);
   const asksAboutNews = /ข่าว|ประกาศ|กิจกรรม|แข่งขัน|รางวัล/.test(normalizedQuery);
   const asksAboutContact = /ที่อยู่|โทร|ติดต่อ|เบอร์|แผนที่|เวลา|อีเมล|อีเมล์|เมล์|เฟซบุ๊ก|facebook|ไลน์|line/.test(normalizedQuery);
   const asksAboutCollege = /วิทยาลัย|ประวัติ|เกี่ยวกับ|ก่อตั้ง|ผู้อำนวยการ|ผอ\.|สีประจำ/.test(normalizedQuery);
@@ -760,7 +763,7 @@ export function buildCollegeContext(query = ""): string {
       const higherVocationalTotals = getAdmissionQuotaTotals("ปวส.");
       admissionDetails.push(
         `จำนวนรับรวมตามประกาศ: ปวช. ${vocationalTotals.total} คน, ปวส. ${higherVocationalTotals.total} คน, รวม ${vocationalTotals.total + higherVocationalTotals.total} คน`,
-        `รวม ปวส. แยกตามประเภท: ผู้สมัครพื้นฐาน ปวช. ปกติ ${higherVocationalTotals.regular} คน/ทวิภาคี ${higherVocationalTotals.dual} คน; ผู้สมัครพื้นฐาน ม.6 ปกติ ${higherVocationalTotals.m6Regular} คน/ทวิภาคี ${higherVocationalTotals.m6Dual} คน`,
+        `รวม ปวส. แยกตามประเภท: รับผู้จบ ปวช. ปกติ ${higherVocationalTotals.regular} คน/ทวิภาคี ${higherVocationalTotals.dual} คน; รับผู้จบ ม.6 ปกติ ${higherVocationalTotals.m6Regular} คน/ทวิภาคี ${higherVocationalTotals.m6Dual} คน`,
       );
     }
     if (quotaRows.length === 0) {
@@ -773,23 +776,25 @@ export function buildCollegeContext(query = ""): string {
           .map((row) =>
             row.level === "ปวช."
               ? `- ปวช. ${row.programName}: ปกติ ${row.regular} คน, ทวิภาคี ${row.dual} คน, รวม ${row.regular + row.dual} คน`
-              : `- ปวส. ${row.programName}: ผู้สมัครพื้นฐาน ปวช. ปกติ ${row.regular} คน/ทวิภาคี ${row.dual} คน; ผู้สมัครพื้นฐาน ม.6 ปกติ ${row.m6Regular} คน/ทวิภาคี ${row.m6Dual} คน; รวม ${row.regular + row.dual + row.m6Regular + row.m6Dual} คน`,
+              // เลี่ยงคำว่า "ผู้สมัครพื้นฐาน ปวช." — โมเดลมักอ่านเป็น "เปิดรับระดับ ปวช."
+              : `- ปวส. ${row.programName}: รับผู้จบ ปวช. ปกติ ${row.regular} คน/ทวิภาคี ${row.dual} คน; รับผู้จบ ม.6 ปกติ ${row.m6Regular} คน/ทวิภาคี ${row.m6Dual} คน; รวม ${row.regular + row.dual + row.m6Regular + row.m6Dual} คน`,
           )
           .join("\n")}`,
       );
       if (relevantPrograms.length > 0) {
+        // บอกสถานะทุกระดับให้ชัด รวมถึงระดับที่ "ไม่เปิดรับ" เพื่อไม่ให้โมเดลเดาเอง
         const programTotals = relevantPrograms.map((program) => {
-          const levelTotals = getProgramAdmissions(program).filter(
-            (level) => level.quota !== undefined,
-          );
-          const levelText = levelTotals
-            .map((level) => `${level.level} ${level.quota} คน`)
+          const rows = getProgramAdmissionRows(program);
+          const levelText = (["ปวช.", "ปวส."] as AdmissionLevel[])
+            .map((level) => {
+              const total = rows
+                .filter((row) => row.level === level)
+                .reduce((sum, row) => sum + row.regular + row.dual + row.m6Regular + row.m6Dual, 0);
+              return total > 0 ? `ระดับ ${level} เปิดรับ ${total} คน` : `ระดับ ${level} ไม่เปิดรับในรอบนี้`;
+            })
             .join(", ");
-          const overallTotal = levelTotals.reduce(
-            (total, level) => total + (level.quota ?? 0),
-            0,
-          );
-          return `ยอดรับรวมของสาขา ${program.name}: ${levelText}, รวมทุกระดับ ${overallTotal} คน`;
+          const overallTotal = rows.reduce((sum, row) => sum + row.regular + row.dual + row.m6Regular + row.m6Dual, 0);
+          return `ยอดรับรวมของสาขา ${program.name}: ${levelText}; รวมทุกระดับ ${overallTotal} คน`;
         });
         admissionDetails.push(programTotals.join("\n"));
       }
@@ -808,12 +813,16 @@ export function buildCollegeContext(query = ""): string {
       `ข่าวประชาสัมพันธ์:\n${news
         .map((item) => `- [${item.date}] ${item.title}: ${item.excerpt}`)
         .join("\n")}`,
-      `ผลงานและรางวัลของผู้เรียน (ดูเพิ่มที่หน้า /achievements):\n${achievements
-        .map(
-          (item) =>
-            `- ${item.level === "national" ? "ระดับชาติ" : "ระดับสถานศึกษา"} ปีการศึกษา ${item.academicYear}: ${item.skill} (${item.educationLevel}) — ${item.award}`,
-        )
+      // แยกระดับชาติกับระดับสถานศึกษาเป็นคนละหัวข้อ — ถ้าปนกัน โมเดลมักนับผลระดับสถานศึกษาเป็นรางวัลระดับชาติ
+      `รางวัลระดับชาติ (มีทั้งหมด ${achievements.filter((item) => item.level === "national").length} รางวัลเท่านั้น):\n${achievements
+        .filter((item) => item.level === "national")
+        .map((item) => `- ปีการศึกษา ${item.academicYear}: ${item.skill} (${item.educationLevel}) — ${item.award}`)
         .join("\n")}`,
+      `ผลการแข่งขันระดับสถานศึกษา (ภายในวิทยาลัย ไม่ใช่ระดับชาติ):\n${achievements
+        .filter((item) => item.level === "school")
+        .map((item) => `- ปีการศึกษา ${item.academicYear}: ${item.skill} (${item.educationLevel}) — ${item.award}`)
+        .join("\n")}`,
+      "ดูผลงานทั้งหมดได้ที่หน้า /achievements",
     );
   }
 

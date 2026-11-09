@@ -24,6 +24,13 @@ services:
       - ollama_data:/root/.ollama
     ports:
       - "11434:11434"
+    # จูนสำหรับ RTX 4050 Laptop (VRAM 6GB) — วัดผลแล้วใน bench ของ session นี้
+    environment:
+      - OLLAMA_KEEP_ALIVE=-1          # ไม่ปล่อยโมเดลออกจาก VRAM (โหลดเย็นเคยใช้ ~54 วินาที)
+      - OLLAMA_FLASH_ATTENTION=1      # ลดหน่วยความจำ attention และจำเป็นสำหรับ KV cache แบบ q8_0
+      - OLLAMA_KV_CACHE_TYPE=q8_0     # KV cache ใช้ VRAM ครึ่งหนึ่งของ f16 ให้โมเดลอยู่บน GPU ได้มากขึ้น
+      - OLLAMA_MAX_LOADED_MODELS=1    # VRAM มีจำกัด ห้ามโหลดสองโมเดลพร้อมกัน
+      - OLLAMA_NUM_PARALLEL=1         # ตอบทีละคำถาม ใช้ VRAM ทั้งหมดกับคำถามเดียว (คิวสั้นเพราะตอบเร็ว)
     entrypoint: ["/bin/sh", "-c"]
     # ดาวน์โหลดและอุ่นโมเดลแชตไว้ล่วงหน้า เพื่อไม่ให้ผู้ใช้คนแรกต้องรอโหลดโมเดล
     command:
@@ -31,7 +38,7 @@ services:
         ollama serve &
         sleep 3
         ollama pull qwen3:8b
-        ollama run --keepalive 30m qwen3:8b "ตอบสั้น ๆ ว่า พร้อม"
+        ollama run --keepalive -1m qwen3:8b "ตอบสั้น ๆ ว่า พร้อม"
         wait
     restart: unless-stopped
 
