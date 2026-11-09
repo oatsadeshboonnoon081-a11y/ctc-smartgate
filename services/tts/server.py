@@ -1,6 +1,9 @@
 import asyncio
 import json
 import logging
+import threading
+import time
+from collections import OrderedDict
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import edge_tts
@@ -9,27 +12,120 @@ VOICE = "th-TH-PremwadeeNeural"
 MAX_TEXT_LENGTH = 2000
 MAX_REQUEST_BYTES = 16000
 
+# บริการเสียงของ Microsoft ปกติได้เสียงแรกใน ~0.5 วินาที แต่บางครั้งช้า 5–20 วินาทีเป็นพัก ๆ
+# จึงยิงคำขอสำรองซ้อนเมื่อรอเกินกำหนด แล้วใช้อันที่ได้เสียงก่อน (hedged request)
+HEDGE_AFTER_SECONDS = (1.5, 4.0)  # เวลาที่จะยิงคำขอที่ 2 และ 3 ถ้ายังไม่ได้เสียง
+TOTAL_TIMEOUT_SECONDS = 30
+
+# จำเสียงที่สร้างแล้ว ประโยคที่ซ้ำ (เบอร์โทร คำทักทาย) จะตอบได้ทันที
+CACHE_MAX_ENTRIES = 300
+CACHE_MAX_BYTES_PER_ENTRY = 1_000_000
+_cache: "OrderedDict[str, bytes]" = OrderedDict()
+_cache_lock = threading.Lock()
+
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("thai-tts")
 
 
+def cache_get(text: str):
+    with _cache_lock:
+        audio = _cache.get(text)
+        if audio is not None:
+            _cache.move_to_end(text)
+        return audio
+
+
+def cache_put(text: str, audio: bytes) -> None:
+    if not audio or len(audio) > CACHE_MAX_BYTES_PER_ENTRY:
+        return
+    with _cache_lock:
+        _cache[text] = audio
+        _cache.move_to_end(text)
+        while len(_cache) > CACHE_MAX_ENTRIES:
+            _cache.popitem(last=False)
+
+
+async def _produce(text: str, queue: "asyncio.Queue") -> None:
+    """สร้างเสียงหนึ่งชุด ส่งเป็นชิ้น ๆ เข้า queue; จบด้วย None หรือ Exception"""
+    try:
+        async for chunk in edge_tts.Communicate(text, VOICE).stream():
+            if chunk["type"] == "audio":
+                await queue.put(chunk["data"])
+        await queue.put(None)
+    except asyncio.CancelledError:
+        raise
+    except Exception as error:  # ส่งต่อให้ตัวเลือกผู้ชนะตัดสินใจ
+        await queue.put(error)
+
+
 async def synthesize(text: str, write_audio) -> None:
-    for attempt in range(3):
-        communicate = edge_tts.Communicate(text, VOICE)
-        received_audio = False
-        try:
-            async for chunk in communicate.stream():
-                if chunk["type"] == "audio":
-                    received_audio = True
-                    write_audio(chunk["data"])
-            if received_audio:
-                return
-        except Exception:
-            if received_audio or attempt == 2:
-                raise
-        if attempt < 2:
-            await asyncio.sleep(attempt + 1)
-    raise RuntimeError("Thai speech service returned no audio after retries")
+    started = time.monotonic()
+    attempts: list = []  # [(task, queue)]
+
+    def launch():
+        queue: asyncio.Queue = asyncio.Queue()
+        attempts.append((asyncio.create_task(_produce(text, queue)), queue))
+
+    launch()
+    pending_hedges = list(HEDGE_AFTER_SECONDS)
+    winner = None
+    first_chunk = None
+
+    try:
+        # รอชิ้นเสียงแรกจากคำขอใดก็ได้ ยิงคำขอสำรองตามเวลาที่กำหนด
+        while winner is None:
+            getters = {asyncio.ensure_future(q.get()): (t, q) for t, q in attempts}
+            next_hedge = pending_hedges[0] - (time.monotonic() - started) if pending_hedges else None
+            remaining = TOTAL_TIMEOUT_SECONDS - (time.monotonic() - started)
+            if remaining <= 0:
+                raise TimeoutError("Thai speech synthesis timed out")
+            wait_for = min(remaining, next_hedge) if next_hedge is not None else remaining
+            done, _ = await asyncio.wait(getters, timeout=max(wait_for, 0), return_when=asyncio.FIRST_COMPLETED)
+            for getter in getters:
+                if getter not in done:
+                    getter.cancel()
+
+            if not done:
+                if pending_hedges:
+                    pending_hedges.pop(0)
+                    logger.info("no audio after %.1fs, sending backup request #%d", time.monotonic() - started, len(attempts) + 1)
+                    launch()
+                continue
+
+            for getter in done:
+                item = getter.result()
+                attempt = getters[getter]
+                if isinstance(item, (bytes, bytearray)) and winner is None:
+                    winner, first_chunk = attempt, item
+                elif item is None or isinstance(item, Exception):
+                    # คำขอนี้จบโดยไม่มีเสียง/ผิดพลาด — ตัดทิ้ง แล้วลองคำขอใหม่ถ้าไม่เหลือตัวไหน
+                    attempts.remove(attempt)
+                    if isinstance(item, Exception):
+                        logger.warning("speech attempt failed: %s", item)
+            if winner is None and not attempts:
+                if not pending_hedges:
+                    raise RuntimeError("Thai speech service returned no audio")
+                pending_hedges.pop(0)
+                launch()
+
+        # ยกเลิกคำขออื่นที่ช้ากว่า แล้วส่งเสียงจากผู้ชนะต่อจนจบ
+        for task, _ in attempts:
+            if task is not winner[0]:
+                task.cancel()
+        collected = bytearray(first_chunk)
+        write_audio(first_chunk)
+        while True:
+            item = await winner[1].get()
+            if item is None:
+                break
+            if isinstance(item, Exception):
+                raise item
+            collected.extend(item)
+            write_audio(item)
+        cache_put(text, bytes(collected))
+    finally:
+        for task, _ in attempts:
+            task.cancel()
 
 
 class TtsHandler(BaseHTTPRequestHandler):
@@ -70,6 +166,18 @@ class TtsHandler(BaseHTTPRequestHandler):
             self.send_error(400, "Text must contain 1 to 2000 characters")
             return
 
+        text = text.strip()
+        cached = cache_get(text)
+        if cached is not None:
+            self.send_response(200)
+            self.send_header("Content-Type", "audio/mpeg")
+            self.send_header("Content-Length", str(len(cached)))
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("X-TTS-Cache", "hit")
+            self.end_headers()
+            self.wfile.write(cached)
+            return
+
         headers_sent = False
 
         def write_audio(data: bytes):
@@ -88,7 +196,7 @@ class TtsHandler(BaseHTTPRequestHandler):
 
         try:
             asyncio.run(
-                asyncio.wait_for(synthesize(text.strip(), write_audio), timeout=60)
+                asyncio.wait_for(synthesize(text, write_audio), timeout=TOTAL_TIMEOUT_SECONDS + 30)
             )
             if not headers_sent:
                 self.send_error(502, "Thai speech synthesis returned no audio")

@@ -2,8 +2,18 @@ let activeController: AbortController | null = null;
 let activeAudio: HTMLAudioElement | null = null;
 let activeObjectUrl: string | null = null;
 let activeMediaSource: MediaSource | null = null;
+// เสียงของประโยคถัดไปที่กำลังโหลดรอไว้ (prepareThaiSpeech) — ยกเลิกทั้งหมดเมื่อสั่งหยุด
+const preparedControllers = new Set<AbortController>();
 
+/** หยุดทุกอย่าง: เสียงที่กำลังเล่น และเสียงที่โหลดรอไว้ในคิว */
 export function stopThaiSpeech() {
+  preparedControllers.forEach((controller) => controller.abort());
+  preparedControllers.clear();
+  stopActivePlayback();
+}
+
+// หยุดเฉพาะเสียงที่กำลังเล่น โดยไม่ยกเลิกเสียงที่โหลดรอไว้ในคิว
+function stopActivePlayback() {
   activeController?.abort();
   activeController = null;
   if (activeAudio) {
@@ -26,8 +36,81 @@ export function stopThaiSpeech() {
   }
 }
 
+export type PreparedThaiSpeech = { play: () => Promise<void> };
+
+/**
+ * เริ่มโหลดเสียงทันที แต่ยังไม่เล่น — ใช้กับประโยคถัด ๆ ไประหว่างที่ประโยคก่อนหน้ายังพูดอยู่
+ * พอถึงคิวจึงเรียก play() ซึ่งเล่นได้ทันทีเพราะเสียงโหลดเสร็จแล้ว (ไม่มีช่วงเงียบรอเซิร์ฟเวอร์)
+ */
+export function prepareThaiSpeech(text: string): PreparedThaiSpeech {
+  const controller = new AbortController();
+  preparedControllers.add(controller);
+  const audioBlob = fetch("/api/tts", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ text }),
+    signal: controller.signal,
+  }).then(async (response) => {
+    if (!response.ok) throw new Error((await response.text()) || "สร้างเสียงภาษาไทยไม่สำเร็จ");
+    return response.blob();
+  });
+  // กัน unhandled rejection ถ้าถูกยกเลิกก่อนถึงคิว
+  audioBlob.catch(() => undefined);
+
+  return {
+    play: async () => {
+      let blob: Blob;
+      try {
+        blob = await audioBlob;
+      } finally {
+        preparedControllers.delete(controller);
+      }
+      if (controller.signal.aborted) throw new DOMException("Speech playback was cancelled", "AbortError");
+      await playBlob(blob);
+    },
+  };
+}
+
+async function playBlob(blob: Blob): Promise<void> {
+  stopActivePlayback();
+  const controller = new AbortController();
+  activeController = controller;
+  const objectUrl = URL.createObjectURL(blob);
+  const audio = new Audio(objectUrl);
+  activeAudio = audio;
+  activeObjectUrl = objectUrl;
+
+  await new Promise<void>((resolve, reject) => {
+    let settled = false;
+    const finish = (error?: Error) => {
+      if (settled) return;
+      settled = true;
+      audio.onended = null;
+      audio.onerror = null;
+      controller.signal.removeEventListener("abort", onAbort);
+      if (activeController === controller) activeController = null;
+      if (activeAudio === audio) activeAudio = null;
+      if (activeObjectUrl === objectUrl) activeObjectUrl = null;
+      URL.revokeObjectURL(objectUrl);
+      if (error) reject(error);
+      else resolve();
+    };
+    const onAbort = () => finish(new DOMException("Speech playback was cancelled", "AbortError"));
+    audio.onended = () => finish();
+    audio.onerror = () => finish(new Error("เล่นเสียงภาษาไทยไม่สำเร็จ"));
+    controller.signal.addEventListener("abort", onAbort, { once: true });
+    audio.play().catch((error: unknown) => {
+      finish(error instanceof Error ? error : new Error("เล่นเสียงภาษาไทยไม่สำเร็จ"));
+    });
+  });
+}
+
+/**
+ * พูดข้อความทันทีแบบ streaming (ได้ยินเสียงเร็วที่สุด) — หยุดเสียงที่กำลังเล่นอยู่ก่อน
+ * แต่ไม่ยกเลิกเสียงประโยคถัดไปที่ prepareThaiSpeech โหลดรอไว้
+ */
 export async function speakThai(text: string): Promise<void> {
-  stopThaiSpeech();
+  stopActivePlayback();
   const controller = new AbortController();
   activeController = controller;
 

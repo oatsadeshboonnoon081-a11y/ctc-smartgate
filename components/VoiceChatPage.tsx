@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { FormEvent, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
-import { speakThai, stopThaiSpeech } from "@/lib/thai-tts";
+import { prepareThaiSpeech, speakThai, stopThaiSpeech } from "@/lib/thai-tts";
 
 type ChatSource = { title: string; href: string };
 type ChatResult = {
@@ -192,8 +192,12 @@ export default function VoiceChatPage() {
     let speechChunksQueued = 0;
     let speechQueue = Promise.resolve();
 
+    // ท่อนแรกพูดแบบ streaming ให้ได้ยินเร็วที่สุด ส่วนท่อนถัดไปเริ่มโหลดเสียงทันทีที่ได้ข้อความ
+    // (ระหว่างที่ท่อนก่อนหน้ายังพูดอยู่) เมื่อถึงคิวจึงเล่นต่อได้เลย ไม่มีช่วงเงียบรอเซิร์ฟเวอร์
     const enqueueSpeech = (text: string) => {
+      const isFirstChunk = speechChunksQueued === 0;
       speechChunksQueued += 1;
+      const prepared = isFirstChunk ? null : prepareThaiSpeech(text);
       speechQueue = speechQueue.then(async () => {
         if (speechRunRef.current !== speechRun || speechFailure) return;
         if (!speechStarted) {
@@ -201,7 +205,7 @@ export default function VoiceChatPage() {
           updatePhase("speaking");
         }
         try {
-          await speakThai(text);
+          await (prepared ? prepared.play() : speakThai(text));
         } catch (error) {
           speechFailure = error;
         }
