@@ -1,0 +1,125 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { AdmissionTimeline } from "@/components/AdmissionCountdown";
+import PageHeader from "@/components/PageHeader";
+import { admission, college, getAdmissionQuotaTotals } from "@/lib/college-data";
+
+export const metadata: Metadata = {
+  title: `การรับสมัคร | ${college.name}`,
+};
+
+export default function AdmissionPage() {
+  const vocational = getAdmissionQuotaTotals("ปวช.").total;
+  const higherVocational = getAdmissionQuotaTotals("ปวส.").total;
+
+  return (
+    <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6 sm:py-16">
+      <PageHeader
+        eyebrow={`ปีการศึกษา ${admission.academicYear}`}
+        title="การรับสมัครนักเรียน นักศึกษา"
+        description={`ตรวจสอบรอบรับสมัคร คุณสมบัติ เอกสาร และขั้นตอนการสมัครเรียนที่ ${college.name}`}
+      >
+        <Link
+          href="/admission/apply"
+          className="button-motion rounded-full bg-white px-6 py-3 text-sm font-semibold text-brand-dark shadow-lg"
+        >
+          📝 กรอกใบสมัครออนไลน์
+        </Link>
+        <Link
+          href="/programs"
+          className="button-motion rounded-full border border-white/25 px-6 py-3 text-sm font-semibold text-white hover:bg-white/10"
+        >
+          ดูสาขาที่เปิดรับ
+        </Link>
+      </PageHeader>
+
+      <dl className="mt-10 grid grid-cols-3 gap-3 sm:gap-5">
+        {[
+          { label: "ปวช. เปิดรับ", value: vocational },
+          { label: "ปวส. เปิดรับ", value: higherVocational },
+          { label: "รวมทั้งหมด", value: vocational + higherVocational },
+        ].map((stat) => (
+          <div key={stat.label} className="rounded-2xl border border-border-subtle bg-surface/60 p-4 text-center sm:p-6">
+            <dt className="text-xs font-semibold text-foreground/60 sm:text-sm">{stat.label}</dt>
+            <dd className="mt-1 text-2xl font-extrabold text-accent tabular-nums sm:text-4xl">
+              {stat.value.toLocaleString("th-TH")}
+              <span className="ml-1 text-xs font-semibold text-foreground/60 sm:text-sm">คน</span>
+            </dd>
+          </div>
+        ))}
+      </dl>
+
+      <p className="mt-4 flex gap-3 rounded-2xl border border-accent/25 bg-accent/5 p-4 text-xs leading-6 text-foreground/75 sm:text-sm">
+        <span aria-hidden="true" className="shrink-0">ℹ️</span>
+        {admission.note}
+      </p>
+
+      <section aria-labelledby="rounds-heading" className="mt-12">
+        <h2 id="rounds-heading" className="text-xl font-bold text-brand-dark">📅 กำหนดการรับสมัคร</h2>
+        <p className="mt-1 text-sm text-foreground/60">{admission.quotaRound.name} ตามร่างประกาศ</p>
+        <div className="mt-4">
+          <AdmissionTimeline />
+        </div>
+        <p className="mt-4 rounded-2xl border border-border-subtle bg-surface/40 px-5 py-4 text-sm text-foreground/75">
+          <strong className="text-brand-dark">{admission.generalRound.name}:</strong> {admission.generalRound.period}
+        </p>
+      </section>
+
+      <div className="mt-12 grid gap-6 md:grid-cols-2">
+        <section aria-labelledby="qualifications-heading" className="rounded-2xl border border-border-subtle bg-white p-6 shadow-sm">
+          <h2 id="qualifications-heading" className="text-lg font-bold text-brand-dark">✅ คุณสมบัติผู้สมัคร</h2>
+          <ul className="mt-4 space-y-3">
+            {admission.qualifications.map((item) => (
+              <li key={item} className="flex gap-3 text-sm leading-6 text-foreground/80">
+                <span aria-hidden="true" className="mt-1 h-2 w-2 shrink-0 rounded-full bg-accent" />
+                {item}
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section aria-labelledby="documents-heading" className="rounded-2xl border border-border-subtle bg-white p-6 shadow-sm">
+          <h2 id="documents-heading" className="text-lg font-bold text-brand-dark">📄 เอกสารที่ต้องใช้</h2>
+          <ul className="mt-4 space-y-3">
+            {admission.documents.map((item) => (
+              <li key={item} className="flex gap-3 text-sm leading-6 text-foreground/80">
+                <span aria-hidden="true" className="mt-1 h-2 w-2 shrink-0 rounded-full bg-sky-300" />
+                {item}
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
+
+      <section aria-labelledby="steps-heading" className="mt-12">
+        <h2 id="steps-heading" className="text-xl font-bold text-brand-dark">🚀 ขั้นตอนการสมัคร</h2>
+        <ol className="relative mt-6 space-y-5 border-l-2 border-accent/30 pl-8">
+          {admission.steps.map((step, i) => (
+            <li key={step} className="relative">
+              <span className="absolute -left-[2.85rem] flex h-8 w-8 items-center justify-center rounded-full bg-accent text-sm font-bold text-[#10233e] shadow-lg shadow-accent/20">
+                {i + 1}
+              </span>
+              <p className="pt-1 text-sm leading-6 text-foreground/85">{step}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <div className="mt-12 flex flex-col gap-4 rounded-3xl bg-gradient-to-br from-brand to-brand-light p-6 text-white shadow-lg sm:flex-row sm:items-center sm:justify-between sm:p-8">
+        <div>
+          <p className="text-lg font-bold">☎️ สอบถามเพิ่มเติม</p>
+          <p className="mt-1 text-sm text-white/85">{admission.contactForAdmission}</p>
+          <p className="mt-1 text-sm text-white/85">
+            หรือถาม &ldquo;น้องเทคนิค&rdquo; ผู้ช่วย AI ของวิทยาลัย ที่ไอคอนแชทมุมขวาล่าง
+          </p>
+        </div>
+        <Link
+          href="/admission/apply"
+          className="button-motion shrink-0 rounded-full bg-white px-6 py-3 text-center text-sm font-semibold text-brand-dark shadow-md"
+        >
+          กรอกใบสมัคร →
+        </Link>
+      </div>
+    </div>
+  );
+}

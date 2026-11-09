@@ -1,0 +1,840 @@
+import { achievements } from "@/lib/achievements";
+
+// ข้อมูลของวิทยาลัยเทคนิคชัยภูมิ
+// อ้างอิงจากเว็บไซต์จริงของวิทยาลัย https://www.ccollege.ac.th (สืบค้นเมื่อ 25 ก.ย. 2569)
+// ส่วนที่เว็บไซต์จริงไม่ได้ระบุรายละเอียด (เช่น ปฏิทินรับสมัคร คุณสมบัติ/เอกสารที่ต้องใช้)
+// ใช้ข้อมูลทั่วไปตามแนวทางของสำนักงานคณะกรรมการการอาชีวศึกษา (สอศ.) — มีหมายเหตุกำกับไว้ที่ `admission.note`
+// อาจารย์ควรตรวจสอบและปรับให้ตรงกับประกาศรับสมัครฉบับล่าสุดของวิทยาลัยอีกครั้งก่อนใช้งานจริง
+//
+// ไฟล์นี้เป็นแหล่งข้อมูลเดียว (single source of truth) ที่ใช้ทั้งแสดงผลบนเว็บไซต์
+// และเป็นบริบท (context) ให้ AI แชทบอทใช้ตอบคำถาม
+
+// ภาพประชาสัมพันธ์/ป้ายโฆษณาการรับสมัครจริงของวิทยาลัย ใช้แสดงในสไลด์โชว์หน้าแรก
+export const promoSlides = [
+  {
+    src: "/slides/ctc-one-team.png",
+    alt: "วิทยาลัยเทคนิคชัยภูมิ CTC One Team ร่วมสร้างพลังในการจัดการอาชีวศึกษา",
+  },
+  {
+    src: "/slides/admission-2570.jpg",
+    alt: "เปิดรับสมัครนักเรียน นักศึกษาใหม่ ประจำปีการศึกษา 2570 วิทยาลัยเทคนิคชัยภูมิ",
+  },
+];
+
+export const college = {
+  name: "วิทยาลัยเทคนิคชัยภูมิ",
+  englishName: "Chaiyaphum Technical College",
+  tagline: "อดทน ขยัน มีระเบียบวินัย คุณธรรมนำวิชาชีพ",
+  about:
+    "วิทยาลัยเทคนิคชัยภูมิ สังกัดสำนักงานคณะกรรมการการอาชีวศึกษา (สอศ.) กระทรวงศึกษาธิการ " +
+    "ก่อตั้งเมื่อวันที่ 20 ธันวาคม 2481 ในชื่อ \"โรงเรียนช่างไม้ชัยภูมิ\" และได้รับการยกฐานะเป็นวิทยาลัยเทคนิคชัยภูมิในปี 2524 " +
+    "ปัจจุบันเปิดสอนหลักสูตรประกาศนียบัตรวิชาชีพ (ปวช.) ประกาศนียบัตรวิชาชีพชั้นสูง (ปวส.) " +
+    "และปริญญาตรีสายเทคโนโลยีหรือสายปฏิบัติการ (ทวิภาคี) รวมกว่า 30 สาขาวิชา บนพื้นที่ 115 ไร่ " +
+    "มุ่งผลิตและพัฒนากำลังคนด้านวิชาชีพให้มีความรู้ ทักษะ และสมรรถนะตรงตามความต้องการของสถานประกอบการ",
+  director: "ดร.กรรณิกา ยอดสง่า (ผู้อำนวยการ)",
+  founded: "20 ธันวาคม 2481 (ยกฐานะเป็นวิทยาลัยในปี 2524)",
+  colorMeaning: "สีประจำวิทยาลัย น้ำเงิน-ขาว สื่อถึงความอดทน ขยัน มีระเบียบวินัย และคุณธรรม",
+  address: "260 หมู่ที่ 4 ถนนองค์การบริหารส่วนจังหวัดสาย 2 ตำบลในเมือง อำเภอเมือง จังหวัดชัยภูมิ 36000",
+  phone: "044-812-076",
+  fax: "044-811-536",
+  email: "ccollege@ccollege.ac.th",
+  facebook: "Chaiyaphum Technical College (เฟซบุ๊กแฟนเพจวิทยาลัยเทคนิคชัยภูมิ)",
+  lineOA: "@CCOLLEGE",
+  youtube: "วิทยาลัยเทคนิคชัยภูมิ",
+  tiktok: "@tiktok.ctc",
+  mapUrl:
+    "https://www.google.com/maps/search/?api=1&query=" +
+    encodeURIComponent("วิทยาลัยเทคนิคชัยภูมิ 260 หมู่ 4 ตำบลในเมือง อำเภอเมือง จังหวัดชัยภูมิ"),
+  officeHours: "วันจันทร์-ศุกร์ เวลา 08.30-16.30 น. (ยกเว้นวันหยุดราชการ)",
+  officialWebsite: "https://www.ccollege.ac.th",
+};
+
+export type DepartmentTeacher = {
+  name: string;
+  title: string;
+  affiliation?: string;
+  photo?: string;
+  photoZoomedOut?: boolean;
+  phone?: string;
+  email?: string;
+};
+
+export type Program = {
+  slug: string;
+  name: string;
+  emoji: string;
+  levels: string[];
+  department: string;
+  description: string;
+  careers: string[];
+  keywords: string[];
+  teachers?: DepartmentTeacher[];
+};
+
+// ครูที่เอกสารรายชื่อแผนก (แผนก.pdf) จัดไว้มากกว่าหนึ่งแผนก ใช้ข้อมูลชุดเดียวกันเพื่อไม่ให้ข้อมูลซ้ำแล้วไม่ตรงกัน
+const sharedTeachers = {
+  kongrit: { name: "นายคงฤทธิ์ สีชำนิ", title: "ตำแหน่งครู วิทยฐานะชำนาญการ (คศ.2)", affiliation: "แผนกวิชาช่างยานยนต์ไฟฟ้า", photo: "/teachers/staff-image20.png" },
+  chatchaiSeenu: { name: "นายชัชชัย สีหนู", title: "ตำแหน่ง ครูผู้ช่วย", affiliation: "แผนกวิชาช่างยานยนต์ไฟฟ้า", photo: "/teachers/staff-image28.png" },
+  taweeporn: { name: "นายทวีพร เล้าศรี", title: "ตำแหน่งครู วิทยฐานะชำนาญการ (คศ.2)", affiliation: "แผนกวิชาตัวถังและสี", photo: "/teachers/staff-image26.png" },
+  woraphon: { name: "นายวรพล ทรงอาจ", title: "ตำแหน่ง ครูผู้ช่วย", affiliation: "แผนกวิชาตัวถังและสี", photo: "/teachers/staff-image27.png" },
+  kitti: { name: "นายกิตติ แผ่นเงิน", title: "ตำแหน่งครู วิทยฐานะชำนาญการ (คศ.2)", affiliation: "แผนกวิชาช่างไฟฟ้ากำลัง", photo: "/teachers/staff-image57.png" },
+  manoon: { name: "นายมนูญ นาจวง", title: "ตำแหน่งครู วิทยฐานะเชี่ยวชาญ (คศ.4)", affiliation: "แผนกวิชาช่างไฟฟ้ากำลัง", photo: "/teachers/staff-image106.png" },
+  narongrit: { name: "นายณรงค์ฤทธิ์ เจริญภูมิ", title: "ตำแหน่งครู วิทยฐานะชำนาญการ (คศ.2)", affiliation: "แผนกวิชาช่างโยธา", photo: "/teachers/staff-image93.png" },
+} satisfies Record<string, DepartmentTeacher>;
+
+// รายชื่อครูอ้างอิงจากเอกสารรายชื่อแผนก (แผนก.pdf)
+const departmentTeacherRoster: Record<string, DepartmentTeacher[]> = {
+  // แผนก.pdf ไม่มีหน้าของแผนกนี้ รายชื่อ 7 ท่านแรกอ้างอิงจากคณะกรรมการตัดสินใน
+  // "ผลการแข่งขันทักษะ แผนกเทคโนโลยีสารสนเทศ ปีการศึกษา 2569" — ยังไม่มีข้อมูลตำแหน่ง/วิทยฐานะ
+  // ว่าที่ ร.ต. ชัยยนต์ โนนวังชัย (ครูพิเศษ, รูป staff-image126.png) เอาออกชั่วคราว รอยืนยันว่าอยู่แผนกไหน
+  "information-technology": [
+    { name: "นายวชิรบดินทร์ ศุภธีรารักษ์", title: "ครูแผนกวิชาเทคโนโลยีสารสนเทศ", affiliation: "แผนกวิชาเทคโนโลยีสารสนเทศ", photo: "/teachers/wachirabodin-supthararak.jpg" },
+    { name: "นายอลงกรณ์ ภูคงคา", title: "ครูแผนกวิชาเทคโนโลยีสารสนเทศ", affiliation: "แผนกวิชาเทคโนโลยีสารสนเทศ", photo: "/teachers/alongkorn-phukhongkha.png" },
+    { name: "นางสาวกฤษณา แนววิเศษ", title: "ครูแผนกวิชาเทคโนโลยีสารสนเทศ", affiliation: "แผนกวิชาเทคโนโลยีสารสนเทศ", photo: "/teachers/kritsana-naewwiset.png" },
+    { name: "นายกัมปนาท หวะสุวรรณ", title: "ครูแผนกวิชาเทคโนโลยีสารสนเทศ", affiliation: "แผนกวิชาเทคโนโลยีสารสนเทศ", photo: "/teachers/kampanat-wasuuwan.png" },
+    { name: "นางสาวธารา พงษ์พานิชย์", title: "ครูแผนกวิชาเทคโนโลยีสารสนเทศ", affiliation: "แผนกวิชาเทคโนโลยีสารสนเทศ", photo: "/teachers/thara-phongphanit-square.png" },
+    { name: "นางสาวกานต์สินี มิลินคณาพัฒน์", title: "ครูแผนกวิชาเทคโนโลยีสารสนเทศ", affiliation: "แผนกวิชาเทคโนโลยีสารสนเทศ", photo: "/teachers/kantsinee-milinkanaphat.png" },
+    { name: "นายวัชรพงษ์ วิไลวรรณ", title: "ครูแผนกวิชาเทคโนโลยีสารสนเทศ", affiliation: "แผนกวิชาเทคโนโลยีสารสนเทศ", photo: "/teachers/watcharapong-wilaiwan.png" },
+  ],
+  accounting: [
+    { name: "นางสาวชลลดา จันทรแดง", title: "ตำแหน่งครู วิทยฐานะชำนาญการ (คศ.2)", affiliation: "แผนกวิชาการบัญชี", photo: "/teachers/staff-image1.png" },
+    { name: "นางศิริพร ปรมะ", title: "ตำแหน่งครู วิทยฐานะชำนาญการพิเศษ (คศ.3)", affiliation: "งานสวัสดิการนักเรียนนักศึกษา", photo: "/teachers/staff-image127.png" },
+    { name: "นางดอกแก้ว ลีโนนอด", title: "ตำแหน่งครู วิทยฐานะชำนาญการพิเศษ (คศ.3)", affiliation: "แผนกวิชาการบัญชี", photo: "/teachers/staff-image3.png" },
+    { name: "นางสาวศุภศิริ นาคคำ", title: "ตำแหน่งครู วิทยฐานะชำนาญการ (คศ.2)", affiliation: "แผนกวิชาการบัญชี", photo: "/teachers/staff-image4.png" },
+    { name: "นายกิตติพงษ์ เขิมขันธ์", title: "ตำแหน่งครู วิทยฐานะชำนาญการพิเศษ (คศ.3)", affiliation: "แผนกวิชาการบัญชี", photo: "/teachers/staff-image5.png" },
+    { name: "นางณัฐพร สุวรรณชัย", title: "ตำแหน่งครู วิทยฐานะชำนาญการ (คศ.2)", affiliation: "แผนกวิชาการบัญชี", photo: "/teachers/staff-image6.png" },
+    { name: "นางสาวโยษิตา เคนชมภู", title: "ตำแหน่งครู วิทยฐานะชำนาญการ (คศ.2)", affiliation: "คณะกรรมการงานแนะแนวอาชีพและการจัดหางาน", photo: "/teachers/staff-image128.png" },
+    { name: "นางสาวธัญญาภัทร จิตต์กลาง", title: "ตำแหน่งครู วิทยฐานะชำนาญการ (คศ.2)", affiliation: "แผนกวิชาการบัญชี", photo: "/teachers/staff-image8.png" },
+  ],
+  marketing: [
+    { name: "นางศุทธินี ดีวิเศษ", title: "ตำแหน่งครู วิทยฐานะชำนาญการ (คศ.2)", affiliation: "แผนกวิชาการตลาด", photo: "/teachers/staff-image9.png" },
+    { name: "นางสาวสุทัศนีย์ จงกลนี", title: "ตำแหน่ง ครูพิเศษ", affiliation: "แผนกวิชาการตลาด", photo: "/teachers/staff-image10.png" },
+    { name: "นายรัชภูมิ คุ้มบุ่งคล้า", title: "ตำแหน่ง ครูพิเศษ", affiliation: "แผนกวิชาการตลาด", photo: "/teachers/staff-image11.png" },
+  ],
+  "digital-business": [
+    { name: "นางประภัสสร อนิลบล", title: "ตำแหน่งครู วิทยฐานะชำนาญการพิเศษ (คศ.3)", affiliation: "แผนกวิชาเทคโนโลยีธุรกิจดิจิทัล", photo: "/teachers/staff-image12.png" },
+    { name: "นางสาวรำไพ อมรเจริญกุล", title: "ตำแหน่งครู วิทยฐานะชำนาญการพิเศษ (คศ.3)", affiliation: "แผนกวิชาเทคโนโลยีธุรกิจดิจิทัล", photo: "/teachers/staff-image13.png" },
+    { name: "นางนันท์นภัส คำวชิรพิทักษ์", title: "ตำแหน่งครู วิทยฐานะชำนาญการพิเศษ (คศ.3)", affiliation: "แผนกวิชาเทคโนโลยีธุรกิจดิจิทัล", photo: "/teachers/staff-image14.png" },
+    { name: "นางอรวรรณ สิทธิสาร", title: "ตำแหน่งครู วิทยฐานะชำนาญการพิเศษ (คศ.3)", affiliation: "แผนกวิชาเทคโนโลยีธุรกิจดิจิทัล", photo: "/teachers/staff-image15.png" },
+    { name: "นายยอดเยี่ยม เหล่านนท์ชัย", title: "ตำแหน่งครู วิทยฐานะชำนาญการพิเศษ (คศ.3)", affiliation: "แผนกวิชาเทคโนโลยีธุรกิจดิจิทัล", photo: "/teachers/staff-image16.png" },
+    { name: "นางสาวยุพา จันคำ", title: "ตำแหน่งครู วิทยฐานะชำนาญการพิเศษ (คศ.3)", affiliation: "แผนกวิชาเทคโนโลยีธุรกิจดิจิทัล", photo: "/teachers/staff-image17.png" },
+    { name: "นางสาวมณีรัตน์ ประดับค่าย", title: "ตำแหน่ง ครูพิเศษ", affiliation: "แผนกวิชาเทคโนโลยีธุรกิจดิจิทัล", photo: "/teachers/staff-image18.png" },
+    { name: "นายเจษฏา มาประเสริฐ", title: "ตำแหน่ง ครูอัตราจ้าง", affiliation: "แผนกวิชาเทคโนโลยีธุรกิจดิจิทัล", photo: "/teachers/staff-image19.png" },
+  ],
+  automotive: [
+    sharedTeachers.kongrit,
+    { name: "นายบุญมี โคตรประทุม", title: "ตำแหน่งครู วิทยฐานะชำนาญการพิเศษ (คศ.3)", affiliation: "แผนกวิชาช่างยนต์", photo: "/teachers/staff-image21.png" },
+    { name: "นายวินัย จันทร์ขามป้อม", title: "ตำแหน่งครู วิทยฐานะชำนาญการ (คศ.2)", affiliation: "แผนกวิชาช่างยนต์", photo: "/teachers/staff-image22.png" },
+    { name: "นายอาทิตย์ บุตรสุด", title: "ตำแหน่งครู วิทยฐานะชำนาญการ (คศ.2)", affiliation: "แผนกวิชาช่างยนต์", photo: "/teachers/staff-image23.png" },
+    { name: "นายประวิทย์ แว่นทิพย์", title: "ตำแหน่งครู วิทยฐานะชำนาญการ (คศ.2)", affiliation: "แผนกวิชาช่างยนต์", photo: "/teachers/staff-image24.png" },
+    { name: "นายจักรพงษ์ ประสงค์คำ", title: "ตำแหน่งครู วิทยฐานะชำนาญการ (คศ.2)", affiliation: "แผนกวิชาช่างยนต์", photo: "/teachers/staff-image25.png" },
+    sharedTeachers.taweeporn,
+    sharedTeachers.woraphon,
+    sharedTeachers.chatchaiSeenu,
+    { name: "นายชัชชัย จุงอินทะ", title: "ตำแหน่ง พนักงานราชการ ครู", affiliation: "แผนกวิชาช่างยนต์", photo: "/teachers/staff-image29.png" },
+    { name: "นายวิธวัฒน์ สารโภค", title: "ตำแหน่ง พนักงานราชการ ครู", affiliation: "แผนกวิชาช่างยนต์", photo: "/teachers/staff-image30.png" },
+    { name: "นายศักดิ์สิทธิ์ บุญมาก", title: "ตำแหน่ง พนักงานราชการ ครู", affiliation: "แผนกวิชาช่างยนต์", photo: "/teachers/staff-image31.png" },
+    { name: "นายมนูศักดิ์ สารผล", title: "ตำแหน่ง พนักงานราชการ ครู", affiliation: "แผนกวิชาช่างยนต์", photo: "/teachers/staff-image32.png" },
+    { name: "นายเฉลิมวุฒิ อาจกมล", title: "ตำแหน่ง ครูพิเศษ", affiliation: "แผนกวิชาช่างยนต์", photo: "/teachers/staff-image33.png" },
+    { name: "นายณัฐวุฒิ ดื่มโชค", title: "ตำแหน่ง ครูพิเศษ", affiliation: "แผนกวิชาช่างยนต์", photo: "/teachers/staff-image34.png" },
+    { name: "นายสิทธิกร จอมคำสิงห์", title: "ตำแหน่ง ครูพิเศษ", affiliation: "แผนกวิชาช่างยนต์", photo: "/teachers/staff-image35.png" },
+  ],
+  "electric-vehicle": [sharedTeachers.kongrit, sharedTeachers.chatchaiSeenu],
+  machinery: [
+    { name: "นางสาวอรุณรัตน์ เก่งกว่าสิงห์", title: "ตำแหน่งครู วิทยฐานะชำนาญการ (คศ.2)", affiliation: "แผนกวิชาช่างกลโรงงาน", photo: "/teachers/staff-image37.png" },
+    { name: "นายอุทัย คตภูธร", title: "ตำแหน่งครู วิทยฐานะชำนาญการพิเศษ (คศ.3)", affiliation: "แผนกวิชาช่างกลโรงงาน", photo: "/teachers/staff-image38.png" },
+    { name: "นายบรรพต มหาคาม", title: "ตำแหน่งครู วิทยฐานะชำนาญการพิเศษ (คศ.3)", affiliation: "แผนกวิชาช่างกลโรงงาน", photo: "/teachers/staff-image39.png" },
+    { name: "นายสุพล หาญชนะ", title: "ตำแหน่งครู วิทยฐานะชำนาญการพิเศษ (คศ.3)", affiliation: "แผนกวิชาช่างกลโรงงาน", photo: "/teachers/staff-image40.png" },
+    { name: "ว่าที่ ร.ต.ณัฐพล ใบลี", title: "ตำแหน่งครู วิทยฐานะชำนาญการ (คศ.2)", affiliation: "แผนกวิชาช่างกลโรงงาน", photo: "/teachers/staff-image41.png" },
+    { name: "นายภัทรพล พรมชัย", title: "ตำแหน่งครู วิทยฐานะชำนาญการ (คศ.2)", affiliation: "แผนกวิชาช่างกลโรงงาน", photo: "/teachers/staff-image42.png" },
+    { name: "นายบุรินทร์ อ่อนมี", title: "ตำแหน่งครู วิทยฐานะชำนาญการ (คศ.2)", affiliation: "แผนกวิชาช่างกลโรงงาน", photo: "/teachers/staff-image43.png" },
+    { name: "นายธนากร แดงบำรุง", title: "ตำแหน่งครู วิทยฐานะชำนาญการ (คศ.2)", affiliation: "แผนกวิชาช่างกลโรงงาน", photo: "/teachers/staff-image44.png" },
+    { name: "นางสาวปณิตา ภักพวง", title: "ตำแหน่ง ครูผู้ช่วย", affiliation: "แผนกวิชาช่างกลโรงงาน", photo: "/teachers/staff-image45.png" },
+    { name: "นายวีระชาติ สมน้อย", title: "ตำแหน่ง ครูพิเศษ", affiliation: "แผนกวิชาช่างกลโรงงาน", photo: "/teachers/staff-image46.png" },
+    { name: "นายฉัตรมงคล มาตรเมือง", title: "ตำแหน่ง ครูพิเศษ", affiliation: "แผนกวิชาช่างกลโรงงาน", photo: "/teachers/staff-image47.png" },
+    { name: "นายชัยชนะ ชิระบุตร", title: "ตำแหน่ง ครูพิเศษ", affiliation: "แผนกวิชาช่างกลโรงงาน", photo: "/teachers/staff-image48.png" },
+    { name: "นางสาวนรินทิพย์ ถาวงษ์กลาง", title: "ตำแหน่ง ครูพิเศษ", affiliation: "แผนกวิชาช่างกลโรงงาน", photo: "/teachers/staff-image49.png" },
+    { name: "นายภัทรพล ดวงชัยภูมิ", title: "ตำแหน่ง ครูพิเศษ", affiliation: "แผนกวิชาช่างกลโรงงาน", photo: "/teachers/staff-image50.png" },
+    { name: "นายฐาปนา เชิงสะอาด", title: "ตำแหน่ง ครูพิเศษ", affiliation: "แผนกวิชาช่างกลโรงงาน", photo: "/teachers/staff-image51.png" },
+  ],
+  welding: [
+    { name: "นายยุทธนา บรรเทิงใจ", title: "ตำแหน่งครู วิทยฐานะชำนาญการพิเศษ (คศ.3)", affiliation: "แผนกวิชาช่างเชื่อมโลหะ", photo: "/teachers/staff-image52.png" },
+    { name: "นายกุลพัทธ์ วงศ์ชู", title: "ตำแหน่ง ครูผู้ช่วย", affiliation: "แผนกวิชาช่างเชื่อมโลหะ", photo: "/teachers/staff-image53.png" },
+    { name: "นายอิทธิพัทธ์ วงษ์กาวี", title: "ตำแหน่ง ครูพิเศษ", affiliation: "แผนกวิชาช่างเชื่อมโลหะ", photo: "/teachers/staff-image54.png" },
+    { name: "นายกฤษดา อภัยนอก", title: "ตำแหน่ง ครูพิเศษ", affiliation: "แผนกวิชาช่างเชื่อมโลหะ", photo: "/teachers/staff-image55.png" },
+    { name: "นางสาวศิรินญา เมินขุนทด", title: "ตำแหน่ง ครูพิเศษ", affiliation: "แผนกวิชาช่างเชื่อมโลหะ", photo: "/teachers/staff-image56.png" },
+  ],
+  "electrical-power": [
+    sharedTeachers.kitti,
+    { name: "นายวิสุทธิ์ บุญเสริม", title: "ตำแหน่งครู วิทยฐานะชำนาญการพิเศษ (คศ.3)", affiliation: "แผนกวิชาช่างไฟฟ้ากำลัง", photo: "/teachers/staff-image58.png" },
+    { name: "นายธนกฤต คเชนทร์รัตนกุล", title: "ตำแหน่งครู วิทยฐานะชำนาญการ (คศ.2)", affiliation: "แผนกวิชาช่างไฟฟ้ากำลัง", photo: "/teachers/staff-image59.png" },
+    { name: "นางกรณิกา สีจุ้ย", title: "ตำแหน่งครู วิทยฐานะชำนาญการพิเศษ (คศ.3)", affiliation: "แผนกวิชาช่างไฟฟ้ากำลัง", photo: "/teachers/staff-image60.png" },
+    { name: "นายกิตติพร ทองขัติ", title: "ตำแหน่งครู วิทยฐานะชำนาญการ (คศ.2)", affiliation: "แผนกวิชาช่างไฟฟ้ากำลัง", photo: "/teachers/staff-image61.png" },
+    { name: "นายสุทธิชัย สิงห์ลา", title: "ตำแหน่งครู วิทยฐานะชำนาญการ (คศ.2)", affiliation: "แผนกวิชาช่างไฟฟ้ากำลัง", photo: "/teachers/staff-image62.png" },
+    { name: "นายพงศ์อมร หมื่นไธสง", title: "ตำแหน่งครู วิทยฐานะชำนาญการ (คศ.2)", affiliation: "แผนกวิชาช่างไฟฟ้ากำลัง", photo: "/teachers/staff-image63.png" },
+    { name: "นายไพบูลย์ ตั้งจรูญถาวร", title: "ตำแหน่งครู วิทยฐานะชำนาญการ (คศ.2)", affiliation: "แผนกวิชาช่างไฟฟ้ากำลัง", photo: "/teachers/staff-image64.png" },
+    { name: "นายกิตติพงษ์ เขิมขันธ์", title: "ตำแหน่งครู วิทยฐานะชำนาญการ (คศ.2)", affiliation: "แผนกวิชาช่างไฟฟ้ากำลัง", photo: "/teachers/staff-image65.png" },
+    { name: "นายณฐปกรณ์ อิ่มเหว่า", title: "ตำแหน่ง พนักงานราชการ ครู", affiliation: "แผนกวิชาช่างไฟฟ้ากำลัง", photo: "/teachers/staff-image67.png" },
+    { name: "นายวิทยา หาญชาติ", title: "ตำแหน่ง ครูพิเศษ", affiliation: "แผนกวิชาช่างไฟฟ้ากำลัง", photo: "/teachers/staff-image68.png" },
+    { name: "นายธีรภัค วงษ์คำ", title: "ตำแหน่ง ครูพิเศษ", affiliation: "แผนกวิชาช่างไฟฟ้ากำลัง", photo: "/teachers/staff-image69.png" },
+    { name: "นายอาณุภาพ โซ่พิมาย", title: "ตำแหน่ง ครูพิเศษ", affiliation: "แผนกวิชาช่างไฟฟ้ากำลัง", photo: "/teachers/staff-image70.png" },
+    { name: "นายอนุกรณ์ โพธิ์สม", title: "ตำแหน่ง ครูพิเศษ", affiliation: "แผนกวิชาช่างไฟฟ้ากำลัง", photo: "/teachers/staff-image71.png" },
+    { name: "นางสาวธัญนันท์นิศา เนื่องอาชา", title: "ตำแหน่ง ครูพิเศษ", affiliation: "แผนกวิชาช่างไฟฟ้ากำลัง", photo: "/teachers/staff-image72.png" },
+    { name: "นายจตุพร บุญเสริม", title: "ตำแหน่ง ครูพิเศษ", affiliation: "แผนกวิชาช่างไฟฟ้ากำลัง", photo: "/teachers/staff-image73.png" },
+    { name: "นายศิรวิทย์ ดวงเงิน", title: "ตำแหน่ง ครูพิเศษ", affiliation: "แผนกวิชาช่างไฟฟ้ากำลัง", photo: "/teachers/staff-image74.png" },
+    { name: "นายวุฒิ สุดท้วม", title: "ตำแหน่ง ครูพิเศษ", affiliation: "แผนกวิชาช่างไฟฟ้ากำลัง", photo: "/teachers/staff-image75.png" },
+    { name: "นายณัฐนัย พวงเขียว", title: "ตำแหน่ง ครูพิเศษ", affiliation: "แผนกวิชาช่างไฟฟ้ากำลัง", photo: "/teachers/staff-image76.png" },
+    { name: "นางสาวอติกานต์ อาปะมะกา", title: "ตำแหน่ง ครูพิเศษ", affiliation: "แผนกวิชาช่างไฟฟ้ากำลัง", photo: "/teachers/staff-image77.png" },
+    { name: "นางสาวจุฑามาศ หลงสิม", title: "ตำแหน่ง ครูพิเศษ", affiliation: "แผนกวิชาช่างไฟฟ้ากำลัง", photo: "/teachers/staff-image78.png" },
+  ],
+  electronics: [
+    { name: "นายกมลาสน์ คำวชิรพิทักษ์", title: "ตำแหน่งครู วิทยฐานะชำนาญการ (คศ.2)", affiliation: "แผนกวิชาช่างอิเล็กทรอนิกส์", photo: "/teachers/staff-image79.png" },
+    { name: "นายทิพยา สุวรรณชัย", title: "ตำแหน่งครู วิทยฐานะชำนาญการพิเศษ (คศ.3)", affiliation: "แผนกวิชาช่างอิเล็กทรอนิกส์", photo: "/teachers/staff-image80.png" },
+    { name: "นายประภาส สุวรรณเพชร", title: "ตำแหน่งครู วิทยฐานะชำนาญการพิเศษ (คศ.3)", affiliation: "แผนกวิชาช่างอิเล็กทรอนิกส์" },
+    { name: "ว่าที่ ร.ต.ยุรนันท์ ผมพันธ์", title: "ตำแหน่งครู วิทยฐานะชำนาญการ (คศ.2)", affiliation: "แผนกวิชาช่างอิเล็กทรอนิกส์", photo: "/teachers/staff-image81.png" },
+    { name: "นายอภิรักษ์ รักษากุล", title: "ตำแหน่งครู วิทยฐานะชำนาญการ (คศ.2)", affiliation: "แผนกวิชาช่างอิเล็กทรอนิกส์", photo: "/teachers/staff-image82.png" },
+    { name: "ว่าที่ ร.ต.ณรงค์ กันยาสาย", title: "ตำแหน่ง ครูผู้ช่วย", affiliation: "แผนกวิชาช่างอิเล็กทรอนิกส์", photo: "/teachers/staff-image83.png" },
+    { name: "นายวิสณุกร ดาวไสย์", title: "ตำแหน่ง ครูผู้ช่วย", affiliation: "แผนกวิชาช่างอิเล็กทรอนิกส์", photo: "/teachers/staff-image84.png" },
+    { name: "นายวัชราวุธ สอนชัยภูมิ", title: "ตำแหน่ง ครูพิเศษ", affiliation: "แผนกวิชาช่างอิเล็กทรอนิกส์", photo: "/teachers/staff-image85.png" },
+    { name: "นายณัฐดนัย ชมภูพาน", title: "ตำแหน่ง ครูพิเศษ", affiliation: "แผนกวิชาช่างอิเล็กทรอนิกส์", photo: "/teachers/staff-image86.png" },
+    { name: "นายไกรสิทธิ์ อาจไพวัลย์", title: "ตำแหน่ง ครูพิเศษ", affiliation: "แผนกวิชาช่างอิเล็กทรอนิกส์", photo: "/teachers/staff-image87.png" },
+    { name: "นางสาวสุดารัตน์ ทาภักดี", title: "ตำแหน่ง ครูพิเศษ", affiliation: "แผนกวิชาช่างอิเล็กทรอนิกส์", photo: "/teachers/staff-image88.png" },
+    { name: "นางสาวจริยา คัชเขียว", title: "ตำแหน่ง ครูพิเศษ", affiliation: "แผนกวิชาช่างอิเล็กทรอนิกส์", photo: "/teachers/staff-image89.png" },
+  ],
+  mechatronics: [
+    { name: "นายอดุลวิทย์ กุดรังนอก", title: "ตำแหน่ง ครูผู้ช่วย", affiliation: "แผนกวิชาเมคคาทรอนิกส์และหุ่นยนต์", photo: "/teachers/staff-image90.png" },
+    { name: "นายกาญจน์ เหลืองดอกไม้", title: "ตำแหน่ง พนักงานราชการ ครู", affiliation: "แผนกวิชาเมคคาทรอนิกส์และหุ่นยนต์", photo: "/teachers/staff-image91.png" },
+    { name: "นายศุภกร สลิดชัย", title: "ตำแหน่ง ครูพิเศษ", affiliation: "แผนกวิชาเมคคาทรอนิกส์และหุ่นยนต์", photo: "/teachers/staff-image92.png" },
+  ],
+  construction: [
+    sharedTeachers.narongrit,
+    { name: "นายรชต งูทิพย์", title: "ตำแหน่ง ครู (คศ.1)", affiliation: "แผนกวิชาช่างก่อสร้าง", photo: "/teachers/staff-image94.png" },
+    { name: "นายศานิตธร คงนาวัง", title: "ตำแหน่ง ครูพิเศษ", affiliation: "แผนกวิชาช่างก่อสร้าง", photo: "/teachers/staff-image95.png" },
+    { name: "นางสาวนิภาพร มูลตรีภักดี", title: "ตำแหน่ง ครูพิเศษ", affiliation: "แผนกวิชาช่างก่อสร้าง", photo: "/teachers/staff-image96.png" },
+  ],
+  architecture: [
+    { name: "นายชยางกูร ไชยกิตติ", title: "ตำแหน่งครู ผู้ทรงคุณวุฒิ (คศ.3)", affiliation: "แผนกวิชาช่างสถาปัตยกรรม", photo: "/teachers/staff-image97.png" },
+    { name: "นายปฏิภาณ พลศิลา", title: "ตำแหน่ง ครูอัตราจ้าง", affiliation: "แผนกวิชาช่างสถาปัตยกรรม", photo: "/teachers/staff-image98.png" },
+    { name: "นายปฏิภาน พลศิลา", title: "ตำแหน่ง ครูพิเศษ", affiliation: "แผนกวิชาช่างสถาปัตยกรรม", photo: "/teachers/staff-image99.png" },
+    { name: "นางสาวสุจิตราภรณ์ ศรีสวัสด", title: "ตำแหน่ง ครูพิเศษ", affiliation: "แผนกวิชาช่างสถาปัตยกรรม", photo: "/teachers/staff-image100.png" },
+  ],
+  civil: [
+    sharedTeachers.narongrit,
+    { name: "นายอภิชัย มีศิลป์", title: "ตำแหน่ง ครูผู้ช่วย", affiliation: "แผนกวิชาช่างโยธา", photo: "/teachers/staff-image101.png" },
+    { name: "นายยศวัฒน์ บุญมาปัด", title: "ตำแหน่ง พนักงานราชการ ครู", affiliation: "แผนกวิชาช่างโยธา", photo: "/teachers/staff-image102.png" },
+    { name: "นายณัฐพล เทียนสันเทียะ", title: "ตำแหน่ง ครูพิเศษ", affiliation: "แผนกวิชาช่างโยธา", photo: "/teachers/staff-image103.png" },
+    { name: "นายสาคร วิเศษไสย์", title: "ตำแหน่ง ครูพิเศษ", affiliation: "แผนกวิชาช่างโยธา", photo: "/teachers/staff-image104.png" },
+  ],
+  "energy-technology": [
+    sharedTeachers.kitti,
+    sharedTeachers.manoon,
+    { name: "นายสยาม โพธิ์เพ็ชร", title: "ตำแหน่งครู วิทยฐานะชำนาญการพิเศษ (คศ.3)", affiliation: "แผนกวิชาช่างเทคนิคพลังงาน", photo: "/teachers/staff-image107.png" },
+    { name: "นายนิติ เติมพงษ์", title: "ตำแหน่ง พนักงานราชการ ครู", affiliation: "แผนกวิชาช่างเทคนิคพลังงาน", photo: "/teachers/staff-image108.png" },
+  ],
+};
+
+export type SupportDepartment = {
+  slug: string;
+  name: string;
+  emoji: string;
+  description: string;
+  teachers: DepartmentTeacher[];
+};
+
+// แผนกที่สอนวิชาพื้นฐานให้ทุกสาขา ไม่ได้เปิดรับสมัครนักเรียนโดยตรง (อ้างอิงจาก แผนก.pdf หน้า 34-40)
+export const supportDepartments: SupportDepartment[] = [
+  {
+    slug: "general-education",
+    name: "แผนกวิชาสามัญสัมพันธ์",
+    emoji: "📚",
+    description: "สอนวิชาภาษาไทย ภาษาอังกฤษ คณิตศาสตร์ วิทยาศาสตร์ และสังคมศึกษา ให้ผู้เรียนทุกสาขา",
+    teachers: [
+      { name: "นางดารุณี คุ้มคง", title: "ตำแหน่งครู วิทยฐานะชำนาญการพิเศษ (คศ.3)", affiliation: "แผนกวิชาสามัญสัมพันธ์", photo: "/teachers/staff-image129.png" },
+      { name: "นายต่อเกียรติ ตอสกุล", title: "ตำแหน่งครู วิทยฐานะชำนาญการพิเศษ (คศ.3)", affiliation: "แผนกวิชาสามัญสัมพันธ์", photo: "/teachers/staff-image130.png" },
+      { name: "นางนิตยา แพงคำดี", title: "ตำแหน่งครู วิทยฐานะชำนาญการพิเศษ (คศ.3)", affiliation: "แผนกวิชาสามัญสัมพันธ์", photo: "/teachers/staff-image131.png" },
+      { name: "นางน้ำฝน นพคุณ", title: "ตำแหน่งครู วิทยฐานะชำนาญการพิเศษ (คศ.3)", affiliation: "แผนกวิชาสามัญสัมพันธ์", photo: "/teachers/staff-image132.png" },
+      { name: "นางเสาวภา ดิเรกโภค", title: "ตำแหน่งครู วิทยฐานะชำนาญการพิเศษ (คศ.3)", affiliation: "แผนกวิชาสามัญสัมพันธ์", photo: "/teachers/staff-image133.png" },
+      { name: "นางสาวเณตรนรินทร์ ชื่นใส", title: "ตำแหน่งครู วิทยฐานะชำนาญการพิเศษ (คศ.3)", affiliation: "แผนกวิชาสามัญสัมพันธ์", photo: "/teachers/staff-image134.png" },
+      { name: "นางนันท์มนัส ธีระวงศานนท์", title: "ตำแหน่งครู วิทยฐานะชำนาญการพิเศษ (คศ.3)", affiliation: "แผนกวิชาสามัญสัมพันธ์", photo: "/teachers/staff-image135.png" },
+      { name: "นางปัณฑิกา ไชยกิตติ", title: "ตำแหน่งครู วิทยฐานะชำนาญการพิเศษ (คศ.3)", affiliation: "แผนกวิชาสามัญสัมพันธ์", photo: "/teachers/staff-image136.png" },
+      { name: "นางอโณทัย นาอ้น", title: "ตำแหน่งครู วิทยฐานะชำนาญการพิเศษ (คศ.3)", affiliation: "แผนกวิชาสามัญสัมพันธ์", photo: "/teachers/staff-image137.png" },
+      { name: "นายอนุศาสน์ ปาทา", title: "ตำแหน่งครู วิทยฐานะชำนาญการ (คศ.2)", affiliation: "แผนกวิชาสามัญสัมพันธ์", photo: "/teachers/staff-image138.png" },
+      { name: "นางจิรนันท์ โคกอ่อน", title: "ตำแหน่งครู วิทยฐานะชำนาญการ (คศ.2)", affiliation: "แผนกวิชาสามัญสัมพันธ์", photo: "/teachers/staff-image139.png" },
+      { name: "นางอารีรัตน์ อารีวงษ์", title: "ตำแหน่งครู วิทยฐานะชำนาญการ (คศ.2)", affiliation: "แผนกวิชาสามัญสัมพันธ์", photo: "/teachers/staff-image140.png" },
+      { name: "นายพุทธิศักดิ์ อุดมเศรษฐ์", title: "ตำแหน่งครู วิทยฐานะชำนาญการ (คศ.2)", affiliation: "แผนกวิชาสามัญสัมพันธ์", photo: "/teachers/staff-image141.png" },
+      { name: "นางสาวแพรวพรรณ สนั่นเมือง", title: "ตำแหน่ง ครู (คศ.1)", affiliation: "แผนกวิชาสามัญสัมพันธ์", photo: "/teachers/staff-image142.png" },
+      { name: "นายพิสิษฐ์ แสนสุข", title: "ตำแหน่ง ครูผู้ช่วย", affiliation: "แผนกวิชาสามัญสัมพันธ์", photo: "/teachers/staff-image143.png" },
+      { name: "นายปรีชา รัตนมงคล", title: "ตำแหน่ง ครูผู้ช่วย", affiliation: "แผนกวิชาสามัญสัมพันธ์", photo: "/teachers/staff-image144.png" },
+      { name: "นางสาวประภาพร พิไลกุล", title: "ตำแหน่ง ครูพิเศษ", affiliation: "แผนกวิชาสามัญสัมพันธ์", photo: "/teachers/staff-image145.png" },
+      { name: "นายณัฐวัฒน์ เข็มตรง", title: "ตำแหน่ง ครูพิเศษ", affiliation: "แผนกวิชาสามัญสัมพันธ์", photo: "/teachers/staff-image146.png" },
+      { name: "นายกฤษณะ อ่องไธสง", title: "ตำแหน่ง ครูพิเศษ", affiliation: "แผนกวิชาสามัญสัมพันธ์", photo: "/teachers/staff-image147.png" },
+      { name: "นางสาวกนกนาฎลดา ชาลีรินทร์", title: "ตำแหน่ง ครูพิเศษ", affiliation: "แผนกวิชาสามัญสัมพันธ์", photo: "/teachers/staff-image148.png" },
+    ],
+  },
+  {
+    slug: "basic-technical",
+    name: "แผนกวิชาเทคนิคพื้นฐาน",
+    emoji: "🧰",
+    description: "สอนทักษะงานช่างพื้นฐาน เช่น งานฝึกฝีมือ เขียนแบบเทคนิค และความปลอดภัยในการทำงาน ให้ผู้เรียนสาขาช่างอุตสาหกรรม",
+    teachers: [
+      { name: "นายรณชัย กลางเอก", title: "ตำแหน่งครู วิทยฐานะชำนาญการพิเศษ (คศ.3)", affiliation: "แผนกวิชาเทคนิคพื้นฐาน", photo: "/teachers/staff-image149.png" },
+      { name: "นายกฤษณชนม์ คำศรีสุข", title: "ตำแหน่งครู วิทยฐานะชำนาญการพิเศษ (คศ.3)", affiliation: "แผนกวิชาเทคนิคพื้นฐาน", photo: "/teachers/staff-image150.png" },
+      { name: "นางสาวชลิตา พาชอบ", title: "ตำแหน่ง ครูผู้ช่วย", affiliation: "แผนกวิชาเทคนิคพื้นฐาน", photo: "/teachers/staff-image151.png" },
+      { name: "นางสาวศันสนีย์ สืบสาย", title: "ตำแหน่ง ครูพิเศษ", affiliation: "แผนกวิชาเทคนิคพื้นฐาน", photo: "/teachers/staff-image152.png" },
+    ],
+  },
+];
+
+export const programs: Program[] = [
+  {
+    slug: "information-technology",
+    name: "เทคโนโลยีสารสนเทศ",
+    emoji: "💻",
+    levels: ["ปวช.", "ปวส."],
+    department: "แผนกวิชาเทคโนโลยีสารสนเทศ",
+    description:
+      "เรียนรู้การพัฒนาโปรแกรม เว็บไซต์ ระบบเครือข่าย และการประยุกต์ใช้ปัญญาประดิษฐ์ (AI) เพื่อแก้ปัญหาในงานจริง",
+    careers: ["นักพัฒนาโปรแกรม", "ผู้ดูแลระบบเครือข่าย", "นักพัฒนาเว็บไซต์", "ผู้ประกอบการด้านไอที"],
+    keywords: ["ไอที", "คอมพิวเตอร์", "เขียนโปรแกรม", "โปรแกรม", "เว็บไซต์", "ทำเว็บ", "เครือข่าย", "AI"],
+    teachers: departmentTeacherRoster["information-technology"],
+  },
+  {
+    slug: "accounting",
+    name: "การบัญชี",
+    emoji: "📊",
+    levels: ["ปวช.", "ปวส.", "ปริญญาตรี (ทวิภาคี)"],
+    department: "แผนกวิชาการบัญชี",
+    description: "เรียนรู้หลักการบัญชี การจัดทำงบการเงิน ภาษีอากร และโปรแกรมบัญชีสำเร็จรูป",
+    careers: ["เจ้าหน้าที่บัญชี", "ผู้ช่วยผู้สอบบัญชี", "ผู้ประกอบการ SME"],
+    keywords: ["บัญชี", "ภาษี", "งบการเงิน"],
+    teachers: departmentTeacherRoster.accounting,
+  },
+  {
+    slug: "marketing",
+    name: "การตลาด",
+    emoji: "📈",
+    levels: ["ปวช.", "ปวส."],
+    department: "แผนกวิชาการตลาด",
+    description: "เรียนรู้หลักการตลาด การขาย การตลาดดิจิทัล และการวางแผนส่งเสริมการตลาดยุคใหม่",
+    careers: ["นักการตลาด", "เจ้าหน้าที่ฝ่ายขาย", "นักการตลาดออนไลน์"],
+    keywords: ["การตลาด", "ขาย", "การตลาดดิจิทัล"],
+    teachers: departmentTeacherRoster.marketing,
+  },
+  {
+    slug: "digital-business",
+    name: "เทคโนโลยีธุรกิจดิจิทัล",
+    emoji: "🖥️",
+    levels: ["ปวช.", "ปวส.", "ปวส. (ทวิภาคี)", "ปริญญาตรี (ทวิภาคี)"],
+    department: "แผนกวิชาเทคโนโลยีธุรกิจดิจิทัล",
+    description: "เรียนรู้การประยุกต์ใช้คอมพิวเตอร์และดิจิทัลเพื่องานธุรกิจ ระบบสารสนเทศ และการออกแบบสื่อดิจิทัล",
+    careers: ["เจ้าหน้าที่ธุรการ/ไอที", "นักพัฒนาระบบธุรกิจดิจิทัล", "นักออกแบบกราฟิก"],
+    keywords: ["ธุรกิจดิจิทัล", "คอมพิวเตอร์ธุรกิจ", "กราฟิก", "สื่อดิจิทัล"],
+    teachers: departmentTeacherRoster["digital-business"],
+  },
+  {
+    slug: "automotive",
+    name: "ช่างยนต์",
+    emoji: "🚗",
+    levels: ["ปวช.", "ปวช. (ทวิภาคี)", "ปวส."],
+    department: "แผนกวิชาช่างยนต์",
+    description: "เรียนรู้เครื่องยนต์ ระบบส่งกำลัง เทคนิคงานตัวถังและสี และงานซ่อมบำรุงยานยนต์",
+    careers: ["ช่างซ่อมรถยนต์", "ช่างเทคนิคศูนย์บริการรถยนต์", "ที่ปรึกษาศูนย์บริการรถยนต์"],
+    keywords: ["ช่างยนต์", "ซ่อมรถ", "เครื่องยนต์", "รถยนต์"],
+    teachers: departmentTeacherRoster.automotive,
+  },
+  {
+    slug: "electric-vehicle",
+    name: "ยานยนต์ไฟฟ้า",
+    emoji: "🔋",
+    levels: ["ปวช.", "ปวส.", "ปวส. (ทวิภาคี)"],
+    department: "แผนกวิชาเทคนิคยานยนต์ไฟฟ้า",
+    description: "เรียนรู้เทคโนโลยียานยนต์ไฟฟ้า (EV) แบตเตอรี่ ระบบขับเคลื่อนไฟฟ้า และการซ่อมบำรุงรถยนต์ไฟฟ้า",
+    careers: ["ช่างเทคนิคยานยนต์ไฟฟ้า", "ช่างซ่อมบำรุงระบบแบตเตอรี่", "เจ้าหน้าที่ศูนย์บริการรถยนต์ไฟฟ้า"],
+    keywords: ["ยานยนต์ไฟฟ้า", "รถไฟฟ้า", "EV", "แบตเตอรี่"],
+    teachers: departmentTeacherRoster["electric-vehicle"],
+  },
+  {
+    slug: "machinery",
+    name: "ช่างกลโรงงาน",
+    emoji: "⚙️",
+    levels: ["ปวช.", "ปวช. (ทวิภาคี)", "ปวส.", "ปริญญาตรี (ทวิภาคี)"],
+    department: "แผนกวิชาช่างกลโรงงาน",
+    description: "เรียนรู้งานกลึง งานตัดโลหะด้วยเครื่อง CNC เทคนิคการผลิต และการออกแบบชิ้นงานอุตสาหกรรม",
+    careers: ["ช่างเทคนิคโรงงานอุตสาหกรรม", "ผู้ควบคุมเครื่อง CNC", "นักออกแบบชิ้นส่วนเครื่องกล"],
+    keywords: ["ช่างกล", "กลึง", "CNC", "เครื่องจักร"],
+    teachers: departmentTeacherRoster.machinery,
+  },
+  {
+    slug: "welding",
+    name: "ช่างเชื่อมโลหะ",
+    emoji: "🛠️",
+    levels: ["ปวช.", "ปวส."],
+    department: "แผนกวิชาช่างเชื่อมโลหะ",
+    description: "เรียนรู้เทคนิคการเชื่อมโลหะมาตรฐานสากล เพื่อรองรับอุตสาหกรรมก่อสร้างและการผลิต",
+    careers: ["ช่างเชื่อมมาตรฐานสากล", "ผู้ตรวจสอบงานเชื่อม"],
+    keywords: ["ช่างเชื่อม", "เชื่อมโลหะ", "งานเชื่อม"],
+    teachers: departmentTeacherRoster.welding,
+  },
+  {
+    slug: "electrical-power",
+    name: "ไฟฟ้ากำลัง",
+    emoji: "⚡",
+    levels: ["ปวช.", "ปวส.", "ปริญญาตรี (ทวิภาคี)"],
+    department: "แผนกวิชาไฟฟ้ากำลัง",
+    description: "เรียนรู้การติดตั้งระบบไฟฟ้า มอเตอร์ไฟฟ้า ระบบไฟฟ้ากำลัง และพลังงานทดแทน",
+    careers: ["ช่างไฟฟ้า", "ช่างติดตั้งระบบโซลาร์เซลล์", "วิศวกรไฟฟ้า (ต่อยอดปริญญาตรี)"],
+    keywords: ["ไฟฟ้า", "ช่างไฟ", "มอเตอร์", "โซลาร์เซลล์"],
+    teachers: departmentTeacherRoster["electrical-power"],
+  },
+  {
+    slug: "electronics",
+    name: "อิเล็กทรอนิกส์",
+    emoji: "🔌",
+    levels: ["ปวช.", "ปวส.", "ปริญญาตรี (ทวิภาคี)"],
+    department: "แผนกวิชาอิเล็กทรอนิกส์",
+    description: "เรียนรู้วงจรอิเล็กทรอนิกส์ สมองกลฝังตัว (embedded system) และระบบควบคุมอัตโนมัติ",
+    careers: ["ช่างซ่อมบำรุงอิเล็กทรอนิกส์", "นักพัฒนาสมองกลฝังตัว", "ช่างเทคนิคระบบอัตโนมัติ"],
+    keywords: ["อิเล็กทรอนิกส์", "วงจร", "embedded", "สมองกลฝังตัว"],
+    teachers: departmentTeacherRoster.electronics,
+  },
+  {
+    slug: "mechatronics",
+    name: "เมคคาทรอนิกส์และหุ่นยนต์",
+    emoji: "🤖",
+    levels: ["ปวช.", "ปวส."],
+    department: "แผนกวิชาเมคคาทรอนิกส์และหุ่นยนต์",
+    description: "เรียนรู้การออกแบบและควบคุมหุ่นยนต์ ระบบอัตโนมัติในโรงงาน และการผสานเครื่องกล-ไฟฟ้า-คอมพิวเตอร์เข้าด้วยกัน",
+    careers: ["ช่างเทคนิคหุ่นยนต์อุตสาหกรรม", "ผู้ควบคุมระบบอัตโนมัติในโรงงาน", "นักพัฒนาระบบเมคคาทรอนิกส์"],
+    keywords: ["เมคคาทรอนิกส์", "หุ่นยนต์", "ระบบอัตโนมัติ"],
+    teachers: departmentTeacherRoster.mechatronics,
+  },
+  {
+    slug: "construction",
+    name: "ก่อสร้าง",
+    emoji: "🏗️",
+    levels: ["ปวช.", "ปวส."],
+    department: "แผนกวิชาก่อสร้าง",
+    description: "เรียนรู้การประมาณราคา งานสำรวจ และการควบคุมงานก่อสร้างอาคาร",
+    careers: ["ช่างสำรวจ", "ผู้ควบคุมงานก่อสร้าง", "ผู้ประมาณราคางานก่อสร้าง"],
+    keywords: ["ก่อสร้าง", "สำรวจ", "ประมาณราคา"],
+    teachers: departmentTeacherRoster.construction,
+  },
+  {
+    slug: "architecture",
+    name: "สถาปัตยกรรม",
+    emoji: "📐",
+    levels: ["ปวช.", "ปวส."],
+    department: "แผนกวิชาสถาปัตยกรรม",
+    description: "เรียนรู้การออกแบบอาคาร การเขียนแบบสถาปัตยกรรม และโปรแกรมออกแบบ 3 มิติ",
+    careers: ["ช่างเขียนแบบสถาปัตยกรรม", "ผู้ช่วยสถาปนิก", "นักออกแบบตกแต่งภายใน"],
+    keywords: ["สถาปัตยกรรม", "ออกแบบอาคาร", "เขียนแบบ", "ตกแต่งภายใน"],
+    teachers: departmentTeacherRoster.architecture,
+  },
+  {
+    slug: "civil",
+    name: "โยธา",
+    emoji: "🏛️",
+    levels: ["ปวช.", "ปวส."],
+    department: "แผนกวิชาโยธา",
+    description: "เรียนรู้งานสำรวจ การออกแบบโครงสร้างพื้นฐาน และการควบคุมงานก่อสร้างถนน สะพาน และระบบสาธารณูปโภค",
+    careers: ["ช่างโยธา", "ผู้ควบคุมงานก่อสร้างถนน/สะพาน", "ผู้ช่วยวิศวกรโยธา"],
+    keywords: ["โยธา", "ถนน", "สะพาน", "โครงสร้าง"],
+    teachers: departmentTeacherRoster.civil,
+  },
+  {
+    slug: "energy-technology",
+    name: "เทคโนโลยีพลังงาน",
+    emoji: "🌞",
+    levels: ["ปวส.", "ปวส. (ทวิภาคี)"],
+    department: "แผนกวิชาเทคโนโลยีพลังงาน",
+    description: "เรียนรู้พลังงานทดแทน ระบบผลิตไฟฟ้าจากพลังงานสะอาด และการอนุรักษ์พลังงานในอาคารและโรงงาน",
+    careers: ["ช่างเทคนิคพลังงานทดแทน", "ผู้ตรวจสอบการใช้พลังงาน", "เจ้าหน้าที่ติดตั้งระบบโซลาร์เซลล์"],
+    keywords: ["เทคโนโลยีพลังงาน", "พลังงาน", "พลังงานทดแทน", "พลังงานสะอาด"],
+    teachers: departmentTeacherRoster["energy-technology"],
+  },
+];
+
+const businessProgramSlugs = new Set(["information-technology", "accounting", "marketing", "digital-business"]);
+
+export const programGroups = [
+  {
+    id: "industrial",
+    name: "สายช่างอุตสาหกรรม",
+    description: "เครื่องกล ไฟฟ้า อิเล็กทรอนิกส์ ก่อสร้าง และพลังงาน",
+    programs: programs.filter((program) => !businessProgramSlugs.has(program.slug)),
+  },
+  {
+    id: "business",
+    name: "สายบริหารธุรกิจและเทคโนโลยีสารสนเทศ",
+    description: "บัญชี การตลาด ธุรกิจดิจิทัล และไอที",
+    programs: programs.filter((program) => businessProgramSlugs.has(program.slug)),
+  },
+];
+
+const programAliases: Record<string, string[]> = {
+  automotive: ["ตัวถังและสี", "ตัวถังสี", "เทคนิคตัวถัง", "ซ่อมรถ"],
+  "electric-vehicle": ["เทคนิคยานยนต์ไฟฟ้า", "รถev", "รถยนต์ไฟฟ้า"],
+  machinery: ["เทคนิคเครื่องกล", "เทคนิคการผลิต", "เทคนิคอุตสาหกรรม", "ช่างซ่อมบำรุง"],
+  welding: ["เทคนิคโลหะ"],
+  "electrical-power": ["ช่างไฟฟ้า", "ไฟฟ้ากำลัง"],
+  electronics: ["เทคโนโลยีอิเล็กทรอนิกส์"],
+  architecture: ["เทคนิคสถาปัตยกรรม"],
+  "information-technology": ["คอมพิวเตอร์เกม", "เกมและแอนิเมชัน", "เกมแอนิเมชัน"],
+};
+
+function normalizeSearchText(value: string) {
+  return value.toLocaleLowerCase().replace(/\s+/g, "");
+}
+
+export function getRelevantPrograms(query: string): Program[] {
+  const normalizedQuery = normalizeSearchText(query);
+  const explicitMatches = programs.filter((program) =>
+    [program.name, program.department, ...(programAliases[program.slug] ?? [])].some(
+      (term) => normalizedQuery.includes(normalizeSearchText(term)),
+    ),
+  );
+  if (explicitMatches.length > 0) return explicitMatches;
+
+  return programs.filter((program) =>
+    program.keywords.some((keyword) =>
+      normalizedQuery.includes(normalizeSearchText(keyword)),
+    ),
+  );
+}
+
+export type AdmissionLevel = "ปวช." | "ปวส.";
+
+export type AdmissionQuotaRow = {
+  level: AdmissionLevel;
+  programName: string;
+  programSlug?: string;
+  regular: number;
+  dual: number;
+  m6Regular: number;
+  m6Dual: number;
+};
+
+export const admissionQuotaRows: AdmissionQuotaRow[] = [
+  { level: "ปวช.", programName: "ช่างยนต์", programSlug: "automotive", regular: 80, dual: 0, m6Regular: 0, m6Dual: 0 },
+  { level: "ปวช.", programName: "เทคนิคยานยนต์ไฟฟ้า", programSlug: "electric-vehicle", regular: 15, dual: 0, m6Regular: 0, m6Dual: 0 },
+  { level: "ปวช.", programName: "เทคโนโลยีอุตสาหกรรมตัวถังและสีรถยนต์", programSlug: "automotive", regular: 15, dual: 0, m6Regular: 0, m6Dual: 0 },
+  { level: "ปวช.", programName: "ช่างกลโรงงาน", programSlug: "machinery", regular: 80, dual: 20, m6Regular: 0, m6Dual: 0 },
+  { level: "ปวช.", programName: "ช่างเชื่อมโลหะ", programSlug: "welding", regular: 15, dual: 0, m6Regular: 0, m6Dual: 0 },
+  { level: "ปวช.", programName: "ช่างซ่อมบำรุง", programSlug: "machinery", regular: 15, dual: 0, m6Regular: 0, m6Dual: 0 },
+  { level: "ปวช.", programName: "ช่างไฟฟ้า", programSlug: "electrical-power", regular: 120, dual: 0, m6Regular: 0, m6Dual: 0 },
+  { level: "ปวช.", programName: "อิเล็กทรอนิกส์", programSlug: "electronics", regular: 30, dual: 0, m6Regular: 0, m6Dual: 0 },
+  { level: "ปวช.", programName: "เมคคาทรอนิกส์และหุ่นยนต์", programSlug: "mechatronics", regular: 15, dual: 0, m6Regular: 0, m6Dual: 0 },
+  { level: "ปวช.", programName: "ช่างก่อสร้าง", programSlug: "construction", regular: 15, dual: 0, m6Regular: 0, m6Dual: 0 },
+  { level: "ปวช.", programName: "โยธา", programSlug: "civil", regular: 40, dual: 0, m6Regular: 0, m6Dual: 0 },
+  { level: "ปวช.", programName: "สถาปัตยกรรม", programSlug: "architecture", regular: 15, dual: 0, m6Regular: 0, m6Dual: 0 },
+  { level: "ปวช.", programName: "การบัญชี", programSlug: "accounting", regular: 40, dual: 0, m6Regular: 0, m6Dual: 0 },
+  { level: "ปวช.", programName: "การตลาด", programSlug: "marketing", regular: 30, dual: 0, m6Regular: 0, m6Dual: 0 },
+  { level: "ปวช.", programName: "เทคโนโลยีธุรกิจดิจิทัล", programSlug: "digital-business", regular: 40, dual: 0, m6Regular: 0, m6Dual: 0 },
+  { level: "ปวช.", programName: "เทคโนโลยีสารสนเทศ", programSlug: "information-technology", regular: 20, dual: 0, m6Regular: 0, m6Dual: 0 },
+  { level: "ปวส.", programName: "เทคนิคเครื่องกล", programSlug: "machinery", regular: 30, dual: 15, m6Regular: 30, m6Dual: 0 },
+  { level: "ปวส.", programName: "เทคนิคยานยนต์ไฟฟ้า", programSlug: "electric-vehicle", regular: 15, dual: 0, m6Regular: 15, m6Dual: 0 },
+  { level: "ปวส.", programName: "เทคโนโลยีอุตสาหกรรมตัวถังและสีรถยนต์", programSlug: "automotive", regular: 0, dual: 15, m6Regular: 0, m6Dual: 15 },
+  { level: "ปวส.", programName: "เทคนิคการผลิต", programSlug: "machinery", regular: 0, dual: 40, m6Regular: 60, m6Dual: 0 },
+  { level: "ปวส.", programName: "เทคนิคโลหะ", programSlug: "welding", regular: 0, dual: 15, m6Regular: 0, m6Dual: 15 },
+  { level: "ปวส.", programName: "เทคนิคอุตสาหกรรม", programSlug: "machinery", regular: 0, dual: 15, m6Regular: 0, m6Dual: 15 },
+  { level: "ปวส.", programName: "ไฟฟ้า", programSlug: "electrical-power", regular: 40, dual: 15, m6Regular: 100, m6Dual: 0 },
+  { level: "ปวส.", programName: "เทคนิคพลังงาน", programSlug: "energy-technology", regular: 15, dual: 0, m6Regular: 15, m6Dual: 0 },
+  { level: "ปวส.", programName: "เทคโนโลยีอิเล็กทรอนิกส์", programSlug: "electronics", regular: 15, dual: 15, m6Regular: 15, m6Dual: 0 },
+  { level: "ปวส.", programName: "เมคคาทรอนิกส์และหุ่นยนต์", programSlug: "mechatronics", regular: 0, dual: 15, m6Regular: 0, m6Dual: 15 },
+  { level: "ปวส.", programName: "โยธา", programSlug: "civil", regular: 20, dual: 0, m6Regular: 40, m6Dual: 0 },
+  { level: "ปวส.", programName: "เทคนิคสถาปัตยกรรม", programSlug: "architecture", regular: 15, dual: 0, m6Regular: 15, m6Dual: 15 },
+  { level: "ปวส.", programName: "การบัญชี", programSlug: "accounting", regular: 30, dual: 0, m6Regular: 40, m6Dual: 0 },
+  { level: "ปวส.", programName: "การตลาด", programSlug: "marketing", regular: 30, dual: 0, m6Regular: 30, m6Dual: 15 },
+  { level: "ปวส.", programName: "เทคโนโลยีสารสนเทศ", programSlug: "information-technology", regular: 15, dual: 0, m6Regular: 15, m6Dual: 0 },
+  { level: "ปวส.", programName: "คอมพิวเตอร์เกมและแอนิเมชัน", programSlug: "information-technology", regular: 0, dual: 0, m6Regular: 15, m6Dual: 0 },
+  { level: "ปวส.", programName: "เทคโนโลยีธุรกิจดิจิทัล", programSlug: "digital-business", regular: 15, dual: 15, m6Regular: 15, m6Dual: 15 },
+];
+
+export function getAdmissionQuotaTotals(level: AdmissionLevel) {
+  return admissionQuotaRows
+    .filter((row) => row.level === level)
+    .reduce(
+      (totals, row) => ({
+        regular: totals.regular + row.regular,
+        dual: totals.dual + row.dual,
+        m6Regular: totals.m6Regular + row.m6Regular,
+        m6Dual: totals.m6Dual + row.m6Dual,
+        total: totals.total + row.regular + row.dual + row.m6Regular + row.m6Dual,
+      }),
+      { regular: 0, dual: 0, m6Regular: 0, m6Dual: 0, total: 0 },
+    );
+}
+
+export function getProgramAdmissionRows(program: Program) {
+  return admissionQuotaRows.filter((row) => row.programSlug === program.slug);
+}
+
+export function getProgramAdmissions(program: Program) {
+  const rows = getProgramAdmissionRows(program);
+  const levels: AdmissionLevel[] = ["ปวช.", "ปวส."];
+
+  return levels
+    .filter(
+      (level) =>
+        program.levels.some((programLevel) => programLevel.startsWith(level)) ||
+        rows.some((row) => row.level === level),
+    )
+    .map((level) => {
+      const levelRows = rows.filter((row) => row.level === level);
+      return {
+        level,
+        quota: levelRows.length
+          ? levelRows.reduce(
+              (total, row) => total + row.regular + row.dual + row.m6Regular + row.m6Dual,
+              0,
+            )
+          : undefined,
+      };
+    });
+}
+
+export function getOpenPrograms(level: AdmissionLevel) {
+  return programs.filter((program) =>
+    admissionQuotaRows.some((row) => row.programSlug === program.slug && row.level === level),
+  );
+}
+
+export function isProgramOpenForLevel(programName: string, level: string) {
+  if (level !== "ปวช." && level !== "ปวส.") return false;
+  return getOpenPrograms(level).some((program) => program.name === programName);
+}
+
+export type NewsItem = {
+  slug: string;
+  title: string;
+  date: string;
+  excerpt: string;
+};
+
+// ข่าวประชาสัมพันธ์อ้างอิงจากหน้าข่าวจริงของวิทยาลัย (www.ccollege.ac.th/news)
+export const news: NewsItem[] = [
+  {
+    slug: "national-skill-champions-2569",
+    title: "ตัวแทนวิทยาลัยเทคนิคชัยภูมิคว้ารางวัลชนะเลิศระดับชาติ 2 ทักษะ",
+    date: "2569-07-17",
+    excerpt:
+      "นักเรียน นักศึกษา วิทยาลัยเทคนิคชัยภูมิ คว้ารางวัลชนะเลิศการแข่งขันทักษะวิชาชีพระดับชาติถึง 2 ทักษะ สร้างชื่อเสียงให้กับวิทยาลัยและจังหวัดชัยภูมิ",
+  },
+  {
+    slug: "vocational-skill-competition-2569",
+    title: "จัดการประชุมวิชาการองค์การนักวิชาชีพฯ และการแข่งขันทักษะวิชาชีพ ระดับสถานศึกษา ปีการศึกษา 2569",
+    date: "2569-09-17",
+    excerpt: "จัดการแข่งขันทักษะวิชาชีพระดับสถานศึกษา เพื่อคัดเลือกตัวแทนเข้าร่วมการแข่งขันในระดับที่สูงขึ้นต่อไป",
+  },
+  {
+    slug: "grade-approval-meeting-1-2569",
+    title: "วท.ชัยภูมิ ประชุมพิจารณาอนุมัติผลการเรียน ครั้งที่ 1 (15 สัปดาห์) ภาคเรียนที่ 1/2569",
+    date: "2569-09-16",
+    excerpt: "คณะกรรมการฝ่ายวิชาการประชุมพิจารณาอนุมัติผลการเรียนของนักเรียน นักศึกษา ประจำภาคเรียนที่ 1 ปีการศึกษา 2569",
+  },
+  {
+    slug: "national-youth-day-41",
+    title: "ร่วมกิจกรรมวันเยาวชนแห่งชาติ ครั้งที่ 41 พร้อมรับมอบเกียรติบัตร",
+    date: "2569-09-11",
+    excerpt: "คณะผู้บริหาร ครู และนักเรียนนักศึกษา เข้าร่วมกิจกรรมวันเยาวชนแห่งชาติ ครั้งที่ 41 และได้รับมอบเกียรติบัตรจากหน่วยงานที่เกี่ยวข้อง",
+  },
+  {
+    slug: "teacher-assistant-recruitment-2569",
+    title: "ประกาศรับสมัครครูอัตราจ้าง ตำแหน่งครูแนะแนว",
+    date: "2569-01-27",
+    excerpt: "เปิดรับสมัครครูอัตราจ้างชั่วคราว ตำแหน่งครูแนะแนว ผู้สนใจสามารถติดต่อสอบถามรายละเอียดเพิ่มเติมได้ที่วิทยาลัย",
+  },
+];
+
+// วันเปิด-ปิดรอบโควตาแบบมีโครงสร้าง ใช้นับถอยหลัง (เวลาไทย) — ตรงกับ admission.quotaRound.period
+// รอบที่ 1 ในร่างประกาศไม่ระบุวันเริ่ม จึงไม่มี opens
+export type AdmissionRound = { name: string; label: string; opens?: string; closes: string };
+
+export const admissionRounds: AdmissionRound[] = [
+  { name: "รอบโควตา 1", label: "ถึง 30 พ.ย. 2569", closes: "2026-11-30T23:59:59+07:00" },
+  { name: "รอบโควตา 2", label: "1–30 ธ.ค. 2569", opens: "2026-12-01T00:00:00+07:00", closes: "2026-12-30T23:59:59+07:00" },
+  { name: "รอบโควตา 3", label: "4–29 ม.ค. 2570", opens: "2027-01-04T00:00:00+07:00", closes: "2027-01-29T23:59:59+07:00" },
+];
+
+export const admission = {
+  academicYear: "2570",
+  note:
+    "ข้อมูลสถานะและจำนวนรับรายสาขาอ้างอิงจากร่างประกาศรับสมัครรอบโควตา ปีการศึกษา 2570 ลงวันที่ 3 พฤศจิกายน 2569 จำนวนที่แสดงเป็นจำนวนตามประกาศ ไม่ใช่จำนวนที่นั่งคงเหลือ โปรดตรวจสอบประกาศฉบับล่าสุดกับวิทยาลัยก่อนสมัคร",
+  quotaRound: {
+    name: "รอบโควตา",
+    period:
+      "รอบที่ 1 ถึง 30 พ.ย. 2569 · รอบที่ 2 วันที่ 1–30 ธ.ค. 2569 · รอบที่ 3 วันที่ 4–29 ม.ค. 2570 (ตามร่างประกาศ)",
+  },
+  generalRound: {
+    name: "รอบทั่วไป",
+    period: "ติดตามประกาศรับสมัครอย่างเป็นทางการจากวิทยาลัย",
+  },
+  qualifications: [
+    "ปวช.: สำเร็จการศึกษาระดับมัธยมศึกษาตอนต้น (ม.3) หรือเทียบเท่า",
+    "ปวส.: สำเร็จการศึกษาระดับมัธยมศึกษาตอนปลาย (ม.6), ปวช., หรือเทียบเท่าในสาขาที่เกี่ยวข้อง",
+    "คุณสมบัติอื่น ๆ เป็นไปตามระเบียบการรับสมัครของวิทยาลัยในแต่ละปีการศึกษา",
+  ],
+  documents: [
+    "ใบระเบียนแสดงผลการเรียน (ปพ.1) ฉบับจริงพร้อมสำเนา",
+    "สำเนาทะเบียนบ้านของผู้สมัคร",
+    "สำเนาบัตรประจำตัวประชาชนของผู้สมัคร",
+    "รูปถ่ายขนาด 1 นิ้ว จำนวน 2 รูป",
+    "เอกสารอื่น ๆ ตามที่ระบุในประกาศรับสมัครของวิทยาลัย",
+  ],
+  steps: [
+    "ติดตามประกาศรับสมัครที่เว็บไซต์ ccollege.ac.th/join หรือเฟซบุ๊กของวิทยาลัย",
+    "เตรียมเอกสารให้ครบถ้วนตามที่กำหนด",
+    "ยื่นใบสมัครพร้อมเอกสารที่งานทะเบียน หรือช่องทางออนไลน์ตามที่วิทยาลัยกำหนด",
+    "รอประกาศรายชื่อผู้มีสิทธิ์รายงานตัว/สอบสัมภาษณ์",
+    "รายงานตัวและมอบตัวตามวันเวลาที่วิทยาลัยกำหนด",
+  ],
+  contactForAdmission: `งานทะเบียน ${college.name} โทร. ${college.phone}`,
+};
+
+// ส่งรายละเอียดเฉพาะสาขาที่ตรงกับคำถาม เพื่อให้ AI มีข้อมูลตอบโดยไม่เพิ่ม prompt ยาวเกินจำเป็น
+export function buildCollegeContext(query = ""): string {
+  const normalizedQuery = normalizeSearchText(query);
+  const relevantPrograms = getRelevantPrograms(query);
+  const asksAboutPrograms = /สาขา|หลักสูตร|เรียน|อาชีพ|วิชา|แผนก/.test(normalizedQuery);
+  const asksAboutTeachers = /ครู|อาจารย์|ผู้สอน/.test(normalizedQuery);
+  const asksAboutAdmission = /สมัคร|รับสมัคร|รับกี่คน|จำนวนรับ|เปิดรับ|ยังรับ|รับไหม|รับหรือไม่|คุณสมบัติ|เอกสาร|โควตา|รายงานตัว|ค่าเทอม|ค่าใช้จ่าย/.test(normalizedQuery);
+  const asksAboutNews = /ข่าว|ประกาศ|กิจกรรม|แข่งขัน|รางวัล/.test(normalizedQuery);
+  const asksAboutContact = /ที่อยู่|โทร|ติดต่อ|เบอร์|แผนที่|เวลา|อีเมล|อีเมล์|เมล์|เฟซบุ๊ก|facebook|ไลน์|line/.test(normalizedQuery);
+  const asksAboutCollege = /วิทยาลัย|ประวัติ|เกี่ยวกับ|ก่อตั้ง|ผู้อำนวยการ|ผอ\.|สีประจำ/.test(normalizedQuery);
+  const sections = [
+    `ข้อมูลวิทยาลัย: ${college.name} (${college.englishName}) — ${college.tagline}`,
+  ];
+
+  if (asksAboutCollege) {
+    sections.push(
+      `${college.about}\nผู้อำนวยการ: ${college.director}\nก่อตั้ง: ${college.founded}\nสีประจำวิทยาลัย: ${college.colorMeaning}`,
+    );
+  }
+
+  if (asksAboutContact) {
+    sections.push(
+      `ที่อยู่: ${college.address}\nโทร: ${college.phone} | อีเมล: ${college.email}\nFacebook: ${college.facebook} | LINE: ${college.lineOA}\nเวลาทำการ: ${college.officeHours}\nเว็บไซต์: ${college.officialWebsite}`,
+    );
+  }
+
+  if (asksAboutPrograms) {
+    if (relevantPrograms.length > 0) {
+      sections.push(
+        `สาขาที่ตรงกับคำถาม:\n${relevantPrograms
+          .map(
+            (program) =>
+              `- ${program.name} (${program.levels.join("/")}): ${program.description} อาชีพที่เกี่ยวข้อง: ${program.careers.join(", ")}`,
+          )
+          .join("\n")}`,
+      );
+    } else {
+      sections.push(
+        `สาขาวิชาที่มีรายละเอียดในเว็บไซต์นี้ (${programs.length} รายการ ไม่ใช่จำนวนสาขาทั้งหมดของวิทยาลัย):\n${programs.map((program) => `- ${program.name} (${program.levels.join("/")})`).join("\n")}`,
+      );
+    }
+  }
+
+  const relevantSupportDepartments = supportDepartments.filter((department) =>
+    normalizedQuery.includes(normalizeSearchText(department.name.replace("แผนกวิชา", ""))),
+  );
+  if (asksAboutTeachers && (relevantPrograms.length > 0 || relevantSupportDepartments.length > 0)) {
+    const teachers = [
+      ...relevantPrograms.flatMap((program) =>
+        (program.teachers ?? []).map((teacher) => `${teacher.name} (${teacher.title})`),
+      ),
+      ...relevantSupportDepartments.flatMap((department) =>
+        department.teachers.map((teacher) => `${teacher.name} (${teacher.title}, ${department.name})`),
+      ),
+    ];
+    sections.push(
+      teachers.length
+        ? `ครู/อาจารย์ในสาขาที่ตรงกับคำถาม:\n${teachers.map((teacher) => `- ${teacher}`).join("\n")}`
+        : "ไม่มีรายชื่อครู/อาจารย์ของสาขานี้ในข้อมูลเว็บไซต์ที่มี",
+    );
+  }
+
+  if (asksAboutAdmission) {
+    const relevantSlugs = new Set(relevantPrograms.map((program) => program.slug));
+    const quotaRows = relevantPrograms.length
+      ? admissionQuotaRows.filter((row) => row.programSlug && relevantSlugs.has(row.programSlug))
+      : admissionQuotaRows;
+    const admissionDetails = [
+      `การรับสมัครปีการศึกษา ${admission.academicYear}`,
+      admission.note,
+      `รอบรับสมัคร: ${admission.quotaRound.name} (${admission.quotaRound.period}) / ${admission.generalRound.name} (${admission.generalRound.period})`,
+    ];
+    if (relevantPrograms.length === 0) {
+      const vocationalTotals = getAdmissionQuotaTotals("ปวช.");
+      const higherVocationalTotals = getAdmissionQuotaTotals("ปวส.");
+      admissionDetails.push(
+        `จำนวนรับรวมตามประกาศ: ปวช. ${vocationalTotals.total} คน, ปวส. ${higherVocationalTotals.total} คน, รวม ${vocationalTotals.total + higherVocationalTotals.total} คน`,
+        `รวม ปวส. แยกตามประเภท: ผู้สมัครพื้นฐาน ปวช. ปกติ ${higherVocationalTotals.regular} คน/ทวิภาคี ${higherVocationalTotals.dual} คน; ผู้สมัครพื้นฐาน ม.6 ปกติ ${higherVocationalTotals.m6Regular} คน/ทวิภาคี ${higherVocationalTotals.m6Dual} คน`,
+      );
+    }
+    if (quotaRows.length === 0) {
+      admissionDetails.push(
+        "ไม่พบรายการจำนวนรับของสาขานี้ในร่างประกาศที่มีข้อมูล จึงยังยืนยันไม่ได้ว่าเปิดหรือไม่เปิดรับ",
+      );
+    } else {
+      admissionDetails.push(
+        `จำนวนรับ${relevantPrograms.length ? "ของสาขาที่ตรงกับคำถาม" : "รายสาขา"}:\n${quotaRows
+          .map((row) =>
+            row.level === "ปวช."
+              ? `- ปวช. ${row.programName}: ปกติ ${row.regular} คน, ทวิภาคี ${row.dual} คน, รวม ${row.regular + row.dual} คน`
+              : `- ปวส. ${row.programName}: ผู้สมัครพื้นฐาน ปวช. ปกติ ${row.regular} คน/ทวิภาคี ${row.dual} คน; ผู้สมัครพื้นฐาน ม.6 ปกติ ${row.m6Regular} คน/ทวิภาคี ${row.m6Dual} คน; รวม ${row.regular + row.dual + row.m6Regular + row.m6Dual} คน`,
+          )
+          .join("\n")}`,
+      );
+      if (relevantPrograms.length > 0) {
+        const programTotals = relevantPrograms.map((program) => {
+          const levelTotals = getProgramAdmissions(program).filter(
+            (level) => level.quota !== undefined,
+          );
+          const levelText = levelTotals
+            .map((level) => `${level.level} ${level.quota} คน`)
+            .join(", ");
+          const overallTotal = levelTotals.reduce(
+            (total, level) => total + (level.quota ?? 0),
+            0,
+          );
+          return `ยอดรับรวมของสาขา ${program.name}: ${levelText}, รวมทุกระดับ ${overallTotal} คน`;
+        });
+        admissionDetails.push(programTotals.join("\n"));
+      }
+    }
+    admissionDetails.push(
+      `คุณสมบัติทั่วไปตามแนวทาง (ยังไม่ใช่ข้อยืนยันจากประกาศฉบับล่าสุด): ${admission.qualifications.join(" / ")}`,
+      `เอกสารทั่วไปตามแนวทาง (โปรดยืนยันกับประกาศฉบับล่าสุด): ${admission.documents.join(" / ")}`,
+      `ขั้นตอนทั่วไป: ${admission.steps.join(" -> ")}`,
+      `สอบถาม: ${admission.contactForAdmission}`,
+    );
+    sections.push(admissionDetails.join("\n"));
+  }
+
+  if (asksAboutNews) {
+    sections.push(
+      `ข่าวประชาสัมพันธ์:\n${news
+        .map((item) => `- [${item.date}] ${item.title}: ${item.excerpt}`)
+        .join("\n")}`,
+      `ผลงานและรางวัลของผู้เรียน (ดูเพิ่มที่หน้า /achievements):\n${achievements
+        .map(
+          (item) =>
+            `- ${item.level === "national" ? "ระดับชาติ" : "ระดับสถานศึกษา"} ปีการศึกษา ${item.academicYear}: ${item.skill} (${item.educationLevel}) — ${item.award}`,
+        )
+        .join("\n")}`,
+    );
+  }
+
+  if (
+    !asksAboutPrograms &&
+    !asksAboutTeachers &&
+    !asksAboutAdmission &&
+    !asksAboutNews &&
+    !asksAboutContact &&
+    !asksAboutCollege
+  ) {
+    sections.push(college.about);
+  }
+
+  return sections.join("\n\n");
+}

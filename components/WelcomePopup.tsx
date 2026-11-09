@@ -1,0 +1,75 @@
+"use client";
+
+import Image from "next/image";
+import { useEffect, useState } from "react";
+
+const DISMISSED_KEY = "ctc-announcement-popup-dismissed-2026";
+
+export default function WelcomePopup() {
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    if (window.sessionStorage.getItem(DISMISSED_KEY)) return;
+
+    const timer = window.setTimeout(() => setVisible(true), 0);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  function dismiss() {
+    window.sessionStorage.setItem(DISMISSED_KEY, "true");
+    setVisible(false);
+  }
+
+  useEffect(() => {
+    if (!visible) return;
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") dismiss();
+    }
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [visible]);
+
+  if (!visible) return null;
+
+  return (
+    <div
+      className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-black/75 p-3 backdrop-blur-sm sm:p-6 print:hidden"
+      onClick={dismiss}
+    >
+      <section
+        role="dialog"
+        aria-modal="true"
+        aria-label="ประกาศจากวิทยาลัย"
+        className="welcome-popup w-full max-w-6xl overflow-hidden rounded-2xl bg-white p-3 shadow-2xl sm:rounded-3xl sm:p-5"
+        onClick={(event) => event.stopPropagation()}
+      >
+        <div className="relative mx-auto aspect-[1290/720] max-h-[calc(100dvh-8rem)] w-full overflow-hidden rounded-xl bg-surface sm:rounded-2xl">
+          <Image
+            src="/welcome-college-introduction.jpg"
+            alt="ภาพแนะนำวิทยาลัยเทคนิคชัยภูมิและคณะผู้บริหาร"
+            fill
+            priority
+            sizes="(max-width: 640px) 96vw, 90vw"
+            className="object-contain"
+          />
+        </div>
+        <button
+          type="button"
+          onClick={dismiss}
+          autoFocus
+          className="mt-3 w-full rounded-full bg-gradient-to-r from-brand to-brand-light px-6 py-3 text-base font-bold text-white shadow-md transition-transform hover:scale-[1.01] sm:mt-4 sm:w-auto sm:min-w-48"
+        >
+          ปิดประกาศและเข้าเว็บไซต์
+        </button>
+      </section>
+    </div>
+  );
+}

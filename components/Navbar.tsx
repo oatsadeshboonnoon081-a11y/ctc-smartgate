@@ -1,0 +1,239 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useRef } from "react";
+import { college, programs } from "@/lib/college-data";
+
+/*
+ * เมนูใช้งานได้แม้ JavaScript ไม่ทำงาน (เครื่องเก่ามาก):
+ * - จอใหญ่: เมนูย่อยเปิดด้วย CSS ตอน hover / focus (.nav-group ใน globals.css)
+ * - มือถือ: ใช้ <details>/<summary> ที่เบราว์เซอร์เปิด-ปิดเองได้
+ * JavaScript ใช้แค่ปิดเมนูหลังกดลิงก์ และไฮไลต์หน้าปัจจุบัน
+ */
+
+type NavChild = { href: string; label: string; emoji?: string };
+type NavItem = { href: string; label: string; children?: NavChild[]; allLabel?: string };
+
+const NAV_ITEMS: NavItem[] = [
+  { href: "/", label: "หน้าแรก" },
+  {
+    href: "/programs",
+    label: "สาขาวิชา",
+    allLabel: "ดูสาขาวิชาทั้งหมด",
+    children: [
+      { href: "/quiz", label: "แบบทดสอบ: สาขาไหนเหมาะกับฉัน?", emoji: "🧭" },
+      ...programs.map((program) => ({
+        href: `/programs/${program.slug}`,
+        label: program.name,
+        emoji: program.emoji,
+      })),
+    ],
+  },
+  {
+    href: "/teachers",
+    label: "บุคลากร",
+    children: [
+      { href: "/executives", label: "คณะผู้บริหาร", emoji: "🏛️" },
+      { href: "/teachers", label: "ครูและบุคลากรทุกแผนก", emoji: "👩‍🏫" },
+    ],
+  },
+  { href: "/admission", label: "การรับสมัคร" },
+  {
+    href: "/news",
+    label: "ข่าวสาร",
+    children: [
+      { href: "/news", label: "ข่าวประชาสัมพันธ์", emoji: "📰" },
+      { href: "/achievements", label: "ผลงานและรางวัล", emoji: "🏆" },
+    ],
+  },
+  { href: "/contact", label: "ติดต่อเรา" },
+  { href: "/voice-chat", label: "คุยด้วยเสียง" },
+];
+
+function isActive(pathname: string, item: NavItem) {
+  if (item.href === "/") return pathname === "/";
+  if (item.children?.some((child) => pathname.startsWith(child.href))) return true;
+  return pathname.startsWith(item.href);
+}
+
+export default function Navbar() {
+  const pathname = usePathname();
+  const mobileRef = useRef<HTMLDetailsElement>(null);
+
+  // ปิดเมนูมือถือ และเมนูย่อยที่เปิดค้าง หลังกดลิงก์ (ถ้ามี JS)
+  const closeMobile = () => {
+    const root = mobileRef.current;
+    if (!root) return;
+    root.open = false;
+    root.querySelectorAll("details").forEach((details) => {
+      details.open = false;
+    });
+  };
+
+  // หลังกดลิงก์ในเมนูย่อย ให้เอา focus ออก เมนูที่เปิดด้วย :focus-within จะได้ปิด
+  const blurActive = () => {
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+  };
+
+  return (
+    <header className="new-year-header sticky top-0 z-40 border-b border-border-subtle bg-white/90 shadow-sm backdrop-blur-md print:hidden">
+      <div className="relative mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+        <Link href="/" className="flex shrink-0 items-center gap-3">
+          <Image
+            src="/college-logo.png"
+            alt={`ตราสัญลักษณ์ ${college.name}`}
+            width={40}
+            height={40}
+            className="h-10 w-10 shrink-0 drop-shadow-sm"
+            priority
+          />
+          <span className="leading-tight">
+            <span className="block text-sm font-semibold text-brand-dark sm:text-base">{college.name}</span>
+            <span className="block text-[11px] text-foreground/60 sm:text-xs">{college.englishName}</span>
+          </span>
+        </Link>
+
+        <nav aria-label="เมนูหลัก" className="hidden items-center gap-1 lg:flex">
+          {NAV_ITEMS.map((item) => {
+            const active = isActive(pathname, item);
+            const linkClass = `nav-link flex items-center gap-1 whitespace-nowrap rounded-full px-3 py-2 text-sm font-medium transition-colors ${
+              active ? "is-active" : ""
+            }`;
+
+            if (!item.children) {
+              return (
+                <Link key={item.href} href={item.href} aria-current={active ? "page" : undefined} className={linkClass}>
+                  {item.label}
+                </Link>
+              );
+            }
+
+            return (
+              <div key={item.href} className="nav-group relative">
+                <Link href={item.href} className={linkClass}>
+                  {item.label}
+                  <span aria-hidden="true" className="nav-group__caret text-[9px]">▼</span>
+                </Link>
+                <div className="nav-group__panel absolute left-1/2 top-full z-50 -translate-x-1/2 pt-2">
+                  <ul
+                    aria-label={`เมนูย่อย ${item.label}`}
+                    className="nav-dropdown max-h-[32rem] w-72 overflow-y-auto rounded-2xl border border-border-subtle p-2 shadow-xl shadow-black/30"
+                  >
+                    {item.allLabel && (
+                      <li>
+                        <Link
+                          href={item.href}
+                          onClick={blurActive}
+                          className="nav-dropdown__all mb-1 flex items-center justify-between rounded-xl px-3 py-2.5 text-xs font-bold"
+                        >
+                          {item.allLabel}
+                          <span aria-hidden="true">→</span>
+                        </Link>
+                      </li>
+                    )}
+                    {item.children.map((child) => (
+                      <li key={child.href}>
+                        <Link
+                          href={child.href}
+                          onClick={blurActive}
+                          aria-current={pathname === child.href ? "page" : undefined}
+                          className="nav-dropdown__item flex items-center gap-2 rounded-xl px-3 py-2 text-sm"
+                        >
+                          {child.emoji && <span aria-hidden="true" className="text-base">{child.emoji}</span>}
+                          <span>{child.label}</span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            );
+          })}
+          <Link
+            href="/admission"
+            className="button-motion new-year-cta ml-2 whitespace-nowrap rounded-full bg-brand px-4 py-2 text-sm font-semibold text-white shadow-md shadow-brand/30 transition-transform hover:scale-105 hover:bg-brand-light"
+          >
+            ✨ สมัครเรียน
+          </Link>
+        </nav>
+
+        <details ref={mobileRef} className="mobile-nav lg:hidden">
+          <summary
+            aria-label="เมนู"
+            className="mobile-nav__toggle flex h-10 w-10 cursor-pointer items-center justify-center rounded-md border border-border-subtle text-brand-dark"
+          >
+            <svg viewBox="0 0 24 24" className="mobile-nav__icon-open h-5 w-5" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden="true">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+            <svg viewBox="0 0 24 24" className="mobile-nav__icon-close h-5 w-5" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden="true">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </summary>
+
+          <nav aria-label="เมนูหลัก (มือถือ)" className="mobile-menu absolute left-0 right-0 top-full border-t border-border-subtle px-4 py-3">
+            <ul>
+              {NAV_ITEMS.map((item) => {
+                const active = isActive(pathname, item);
+                if (!item.children) {
+                  return (
+                    <li key={item.href} className="mb-1">
+                      <Link
+                        href={item.href}
+                        onClick={closeMobile}
+                        aria-current={active ? "page" : undefined}
+                        className={`mobile-menu__link block rounded-lg px-3 py-2.5 text-sm font-medium ${active ? "is-active" : ""}`}
+                      >
+                        {item.label}
+                      </Link>
+                    </li>
+                  );
+                }
+
+                return (
+                  <li key={item.href} className="mb-1">
+                    <details className="mobile-submenu">
+                      <summary
+                        className={`mobile-menu__link flex cursor-pointer items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium ${active ? "is-active" : ""}`}
+                      >
+                        {item.label}
+                        <span aria-hidden="true" className="mobile-submenu__caret text-[10px]">▼</span>
+                      </summary>
+                      <ul className="ml-3 border-l border-border-subtle pl-2">
+                        {item.allLabel && (
+                          <li>
+                            <Link href={item.href} onClick={closeMobile} className="mobile-menu__sub block rounded-lg px-3 py-2 text-sm font-semibold">
+                              {item.allLabel}
+                            </Link>
+                          </li>
+                        )}
+                        {item.children.map((child) => (
+                          <li key={child.href}>
+                            <Link href={child.href} onClick={closeMobile} className="mobile-menu__sub block rounded-lg px-3 py-2 text-sm">
+                              {child.emoji && <span aria-hidden="true">{child.emoji} </span>}
+                              {child.label}
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    </details>
+                  </li>
+                );
+              })}
+              <li>
+                <Link
+                  href="/admission"
+                  onClick={closeMobile}
+                  className="button-motion new-year-cta mt-2 block rounded-full bg-brand px-3 py-2.5 text-center text-sm font-semibold text-white"
+                >
+                  ✨ สมัครเรียน
+                </Link>
+              </li>
+            </ul>
+          </nav>
+        </details>
+      </div>
+    </header>
+  );
+}

@@ -1,0 +1,42 @@
+{
+  "name": "ctc-smartgate",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "dev:assistant": "next dev ai-chat --port 3001",
+    "build": "next build",
+    "build:assistant": "next build ai-chat",
+    "start": "next start",
+    "start:assistant": "next start ai-chat --port 3001",
+    "lint": "eslint"
+  },
+  "browserslist": [
+    "chrome >= 61",
+    "and_chr >= 61",
+    "android >= 61",
+    "samsung >= 8",
+    "edge >= 79",
+    "firefox >= 60",
+    "safari >= 12",
+    "ios_saf >= 12"
+  ],
+  "dependencies": {
+    "mysql2": "^3.24.4",
+    "next": "16.3.6",
+    "react": "19.2.8",
+    "react-dom": "19.2.8"
+  },
+  "devDependencies": {
+    "@csstools/postcss-cascade-layers": "6.0.2",
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "16.3.6",
+    "postcss-custom-properties": "15.0.4",
+    "tailwindcss": "^4",
+    "typescript": "^5"
+  }
+}

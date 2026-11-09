@@ -1,0 +1,211 @@
+let activeController: AbortController | null = null;
+let activeAudio: HTMLAudioElement | null = null;
+let activeObjectUrl: string | null = null;
+let activeMediaSource: MediaSource | null = null;
+
+export function stopThaiSpeech() {
+  activeController?.abort();
+  activeController = null;
+  if (activeAudio) {
+    activeAudio.pause();
+    activeAudio.removeAttribute("src");
+    activeAudio.load();
+    activeAudio = null;
+  }
+  if (activeMediaSource?.readyState === "open") {
+    try {
+      activeMediaSource.endOfStream();
+    } catch (error) {
+      console.warn("Could not close the Thai speech stream cleanly.", error);
+    }
+  }
+  activeMediaSource = null;
+  if (activeObjectUrl) {
+    URL.revokeObjectURL(activeObjectUrl);
+    activeObjectUrl = null;
+  }
+}
+
+export async function speakThai(text: string): Promise<void> {
+  stopThaiSpeech();
+  const controller = new AbortController();
+  activeController = controller;
+
+  let response: Response;
+  try {
+    response = await fetch("/api/tts", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text }),
+      signal: controller.signal,
+    });
+  } catch (error) {
+    if (activeController === controller) activeController = null;
+    throw error;
+  }
+  if (!response.ok) {
+    const detail = await response.text();
+    if (activeController === controller) activeController = null;
+    throw new Error(detail || "สร้างเสียงภาษาไทยไม่สำเร็จ");
+  }
+  if (controller.signal.aborted) {
+    throw new DOMException("Speech playback was cancelled", "AbortError");
+  }
+
+  if (
+    response.body &&
+    typeof MediaSource !== "undefined" &&
+    MediaSource.isTypeSupported("audio/mpeg")
+  ) {
+    await playStreamingThaiAudio(response, controller);
+    return;
+  }
+
+  const objectUrl = URL.createObjectURL(await response.blob());
+  if (controller.signal.aborted) {
+    URL.revokeObjectURL(objectUrl);
+    throw new DOMException("Speech playback was cancelled", "AbortError");
+  }
+
+  const audio = new Audio(objectUrl);
+  activeAudio = audio;
+  activeObjectUrl = objectUrl;
+
+  await new Promise<void>((resolve, reject) => {
+    let settled = false;
+    const cleanup = () => {
+      audio.onended = null;
+      audio.onerror = null;
+      controller.signal.removeEventListener("abort", onAbort);
+      if (activeController === controller) activeController = null;
+      if (activeAudio === audio) activeAudio = null;
+      if (activeObjectUrl === objectUrl) activeObjectUrl = null;
+      URL.revokeObjectURL(objectUrl);
+    };
+    const finish = (error?: Error) => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      if (error) reject(error);
+      else resolve();
+    };
+    const onAbort = () => finish(new DOMException("Speech playback was cancelled", "AbortError"));
+
+    audio.onended = () => finish();
+    audio.onerror = () => finish(new Error("เล่นเสียงภาษาไทยไม่สำเร็จ"));
+    controller.signal.addEventListener("abort", onAbort, { once: true });
+    audio.play().catch((error: unknown) => {
+      finish(error instanceof Error ? error : new Error("เล่นเสียงภาษาไทยไม่สำเร็จ"));
+    });
+  });
+}
+
+async function playStreamingThaiAudio(
+  response: Response,
+  controller: AbortController,
+): Promise<void> {
+  const body = response.body;
+  if (!body) throw new Error("ไม่ได้รับข้อมูลเสียงภาษาไทย");
+
+  const reader = body.getReader();
+  const mediaSource = new MediaSource();
+  const audio = new Audio();
+  const objectUrl = URL.createObjectURL(mediaSource);
+  activeAudio = audio;
+  activeMediaSource = mediaSource;
+  activeObjectUrl = objectUrl;
+  audio.preload = "auto";
+
+  await new Promise<void>((resolve, reject) => {
+    let settled = false;
+    let sourceBuffer: SourceBuffer | null = null;
+    let playbackStarted = false;
+
+    const cleanup = () => {
+      audio.onended = null;
+      audio.onerror = null;
+      mediaSource.removeEventListener("sourceopen", onSourceOpen);
+      controller.signal.removeEventListener("abort", onAbort);
+      void reader.cancel();
+      if (activeController === controller) activeController = null;
+      if (activeAudio === audio) activeAudio = null;
+      if (activeMediaSource === mediaSource) activeMediaSource = null;
+      if (activeObjectUrl === objectUrl) activeObjectUrl = null;
+      URL.revokeObjectURL(objectUrl);
+    };
+    const finish = (error?: Error) => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      if (error) reject(error);
+      else resolve();
+    };
+    const onAbort = () =>
+      finish(new DOMException("Speech playback was cancelled", "AbortError"));
+    const onSourceOpen = () => {
+      try {
+        sourceBuffer = mediaSource.addSourceBuffer("audio/mpeg");
+        sourceBuffer.mode = "sequence";
+        void appendStream();
+      } catch (error) {
+        finish(error instanceof Error ? error : new Error("เล่นเสียงภาษาไทยไม่สำเร็จ"));
+      }
+    };
+    const waitForUpdate = () =>
+      new Promise<void>((updateResolve, updateReject) => {
+        if (!sourceBuffer?.updating) {
+          updateResolve();
+          return;
+        }
+        const onUpdateEnd = () => {
+          sourceBuffer?.removeEventListener("updateend", onUpdateEnd);
+          sourceBuffer?.removeEventListener("error", onUpdateError);
+          updateResolve();
+        };
+        const onUpdateError = () => {
+          sourceBuffer?.removeEventListener("updateend", onUpdateEnd);
+          sourceBuffer?.removeEventListener("error", onUpdateError);
+          updateReject(new Error("ประมวลผลเสียงภาษาไทยไม่สำเร็จ"));
+        };
+        sourceBuffer.addEventListener("updateend", onUpdateEnd, { once: true });
+        sourceBuffer.addEventListener("error", onUpdateError, { once: true });
+      });
+    const appendStream = async () => {
+      try {
+        while (!controller.signal.aborted) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          if (!value.byteLength || !sourceBuffer) continue;
+
+          await waitForUpdate();
+          sourceBuffer.appendBuffer(value);
+          await waitForUpdate();
+
+          if (!playbackStarted) {
+            playbackStarted = true;
+            void audio.play().catch((error: unknown) => {
+              finish(error instanceof Error ? error : new Error("เล่นเสียงภาษาไทยไม่สำเร็จ"));
+            });
+          }
+        }
+
+        if (controller.signal.aborted) return;
+        if (!playbackStarted) throw new Error("บริการไม่ส่งข้อมูลเสียงภาษาไทย");
+        await waitForUpdate();
+        if (mediaSource.readyState === "open") mediaSource.endOfStream();
+      } catch (error) {
+        if (!controller.signal.aborted) {
+          finish(error instanceof Error ? error : new Error("เล่นเสียงภาษาไทยไม่สำเร็จ"));
+        }
+      }
+    };
+
+    audio.onended = () => finish();
+    audio.onerror = () => finish(new Error("เล่นเสียงภาษาไทยไม่สำเร็จ"));
+    controller.signal.addEventListener("abort", onAbort, { once: true });
+    mediaSource.addEventListener("sourceopen", onSourceOpen, { once: true });
+    audio.src = objectUrl;
+
+    if (mediaSource.readyState === "open") onSourceOpen();
+  });
+}
