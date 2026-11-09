@@ -31,14 +31,21 @@ services:
       - OLLAMA_KV_CACHE_TYPE=q8_0     # KV cache ใช้ VRAM ครึ่งหนึ่งของ f16 ให้โมเดลอยู่บน GPU ได้มากขึ้น
       - OLLAMA_MAX_LOADED_MODELS=1    # VRAM มีจำกัด ห้ามโหลดสองโมเดลพร้อมกัน
       - OLLAMA_NUM_PARALLEL=1         # ตอบทีละคำถาม ใช้ VRAM ทั้งหมดกับคำถามเดียว (คิวสั้นเพราะตอบเร็ว)
+      # จำนวนชั้นของโมเดลที่ใส่ใน GPU (qwen3:8b มี 37) — Ollama เลือกเองได้แค่ 28 ซึ่งเผื่อที่มากเกินไป
+      # วัดแล้ว: 28 = 14.5, 34 = 21.5, 35 = 23 token/วินาที, 36+ = ช้าลง (VRAM ล้นไปใช้ RAM)
+      # ถ้าเปิดโปรแกรมที่กิน VRAM เยอะไว้ตลอด (เช่น Wallpaper Engine) แล้ว AI ช้าลง ให้ลดเป็น 34 หรือ 33
+      - CTC_NUM_GPU=35
     entrypoint: ["/bin/sh", "-c"]
-    # ดาวน์โหลดและอุ่นโมเดลแชตไว้ล่วงหน้า เพื่อไม่ให้ผู้ใช้คนแรกต้องรอโหลดโมเดล
+    # ดาวน์โหลด qwen3:8b แล้วสร้างโมเดลของเว็บ (ctc-chat) ที่ตั้ง num_gpu ไว้ในตัว จากนั้นอุ่นไว้ใน VRAM
+    # ผู้ใช้คนแรกจะได้ไม่ต้องรอโหลดโมเดล
     command:
       - |
         ollama serve &
         sleep 3
         ollama pull qwen3:8b
-        ollama run --keepalive -1m qwen3:8b "ตอบสั้น ๆ ว่า พร้อม"
+        printf 'FROM qwen3:8b\nPARAMETER num_gpu %s\n' "$${CTC_NUM_GPU:-35}" > /tmp/ctc-chat.Modelfile
+        ollama create ctc-chat -f /tmp/ctc-chat.Modelfile
+        ollama run --keepalive -1m ctc-chat "ตอบสั้น ๆ ว่า พร้อม"
         wait
     restart: unless-stopped
 
@@ -62,7 +69,7 @@ services:
       - .env.local
     environment:
       - OLLAMA_BASE_URL=http://ollama:11434
-      - OLLAMA_MODEL=qwen3:8b
+      - OLLAMA_MODEL=ctc-chat
       - TTS_BASE_URL=http://tts:8080
       - TZ=Asia/Bangkok
       # ชื่อ service ของ MariaDB ใน docker network นี้ (แทนค่า DB_HOST=localhost ใน .env.local)
@@ -94,7 +101,7 @@ services:
       - .env.local
     environment:
       - OLLAMA_BASE_URL=http://ollama:11434
-      - OLLAMA_MODEL=qwen3:8b
+      - OLLAMA_MODEL=ctc-chat
       - TTS_BASE_URL=http://tts:8080
       - TZ=Asia/Bangkok
       - DB_HOST=mariadb
