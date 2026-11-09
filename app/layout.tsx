@@ -20,7 +20,12 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+// ลิงก์สาธารณะถาวรของเว็บ (Tailscale Funnel) — ใช้สร้าง URL เต็มของรูปตัวอย่างเวลาแชร์ลิงก์ใน LINE/Facebook
+// หน้าเว็บส่วนใหญ่สร้างไว้ตอน build จึงกำหนดเป็นค่าคงที่ (env ตอนรันใช้กับหน้าที่สร้างไว้แล้วไม่ได้)
+const SITE_URL = "https://ctc-smartgate.tailb04455.ts.net";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: `${college.name} | ${college.englishName}`,
   description: college.tagline,
   openGraph: {
