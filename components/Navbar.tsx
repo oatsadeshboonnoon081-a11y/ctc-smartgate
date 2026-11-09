@@ -4,7 +4,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef } from "react";
-import { college, programs } from "@/lib/college-data";
 
 /*
  * เมนูใช้งานได้แม้ JavaScript ไม่ทำงาน (เครื่องเก่ามาก):
@@ -13,23 +12,19 @@ import { college, programs } from "@/lib/college-data";
  * JavaScript ใช้แค่ปิดเมนูหลังกดลิงก์ และไฮไลต์หน้าปัจจุบัน
  */
 
-type NavChild = { href: string; label: string; emoji?: string };
+export type NavChild = { href: string; label: string; emoji?: string };
 type NavItem = { href: string; label: string; children?: NavChild[]; allLabel?: string };
 
-const NAV_ITEMS: NavItem[] = [
+// รายชื่อสาขาส่งมาจาก layout (server) — ไม่ import lib/college-data ตรงๆ
+// เพราะจะทำให้ข้อมูลทั้งไฟล์ (รายชื่อครู จำนวนรับ ฯลฯ) ถูกส่งไปเบราว์เซอร์ทุกหน้า
+function buildNavItems(programLinks: NavChild[]): NavItem[] {
+  return [
   { href: "/", label: "หน้าแรก" },
   {
     href: "/programs",
     label: "สาขาวิชา",
     allLabel: "ดูสาขาวิชาทั้งหมด",
-    children: [
-      { href: "/quiz", label: "แบบทดสอบ: สาขาไหนเหมาะกับฉัน?", emoji: "🧭" },
-      ...programs.map((program) => ({
-        href: `/programs/${program.slug}`,
-        label: program.name,
-        emoji: program.emoji,
-      })),
-    ],
+    children: [{ href: "/quiz", label: "แบบทดสอบ: สาขาไหนเหมาะกับฉัน?", emoji: "🧭" }, ...programLinks],
   },
   {
     href: "/teachers",
@@ -50,7 +45,8 @@ const NAV_ITEMS: NavItem[] = [
   },
   { href: "/contact", label: "ติดต่อเรา" },
   { href: "/voice-chat", label: "คุยด้วยเสียง" },
-];
+  ];
+}
 
 function isActive(pathname: string, item: NavItem) {
   if (item.href === "/") return pathname === "/";
@@ -58,8 +54,17 @@ function isActive(pathname: string, item: NavItem) {
   return pathname.startsWith(item.href);
 }
 
-export default function Navbar() {
+export default function Navbar({
+  collegeName,
+  collegeEnglishName,
+  programLinks,
+}: {
+  collegeName: string;
+  collegeEnglishName: string;
+  programLinks: NavChild[];
+}) {
   const pathname = usePathname();
+  const NAV_ITEMS = buildNavItems(programLinks);
   const mobileRef = useRef<HTMLDetailsElement>(null);
 
   // ปิดเมนูมือถือ และเมนูย่อยที่เปิดค้าง หลังกดลิงก์ (ถ้ามี JS)
@@ -83,15 +88,15 @@ export default function Navbar() {
         <Link href="/" className="flex shrink-0 items-center gap-3">
           <Image
             src="/college-logo.png"
-            alt={`ตราสัญลักษณ์ ${college.name}`}
+            alt={`ตราสัญลักษณ์ ${collegeName}`}
             width={40}
             height={40}
             className="h-10 w-10 shrink-0 drop-shadow-sm"
             priority
           />
           <span className="leading-tight">
-            <span className="block text-sm font-semibold text-brand-dark sm:text-base">{college.name}</span>
-            <span className="block text-[11px] text-foreground/60 sm:text-xs">{college.englishName}</span>
+            <span className="block text-sm font-semibold text-brand-dark sm:text-base">{collegeName}</span>
+            <span className="block text-[11px] text-foreground/60 sm:text-xs">{collegeEnglishName}</span>
           </span>
         </Link>
 

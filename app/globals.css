@@ -2252,3 +2252,9 @@ button:focus-visible,
     outline-offset: 2px;
   }
 }
+/* โหมด Lite: ซ่อนแถบบอกตำแหน่งการเลื่อน (SiteMotion ไม่อัปเดตในโหมดนี้) */
+@layer site {
+  html.lite .site-scroll-progress {
+    display: none;
+  }
+}

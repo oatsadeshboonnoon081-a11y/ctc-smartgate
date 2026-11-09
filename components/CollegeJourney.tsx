@@ -70,12 +70,23 @@ export default function CollegeJourney() {
       setActiveStep(closestIndex);
     };
 
+    // คำนวณไม่เกินเฟรมละครั้ง — event scroll ยิงถี่มาก การวัดตำแหน่งทุกครั้งทำให้เครื่องเก่ากระตุก
+    let frame = 0;
+    const scheduleUpdate = () => {
+      if (frame) return;
+      frame = window.requestAnimationFrame(() => {
+        frame = 0;
+        updateActiveStep();
+      });
+    };
+
     updateActiveStep();
-    window.addEventListener("scroll", updateActiveStep, { passive: true });
-    window.addEventListener("resize", updateActiveStep);
+    window.addEventListener("scroll", scheduleUpdate, { passive: true });
+    window.addEventListener("resize", scheduleUpdate);
     return () => {
-      window.removeEventListener("scroll", updateActiveStep);
-      window.removeEventListener("resize", updateActiveStep);
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", scheduleUpdate);
+      window.removeEventListener("resize", scheduleUpdate);
     };
   }, []);
 

@@ -33,12 +33,24 @@ export default function SiteMotion() {
       progress.style.transform = `scaleX(${amount})`;
     };
 
+    // อัปเดตไม่เกินเฟรมละครั้ง และไม่ทำเลยในโหมด Lite (ซ่อนแถบไว้แล้ว)
+    if (document.documentElement.classList.contains("lite")) return;
+    let frame = 0;
+    const scheduleUpdate = () => {
+      if (frame) return;
+      frame = window.requestAnimationFrame(() => {
+        frame = 0;
+        updateProgress();
+      });
+    };
+
     updateProgress();
-    window.addEventListener("scroll", updateProgress, { passive: true });
-    window.addEventListener("resize", updateProgress);
+    window.addEventListener("scroll", scheduleUpdate, { passive: true });
+    window.addEventListener("resize", scheduleUpdate);
     return () => {
-      window.removeEventListener("scroll", updateProgress);
-      window.removeEventListener("resize", updateProgress);
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", scheduleUpdate);
+      window.removeEventListener("resize", scheduleUpdate);
     };
   }, [pathname]);
 

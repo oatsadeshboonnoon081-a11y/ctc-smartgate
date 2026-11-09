@@ -646,15 +646,7 @@ export const news: NewsItem[] = [
   },
 ];
 
-// วันเปิด-ปิดรอบโควตาแบบมีโครงสร้าง ใช้นับถอยหลัง (เวลาไทย) — ตรงกับ admission.quotaRound.period
-// รอบที่ 1 ในร่างประกาศไม่ระบุวันเริ่ม จึงไม่มี opens
-export type AdmissionRound = { name: string; label: string; opens?: string; closes: string };
-
-export const admissionRounds: AdmissionRound[] = [
-  { name: "รอบโควตา 1", label: "ถึง 30 พ.ย. 2569", closes: "2026-11-30T23:59:59+07:00" },
-  { name: "รอบโควตา 2", label: "1–30 ธ.ค. 2569", opens: "2026-12-01T00:00:00+07:00", closes: "2026-12-30T23:59:59+07:00" },
-  { name: "รอบโควตา 3", label: "4–29 ม.ค. 2570", opens: "2027-01-04T00:00:00+07:00", closes: "2027-01-29T23:59:59+07:00" },
-];
+export { admissionRounds, type AdmissionRound } from "@/lib/admission-rounds";
 
 export const admission = {
   academicYear: "2570",

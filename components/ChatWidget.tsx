@@ -20,8 +20,8 @@ const WELCOME_MESSAGE: ChatMessage = {
     "สวัสดีค่ะ หนูชื่อ \"น้องเทคนิค\" ผู้ช่วย AI ของวิทยาลัยเทคนิคชัยภูมิ 🤖\nสอบถามเรื่องสาขาวิชา การรับสมัคร หรือข้อมูลทั่วไปของวิทยาลัยได้เลยค่ะ",
 };
 
-export default function ChatWidget() {
-  const [open, setOpen] = useState(false);
+export default function ChatWidget({ defaultOpen = false }: { defaultOpen?: boolean }) {
+  const [open, setOpen] = useState(defaultOpen);
   const [messages, setMessages] = useState<ChatMessage[]>([WELCOME_MESSAGE]);
   const [input, setInput] = useState("");
   const [isStreaming, setIsStreaming] = useState(false);

@@ -4,6 +4,14 @@ import { useEffect } from "react";
 
 export default function HoverSound() {
   useEffect(() => {
+    // ไม่เล่นเสียงในโหมด Lite (เครื่องเก่า) และบนจอสัมผัสที่ไม่มี hover จริง — ไม่ต้องสร้าง AudioContext เลย
+    if (
+      document.documentElement.classList.contains("lite") ||
+      !window.matchMedia("(hover: hover)").matches
+    ) {
+      return;
+    }
+
     let audioContext: AudioContext | null = null;
     let audioUnsupported = false;
     let lastPlayedAt = 0;

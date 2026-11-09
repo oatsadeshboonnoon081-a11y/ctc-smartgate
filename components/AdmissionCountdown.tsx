@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useSyncExternalStore } from "react";
-import { admissionRounds, type AdmissionRound } from "@/lib/college-data";
+import { admissionRounds, type AdmissionRound } from "@/lib/admission-rounds";
 
 /*
  * นับถอยหลังรอบรับสมัคร — หน้าเว็บสร้างไว้ล่วงหน้า (static) จึงต้องคำนวณ "วันนี้" ฝั่งเบราว์เซอร์
