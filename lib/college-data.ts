@@ -487,10 +487,10 @@ export const programGroups = [
 ];
 
 const programAliases: Record<string, string[]> = {
-  automotive: ["ซ่อมรถ"],
+  automotive: ["ซ่อมรถ", "เทคนิคเครื่องกล"],
   "auto-body-paint": ["ตัวถังและสี", "ตัวถังสี", "เทคนิคตัวถัง", "เทคโนโลยีอุตสาหกรรมตัวถังและสีรถยนต์"],
   "electric-vehicle": ["เทคนิคยานยนต์ไฟฟ้า", "รถev", "รถยนต์ไฟฟ้า"],
-  machinery: ["เทคนิคเครื่องกล", "เทคนิคการผลิต", "เทคนิคอุตสาหกรรม", "ช่างซ่อมบำรุง"],
+  machinery: ["เทคนิคการผลิต", "เทคนิคอุตสาหกรรม", "ช่างซ่อมบำรุง"],
   welding: ["เทคนิคโลหะ"],
   "electrical-power": ["ช่างไฟฟ้า", "ไฟฟ้ากำลัง"],
   electronics: ["เทคโนโลยีอิเล็กทรอนิกส์"],
@@ -547,7 +547,7 @@ export const admissionQuotaRows: AdmissionQuotaRow[] = [
   { level: "ปวช.", programName: "การตลาด", programSlug: "marketing", regular: 30, dual: 0, m6Regular: 0, m6Dual: 0 },
   { level: "ปวช.", programName: "เทคโนโลยีธุรกิจดิจิทัล", programSlug: "digital-business", regular: 40, dual: 0, m6Regular: 0, m6Dual: 0 },
   { level: "ปวช.", programName: "เทคโนโลยีสารสนเทศ", programSlug: "information-technology", regular: 20, dual: 0, m6Regular: 0, m6Dual: 0 },
-  { level: "ปวส.", programName: "เทคนิคเครื่องกล", programSlug: "machinery", regular: 30, dual: 15, m6Regular: 30, m6Dual: 0 },
+  { level: "ปวส.", programName: "เทคนิคเครื่องกล", programSlug: "automotive", regular: 30, dual: 15, m6Regular: 30, m6Dual: 0 },
   { level: "ปวส.", programName: "เทคนิคยานยนต์ไฟฟ้า", programSlug: "electric-vehicle", regular: 15, dual: 0, m6Regular: 15, m6Dual: 0 },
   { level: "ปวส.", programName: "เทคโนโลยีอุตสาหกรรมตัวถังและสีรถยนต์", programSlug: "auto-body-paint", regular: 0, dual: 15, m6Regular: 0, m6Dual: 15 },
   { level: "ปวส.", programName: "เทคนิคการผลิต", programSlug: "machinery", regular: 0, dual: 40, m6Regular: 60, m6Dual: 0 },
