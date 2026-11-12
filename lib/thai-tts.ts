@@ -5,6 +5,82 @@ let activeMediaSource: MediaSource | null = null;
 // เสียงของประโยคถัดไปที่กำลังโหลดรอไว้ (prepareThaiSpeech) — ยกเลิกทั้งหมดเมื่อสั่งหยุด
 const preparedControllers = new Set<AbortController>();
 
+// บริการเสียงไทยฝั่งเซิร์ฟเวอร์ (Microsoft) บางช่วงช้า/ไม่ส่งเสียงเป็นพัก ๆ
+// ถ้ารอเกินนี้หรือผิดพลาด ให้พูดด้วยเสียงไทยของเบราว์เซอร์/เครื่องแทน หุ่นยนต์จะได้ไม่เงียบ
+const SERVER_TTS_TIMEOUT_MS = 8000;
+
+function isAbortError(error: unknown) {
+  return error instanceof DOMException && error.name === "AbortError";
+}
+
+function pickBrowserThaiVoice(): SpeechSynthesisVoice | undefined {
+  const voices = window.speechSynthesis.getVoices().filter((voice) => voice.lang.toLowerCase().startsWith("th"));
+  // เสียงผู้หญิงเดียวกับเสียงหลัก (Edge ตั้งชื่อเป็นภาษาไทย "เปรมวดี") > Google (แท็บเล็ต Android) > เสียงไทยอื่น
+  return (
+    voices.find((voice) => /premwadee|เปรมวดี/i.test(voice.name)) ??
+    voices.find((voice) => /google/i.test(voice.name)) ??
+    voices[0]
+  );
+}
+
+function waitForBrowserVoices(): Promise<void> {
+  if (window.speechSynthesis.getVoices().length > 0) return Promise.resolve();
+  return new Promise((resolve) => {
+    const done = () => {
+      window.speechSynthesis.removeEventListener("voiceschanged", done);
+      resolve();
+    };
+    window.speechSynthesis.addEventListener("voiceschanged", done);
+    setTimeout(done, 1500);
+  });
+}
+
+/** เสียงสำรอง: ใช้ speechSynthesis ของเบราว์เซอร์ (หยุดได้ด้วย stopThaiSpeech เหมือนเสียงหลัก) */
+async function speakWithBrowser(text: string, controller: AbortController): Promise<void> {
+  if (typeof window === "undefined" || !("speechSynthesis" in window)) {
+    throw new Error("สร้างเสียงภาษาไทยไม่สำเร็จ");
+  }
+  await waitForBrowserVoices();
+  if (controller.signal.aborted) throw new DOMException("Speech playback was cancelled", "AbortError");
+
+  await new Promise<void>((resolve, reject) => {
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = "th-TH";
+    const voice = pickBrowserThaiVoice();
+    if (voice) utterance.voice = voice;
+    const onAbort = () => {
+      window.speechSynthesis.cancel();
+      reject(new DOMException("Speech playback was cancelled", "AbortError"));
+    };
+    utterance.onend = () => {
+      controller.signal.removeEventListener("abort", onAbort);
+      resolve();
+    };
+    utterance.onerror = (event) => {
+      controller.signal.removeEventListener("abort", onAbort);
+      if (event.error === "interrupted" || event.error === "canceled") {
+        reject(new DOMException("Speech playback was cancelled", "AbortError"));
+      } else {
+        reject(new Error("เล่นเสียงภาษาไทยไม่สำเร็จ"));
+      }
+    };
+    controller.signal.addEventListener("abort", onAbort, { once: true });
+    window.speechSynthesis.speak(utterance);
+  });
+}
+
+async function fallbackToBrowser(text: string, error: unknown): Promise<void> {
+  console.warn("Server Thai speech failed, using browser voice instead.", error);
+  stopActivePlayback();
+  const controller = new AbortController();
+  activeController = controller;
+  try {
+    await speakWithBrowser(text, controller);
+  } finally {
+    if (activeController === controller) activeController = null;
+  }
+}
+
 /** หยุดทุกอย่าง: เสียงที่กำลังเล่น และเสียงที่โหลดรอไว้ในคิว */
 export function stopThaiSpeech() {
   preparedControllers.forEach((controller) => controller.abort());
@@ -14,6 +90,9 @@ export function stopThaiSpeech() {
 
 // หยุดเฉพาะเสียงที่กำลังเล่น โดยไม่ยกเลิกเสียงที่โหลดรอไว้ในคิว
 function stopActivePlayback() {
+  if (typeof window !== "undefined" && "speechSynthesis" in window) {
+    window.speechSynthesis.cancel();
+  }
   activeController?.abort();
   activeController = null;
   if (activeAudio) {
@@ -60,9 +139,22 @@ export function prepareThaiSpeech(text: string): PreparedThaiSpeech {
   return {
     play: async () => {
       let blob: Blob;
+      let timer: ReturnType<typeof setTimeout> | undefined;
       try {
-        blob = await audioBlob;
+        // นับเวลารอตั้งแต่ถึงคิวพูด (ระหว่างที่ประโยคก่อนหน้ายังพูดอยู่ ปล่อยให้โหลดได้นานกว่านี้)
+        blob = await Promise.race([
+          audioBlob,
+          new Promise<never>((_, reject) => {
+            timer = setTimeout(() => reject(new Error("Thai speech timed out")), SERVER_TTS_TIMEOUT_MS);
+          }),
+        ]);
+      } catch (error) {
+        if (controller.signal.aborted) throw new DOMException("Speech playback was cancelled", "AbortError");
+        controller.abort();
+        await fallbackToBrowser(text, error);
+        return;
       } finally {
+        clearTimeout(timer);
         preparedControllers.delete(controller);
       }
       if (controller.signal.aborted) throw new DOMException("Speech playback was cancelled", "AbortError");
@@ -114,6 +206,11 @@ export async function speakThai(text: string): Promise<void> {
   const controller = new AbortController();
   activeController = controller;
 
+  let timedOut = false;
+  const timer = setTimeout(() => {
+    timedOut = true;
+    controller.abort();
+  }, SERVER_TTS_TIMEOUT_MS);
   let response: Response;
   try {
     response = await fetch("/api/tts", {
@@ -122,15 +219,19 @@ export async function speakThai(text: string): Promise<void> {
       body: JSON.stringify({ text }),
       signal: controller.signal,
     });
+    if (!response.ok) {
+      throw new Error((await response.text()) || "สร้างเสียงภาษาไทยไม่สำเร็จ");
+    }
   } catch (error) {
+    clearTimeout(timer);
     if (activeController === controller) activeController = null;
-    throw error;
+    // ผู้ใช้กดหยุดเอง → ไม่ต้องพูดสำรอง; เซิร์ฟเวอร์ช้า/ผิดพลาด → ใช้เสียงของเบราว์เซอร์แทน
+    if (isAbortError(error) && !timedOut) throw error;
+    if (controller.signal.aborted && !timedOut) throw error;
+    await fallbackToBrowser(text, error);
+    return;
   }
-  if (!response.ok) {
-    const detail = await response.text();
-    if (activeController === controller) activeController = null;
-    throw new Error(detail || "สร้างเสียงภาษาไทยไม่สำเร็จ");
-  }
+  clearTimeout(timer);
   if (controller.signal.aborted) {
     throw new DOMException("Speech playback was cancelled", "AbortError");
   }

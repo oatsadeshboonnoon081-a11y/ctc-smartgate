@@ -97,7 +97,7 @@ export default function ImageSlideshow({ slides }: { slides: Slide[] }) {
           type="button"
           aria-label="ภาพก่อนหน้า"
           onClick={() => goTo(index - 1, "previous")}
-          className="absolute left-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-black/25 text-3xl leading-none text-white shadow-sm backdrop-blur-sm transition-colors hover:bg-black/45 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:left-5 sm:h-12 sm:w-12"
+          className="absolute left-3 top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-black/25 text-3xl leading-none text-white shadow-sm backdrop-blur-sm transition-colors hover:bg-black/45 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:left-5 sm:h-12 sm:w-12"
         >
           ‹
         </button>
@@ -105,12 +105,12 @@ export default function ImageSlideshow({ slides }: { slides: Slide[] }) {
           type="button"
           aria-label="ภาพถัดไป"
           onClick={() => goTo(index + 1, "next")}
-          className="absolute right-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-black/25 text-3xl leading-none text-white shadow-sm backdrop-blur-sm transition-colors hover:bg-black/45 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:right-5 sm:h-12 sm:w-12"
+          className="absolute right-3 top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-black/25 text-3xl leading-none text-white shadow-sm backdrop-blur-sm transition-colors hover:bg-black/45 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:right-5 sm:h-12 sm:w-12"
         >
           ›
         </button>
 
-        <div className="absolute inset-x-0 bottom-0 flex justify-center gap-2 bg-gradient-to-t from-black/25 to-transparent px-3 pb-3 pt-6 sm:pb-4">
+        <div className="absolute inset-x-0 bottom-0 z-20 flex justify-center gap-2 bg-gradient-to-t from-black/25 to-transparent px-3 pb-3 pt-6 sm:pb-4">
           {slides.map((slide, i) => (
             <button
               key={slide.src}

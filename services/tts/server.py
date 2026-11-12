@@ -16,6 +16,7 @@ MAX_REQUEST_BYTES = 16000
 # จึงยิงคำขอสำรองซ้อนเมื่อรอเกินกำหนด แล้วใช้อันที่ได้เสียงก่อน (hedged request)
 HEDGE_AFTER_SECONDS = (1.5, 4.0)  # เวลาที่จะยิงคำขอที่ 2 และ 3 ถ้ายังไม่ได้เสียง
 TOTAL_TIMEOUT_SECONDS = 30
+MAX_ATTEMPTS = 8  # รวมคำขอสำรอง — ลองใหม่เมื่อบริการตอบกลับว่าไม่มีเสียง
 
 # จำเสียงที่สร้างแล้ว ประโยคที่ซ้ำ (เบอร์โทร คำทักทาย) จะตอบได้ทันที
 CACHE_MAX_ENTRIES = 300
@@ -62,7 +63,10 @@ async def synthesize(text: str, write_audio) -> None:
     started = time.monotonic()
     attempts: list = []  # [(task, queue)]
 
+    retries_left = [MAX_ATTEMPTS]
+
     def launch():
+        retries_left[0] -= 1
         queue: asyncio.Queue = asyncio.Queue()
         attempts.append((asyncio.create_task(_produce(text, queue)), queue))
 
@@ -103,9 +107,14 @@ async def synthesize(text: str, write_audio) -> None:
                     if isinstance(item, Exception):
                         logger.warning("speech attempt failed: %s", item)
             if winner is None and not attempts:
-                if not pending_hedges:
-                    raise RuntimeError("Thai speech service returned no audio")
-                pending_hedges.pop(0)
+                # บริการของ Microsoft บางช่วงตอบ "No audio" ทันทีเป็นพัก ๆ (ลองใหม่มักได้)
+                # จึงลองต่อจนครบจำนวนครั้ง/เวลาที่กำหนด แทนการยอมแพ้หลังคำขอสำรองหมด
+                launched = MAX_ATTEMPTS - retries_left[0]
+                if retries_left[0] <= 0 or time.monotonic() - started > TOTAL_TIMEOUT_SECONDS - 3:
+                    raise RuntimeError(f"Thai speech service returned no audio after {launched} attempts")
+                if pending_hedges:
+                    pending_hedges.pop(0)
+                await asyncio.sleep(0.3)
                 launch()
 
         # ยกเลิกคำขออื่นที่ช้ากว่า แล้วส่งเสียงจากผู้ชนะต่อจนจบ

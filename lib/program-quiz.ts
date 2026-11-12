@@ -26,7 +26,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     title: "เวลาว่าง คุณชอบทำอะไรมากที่สุด?",
     options: [
       { id: "a", emoji: "🎮", label: "เล่นคอม ทำคลิป หรือลองแต่งเว็บ/แอป", reason: "ชอบอยู่กับคอมพิวเตอร์และสื่อดิจิทัล", scores: { "information-technology": 2, "digital-business": 2, electronics: 1 } },
-      { id: "b", emoji: "🔧", label: "แกะ ซ่อม หรือดัดแปลงของ เช่น รถ พัดลม", reason: "ชอบแกะ ซ่อม และดัดแปลงเครื่องยนต์กลไก", scores: { automotive: 3, machinery: 2, "electric-vehicle": 1, welding: 1 } },
+      { id: "b", emoji: "🔧", label: "แกะ ซ่อม หรือดัดแปลงของ เช่น รถ พัดลม", reason: "ชอบแกะ ซ่อม และดัดแปลงเครื่องยนต์กลไก", scores: { automotive: 3, machinery: 2, "auto-body-paint": 2, "electric-vehicle": 1, welding: 1 } },
       { id: "c", emoji: "✏️", label: "วาดรูป ออกแบบ หรือต่อโมเดลบ้าน", reason: "ชอบวาดรูปและออกแบบสิ่งก่อสร้าง", scores: { architecture: 3, construction: 1, civil: 1, "digital-business": 1 } },
       { id: "d", emoji: "🛍️", label: "ขายของออนไลน์ หรือพูดคุยกับผู้คน", reason: "ชอบค้าขายและสื่อสารกับผู้คน", scores: { marketing: 3, accounting: 1, "digital-business": 1 } },
     ],
@@ -37,7 +37,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     options: [
       { id: "a", emoji: "➗", label: "คณิตศาสตร์ ตัวเลข การคำนวณ", reason: "ถนัดคณิตศาสตร์และการคำนวณ", scores: { accounting: 2, civil: 2, "electrical-power": 1, electronics: 1 } },
       { id: "b", emoji: "🔬", label: "วิทยาศาสตร์ ฟิสิกส์ ไฟฟ้า", reason: "สนใจวิทยาศาสตร์และไฟฟ้า", scores: { "electrical-power": 2, electronics: 2, "energy-technology": 2, "electric-vehicle": 1 } },
-      { id: "c", emoji: "🎨", label: "ศิลปะ การออกแบบ", reason: "มีหัวศิลปะและการออกแบบ", scores: { architecture: 2, "digital-business": 2 } },
+      { id: "c", emoji: "🎨", label: "ศิลปะ การออกแบบ", reason: "มีหัวศิลปะและการออกแบบ", scores: { architecture: 2, "digital-business": 2, "auto-body-paint": 1 } },
       { id: "d", emoji: "🛠️", label: "การงานอาชีพ งานช่าง งานประดิษฐ์", reason: "ชอบงานช่างและงานประดิษฐ์", scores: { welding: 3, machinery: 2, automotive: 1, construction: 1 } },
     ],
   },
@@ -48,7 +48,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
       { id: "a", emoji: "🏢", label: "สำนักงาน ห้องแอร์ หน้าคอมพิวเตอร์", reason: "อยากทำงานในสำนักงาน", scores: { accounting: 2, "information-technology": 2, "digital-business": 1, marketing: 1 } },
       { id: "b", emoji: "🏭", label: "โรงงานอุตสาหกรรม ไลน์การผลิต", reason: "อยากทำงานในโรงงานอุตสาหกรรม", scores: { machinery: 2, mechatronics: 2, welding: 1, "electrical-power": 1 } },
       { id: "c", emoji: "🏗️", label: "กลางแจ้ง ไซต์ก่อสร้าง ลงพื้นที่จริง", reason: "อยากทำงานภาคสนามและไซต์งาน", scores: { civil: 2, construction: 2, "energy-technology": 1, "electrical-power": 1 } },
-      { id: "d", emoji: "🏪", label: "เปิดร้านหรือธุรกิจของตัวเอง", reason: "อยากเป็นเจ้าของกิจการ", scores: { marketing: 2, automotive: 1, "digital-business": 1, accounting: 1 } },
+      { id: "d", emoji: "🏪", label: "เปิดร้านหรือธุรกิจของตัวเอง", reason: "อยากเป็นเจ้าของกิจการ", scores: { marketing: 2, automotive: 1, "auto-body-paint": 1, "digital-business": 1, accounting: 1 } },
     ],
   },
   {
@@ -65,7 +65,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     id: "q5",
     title: "คุณเป็นคนถนัดแบบไหน?",
     options: [
-      { id: "a", emoji: "✋", label: "ลงมือทำชิ้นงานจริงด้วยมือ", reason: "ถนัดลงมือทำชิ้นงานจริง", scores: { welding: 3, machinery: 1, construction: 1 } },
+      { id: "a", emoji: "✋", label: "ลงมือทำชิ้นงานจริงด้วยมือ", reason: "ถนัดลงมือทำชิ้นงานจริง", scores: { welding: 3, "auto-body-paint": 2, machinery: 1, construction: 1 } },
       { id: "b", emoji: "🧮", label: "คิด วางแผน และจัดระเบียบข้อมูล", reason: "ถนัดวางแผนและจัดการข้อมูล", scores: { accounting: 2, civil: 1, architecture: 1, "information-technology": 1 } },
       { id: "c", emoji: "💡", label: "ต่อวงจร ทดลอง หาสาเหตุว่าทำไมไม่ทำงาน", reason: "ชอบต่อวงจรและแก้ปัญหาทางเทคนิค", scores: { electronics: 3, "electrical-power": 2, mechatronics: 1 } },
       { id: "d", emoji: "🎤", label: "สื่อสาร นำเสนอ โน้มน้าวผู้อื่น", reason: "ถนัดสื่อสารและนำเสนอ", scores: { marketing: 2, "digital-business": 2 } },

@@ -75,7 +75,7 @@ export default function Footer() {
       </div>
 
       <div className="border-t border-white/10 px-4 py-4 text-center text-xs text-white/60 sm:px-6">
-        © {new Date().getFullYear()} {college.name} · เว็บไซต์นี้เป็นต้นแบบสำหรับส่งประกวดสิ่งประดิษฐ์ของคนรุ่นใหม่ 🏆
+        © {new Date().getFullYear()} {college.name}
       </div>
     </footer>
   );

@@ -78,10 +78,10 @@ export function AdmissionCountdownBanner() {
   let title: string;
   if (now === null) {
     eyebrow = "📅 กำหนดการรับสมัคร";
-    title = "เปิดรับสมัครรอบโควตา ปีการศึกษา 2570";
+    title = "เปิดรับสมัครนักเรียน นักศึกษาใหม่ ปีการศึกษา 2570";
   } else if (!current || !status) {
     eyebrow = "📅 กำหนดการรับสมัคร";
-    title = "รอบโควตาปีการศึกษา 2570 ปิดรับแล้ว";
+    title = "การรับสมัครปีการศึกษา 2570 ปิดรับแล้ว";
   } else if (status === "open") {
     eyebrow = lastDay ? "⏰ วันสุดท้ายแล้ว! รีบสมัครเลย" : "🔥 เปิดรับสมัครอยู่ตอนนี้";
     title = `${current.name} ปิดรับสมัครใน`;

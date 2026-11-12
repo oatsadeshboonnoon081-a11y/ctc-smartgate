@@ -1,5 +1,6 @@
 import {
   admission,
+  admissionRounds,
   buildCollegeContext,
   college,
   getRelevantPrograms,
@@ -15,8 +16,12 @@ const OLLAMA_MODEL = process.env.OLLAMA_MODEL ?? "qwen3:8b";
 // -1 = ให้โมเดลอยู่ใน VRAM ตลอด (คำขอนี้ทับค่าของ server ได้ จึงต้องตั้งให้ตรงกัน)
 const OLLAMA_KEEP_ALIVE = process.env.OLLAMA_KEEP_ALIVE ?? -1;
 
+// ข้อความที่ผู้ใช้เห็นเมื่อ AI ใช้งานไม่ได้ — รายละเอียดทางเทคนิคเขียนลง log ของเซิร์ฟเวอร์แทน
+const AI_UNAVAILABLE_MESSAGE = `ขออภัยค่ะ ผู้ช่วย AI ไม่ว่างชั่วคราว กรุณาลองใหม่อีกครั้งในอีกสักครู่ หรือสอบถามโดยตรงที่ ${college.name} โทร. ${college.phone}`;
+
 const MAX_TURNS = 8; // user+assistant messages kept for context
 const MAX_MESSAGE_LENGTH = 2000;
+const EMOJI_PATTERN = /[\p{Extended_Pictographic}\u{FE0F}\u{200D}]/gu;
 
 type ChatMessage = { role: "user" | "assistant"; content: string };
 type ChatSource = { title: string; href: string };
@@ -157,11 +162,33 @@ function getContextQuery(messages: ChatMessage[], latestQuestion: string) {
 
 // ส่วนที่ไม่เปลี่ยนตามคำถาม (บทบาท + หลักการตอบ) อยู่ต้น prompt ส่วนข้อมูลที่เปลี่ยนตามคำถามอยู่ท้าย
 // Ollama จะใช้ prompt cache กับส่วนต้นที่เหมือนเดิมได้ ไม่ต้องประมวลผลใหม่ทุกคำถาม
+// AI ไม่รู้วันที่ปัจจุบัน — ถ้าไม่บอก จะเดาเองว่าเปิดรอบไหน (เคยตอบรอบ 3 ทั้งที่เปิดรอบ 1 อยู่)
+function buildAdmissionStatus(now = new Date()): string {
+  const today = new Intl.DateTimeFormat("th-TH", {
+    dateStyle: "long",
+    timeZone: "Asia/Bangkok",
+  }).format(now);
+  const open = admissionRounds.find(
+    (r) => (!r.opens || now >= new Date(r.opens)) && now <= new Date(r.closes),
+  );
+  const next = admissionRounds.find((r) => r.opens && now < new Date(r.opens));
+  const status = open
+    ? `ตอนนี้เปิดรับสมัคร${open.name} (${open.label})`
+    : "ตอนนี้ไม่อยู่ในช่วงรอบโควตาที่เปิดรับ";
+  const upcoming = next ? ` รอบถัดไปคือ${next.name} (${next.label})` : "";
+  // กำหนดการทุกรอบไว้ท้าย prompt (ใกล้คำถามที่สุด) — โมเดลเล็กสับสนวันของแต่ละรอบเมื่ออยู่ปนกับตารางจำนวนรับ
+  const schedule = admissionRounds.map((r) => `${r.name} = ${r.label}`).join(" | ");
+  return `วันนี้คือวันที่ ${today} ${status}${upcoming}\nกำหนดการรับสมัครทั้งหมด ${admissionRounds.length} รอบ: ${schedule}`;
+}
+
 function buildSystemPrompt(query: string): string {
   return `${STATIC_SYSTEM_PROMPT}
 
 ข้อมูลสำหรับตอบคำถามนี้:
-${buildCollegeContext(query)}`;
+${buildCollegeContext(query)}
+สถานะการรับสมัคร ณ วันนี้: ${buildAdmissionStatus()}
+
+ย้ำ: ตอบสั้นไม่เกินประมาณ 6 บรรทัด เป็นข้อความธรรมดาหรือรายการสั้น ๆ ไม่มีหัวข้อ เส้นคั่น ตัวหนา หรืออีโมจิ ใช้เฉพาะรายการในข้อมูลข้างบนโดยไม่เติมรายละเอียดเอง และลงท้ายด้วย "ค่ะ"`;
 }
 
 const STATIC_SYSTEM_PROMPT = `คุณคือ "น้องเทคนิค" ผู้ช่วย AI ประจำเว็บไซต์ของ${college.name} (${college.englishName})
@@ -177,9 +204,15 @@ const STATIC_SYSTEM_PROMPT = `คุณคือ "น้องเทคนิค
 - ถ้าสาขาหนึ่งมีหลายหลักสูตร ให้ใช้ยอดรวมที่ครอบคลุมทุกรายการในสาขานั้น และระบุยอดแยกตามระดับเมื่อมี
 - แยกให้ชัดระหว่างข้อมูลจากร่างประกาศกับประกาศฉบับทางการ อย่าบอกว่ารอประกาศหากข้อมูลที่ให้ไว้มีคำตอบแล้ว
 - เมื่อถามรายชื่อสาขา ให้ตอบตามรายการในบริบทและระบุว่าเป็นสาขาที่มีรายละเอียดในเว็บไซต์ ไม่ใช่จำนวนสาขาทั้งหมดของวิทยาลัย
-- หากไม่พบข้อมูล ให้บอกตรง ๆ และแนะนำช่องทางติดต่อวิทยาลัย
+- เมื่อถามว่ามีกี่สาขา ให้ตอบว่า "ในเว็บไซต์มีรายละเอียด N สาขา" แล้วไล่ชื่อสาขาสั้น ๆ คั่นด้วยจุลภาค
+- คำถามคุยเล่นหรือความรู้ทั่วไปที่ไม่เกี่ยวกับวิทยาลัย (เช่น ขอเรื่องตลก คำถามคณิตง่าย ๆ ทักทาย) ให้ตอบสั้น ๆ อย่างเป็นมิตร แล้วชวนถามเรื่องการเรียนต่อ ห้ามตอบว่าไม่มีข้อมูลหรือให้เบอร์โทร
+- หากถามเรื่องของวิทยาลัยที่ไม่มีในข้อมูล (เช่น หอพัก ค่าเทอม ทุนการศึกษา ชุดนักศึกษา) ห้ามตอบว่า "ไม่มี" หรือเดาคำตอบ ให้ตอบว่า "ตอนนี้หนูยังไม่มีข้อมูลเรื่องนี้ค่ะ สอบถามได้ที่งานทะเบียน โทร. ${college.phone} นะคะ"
+- ห้ามพูดถึง "ข้อความ" "บริบท" หรือ "ข้อมูลที่ได้รับ" ในคำตอบ ให้ตอบเหมือนพนักงานแนะแนวที่รู้ข้อมูลเอง
 - คำถามทั่วไปตอบสั้น ๆ ได้ หากเป็นเรื่องเฉพาะทางนอกเหนือจากวิทยาลัย ให้บอกขอบเขตอย่างสุภาพ
-- ตอบให้ตรงคำถาม ไม่ต้องทวนข้อมูลที่ไม่เกี่ยวข้อง; ใช้รายการสั้น ๆ เมื่อช่วยให้อ่านง่าย`;
+- ตอบให้ตรงคำถาม ไม่ต้องทวนข้อมูลที่ไม่เกี่ยวข้อง; ใช้รายการสั้น ๆ เมื่อช่วยให้อ่านง่าย
+- แทนตัวเองว่า "หนู" และลงท้ายด้วย "ค่ะ" หรือ "นะคะ" ทุกครั้ง ห้ามใช้ "ครับ"
+- ตอบไม่เกินประมาณ 6 บรรทัด ไม่ใช้หัวข้อ (#) เส้นคั่น (---) หรืออีโมจิ
+- ตอบเฉพาะรายการที่มีในข้อมูล เช่น อาชีพ เอกสาร คุณสมบัติ ห้ามเติมรายการหรือรายละเอียดที่ข้อมูลไม่ได้ระบุ`;
 
 function sanitizeMessages(raw: unknown): ChatMessage[] {
   if (!Array.isArray(raw)) return [];
@@ -245,14 +278,12 @@ export async function POST(req: Request) {
         ],
         stream: true,
         keep_alive: OLLAMA_KEEP_ALIVE,
-        options: { num_predict: 320, temperature: 0.2 },
+        options: { num_predict: 400, temperature: 0.2 },
       }),
     });
   } catch (err) {
     console.error("Ollama chat model connection error:", err);
-    return new Response("ไม่สามารถเชื่อมต่อ Ollama เพื่อสร้างคำตอบได้", {
-      status: 502,
-    });
+    return new Response(AI_UNAVAILABLE_MESSAGE, { status: 502 });
   }
 
   const ollamaBody = ollamaRes.body;
@@ -262,10 +293,7 @@ export async function POST(req: Request) {
       `Ollama chat model responded with status ${ollamaRes.status}:`,
       errorDetail,
     );
-    return new Response(
-      `สร้างคำตอบไม่สำเร็จ (${ollamaRes.status}) กรุณาตรวจสอบว่าดาวน์โหลดโมเดล "${OLLAMA_MODEL}" แล้ว`,
-      { status: 502 },
-    );
+    return new Response(AI_UNAVAILABLE_MESSAGE, { status: 502 });
   }
 
   const decoder = new TextDecoder();
@@ -284,9 +312,11 @@ export async function POST(req: Request) {
             throw new Error("Invalid JSON chunk from Ollama");
           }
           if (chunk.error) throw new Error(chunk.error);
-          if (chunk.message?.content) {
+          // ตัดอีโมจิทิ้ง: สั่งใน prompt แล้วยังหลุดมาบ้าง และหุ่นยนต์จะอ่านออกเสียงแปลก ๆ
+          const content = chunk.message?.content?.replace(EMOJI_PATTERN, "");
+          if (content) {
             controller.enqueue(
-              encodeChatEvent({ type: "token", content: chunk.message.content }),
+              encodeChatEvent({ type: "token", content }),
             );
           }
         };
@@ -306,7 +336,7 @@ export async function POST(req: Request) {
         controller.enqueue(
           encodeChatEvent({
             type: "token",
-            content: "\n\nขออภัย เกิดข้อผิดพลาดระหว่างสร้างคำตอบ",
+            content: `\n\nขออภัยค่ะ คำตอบขาดหายระหว่างทาง กรุณาถามใหม่อีกครั้ง หรือโทร. ${college.phone}`,
           }),
         );
       } finally {

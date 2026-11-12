@@ -33,7 +33,7 @@ export const achievements: Achievement[] = [
     event: "งานประชุมวิชาการองค์การนักวิชาชีพในอนาคตแห่งประเทศไทย (อวท.) ระดับชาติ ครั้งที่ 34",
     academicYear: "2569",
     skill: "ทักษะเทคโนโลยีอุตสาหกรรมตัวถังและสีรถยนต์",
-    programSlug: "automotive",
+    programSlug: "auto-body-paint",
     educationLevel: "ปวส.",
     award: "ชนะเลิศอันดับ 1",
     medal: "gold",
