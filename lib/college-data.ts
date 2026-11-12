@@ -1,4 +1,7 @@
 import { achievements } from "@/lib/achievements";
+import { admissionRounds } from "@/lib/admission-rounds";
+import { buildCollegeProfileSections } from "@/lib/college-profile";
+import { programBrochures } from "@/lib/program-brochures";
 
 // ข้อมูลของวิทยาลัยเทคนิคชัยภูมิ
 // อ้างอิงจากเว็บไซต์จริงของวิทยาลัย https://www.ccollege.ac.th (สืบค้นเมื่อ 25 ก.ย. 2569)
@@ -12,12 +15,12 @@ import { achievements } from "@/lib/achievements";
 // ภาพประชาสัมพันธ์/ป้ายโฆษณาการรับสมัครจริงของวิทยาลัย ใช้แสดงในสไลด์โชว์หน้าแรก
 export const promoSlides = [
   {
-    src: "/slides/ctc-one-team.png",
-    alt: "วิทยาลัยเทคนิคชัยภูมิ CTC One Team ร่วมสร้างพลังในการจัดการอาชีวศึกษา",
+    src: "/slides/ctc-executives.jpg",
+    alt: "วิทยาลัยเทคนิคชัยภูมิ Chaiyaphum Technical College คณะผู้บริหารไหว้ต้อนรับ",
   },
   {
-    src: "/slides/admission-2570.jpg",
-    alt: "เปิดรับสมัครนักเรียน นักศึกษาใหม่ ประจำปีการศึกษา 2570 วิทยาลัยเทคนิคชัยภูมิ",
+    src: "/slides/admission-2570-schedule.jpg",
+    alt: "เปิดรับสมัครนักเรียน นักศึกษาใหม่ ปีการศึกษา 2570 ระดับ ปวช. และ ปวส. รอบโควตา 1 ถึง 30 พ.ย. 2569, รอบโควตา 2 วันที่ 1-30 ธ.ค. 2569, รอบโควตา 3 วันที่ 4-29 ม.ค. 2570, รอบปกติ 8 ก.พ. - 9 เม.ย. 2570",
   },
 ];
 
@@ -121,6 +124,7 @@ const departmentTeacherRoster: Record<string, DepartmentTeacher[]> = {
     { name: "นางสาวมณีรัตน์ ประดับค่าย", title: "ตำแหน่ง ครูพิเศษ", affiliation: "แผนกวิชาเทคโนโลยีธุรกิจดิจิทัล", photo: "/teachers/staff-image18.png" },
     { name: "นายเจษฏา มาประเสริฐ", title: "ตำแหน่ง ครูอัตราจ้าง", affiliation: "แผนกวิชาเทคโนโลยีธุรกิจดิจิทัล", photo: "/teachers/staff-image19.png" },
   ],
+  "auto-body-paint": [sharedTeachers.taweeporn, sharedTeachers.woraphon],
   automotive: [
     sharedTeachers.kongrit,
     { name: "นายบุญมี โคตรประทุม", title: "ตำแหน่งครู วิทยฐานะชำนาญการพิเศษ (คศ.3)", affiliation: "แผนกวิชาช่างยนต์", photo: "/teachers/staff-image21.png" },
@@ -128,8 +132,6 @@ const departmentTeacherRoster: Record<string, DepartmentTeacher[]> = {
     { name: "นายอาทิตย์ บุตรสุด", title: "ตำแหน่งครู วิทยฐานะชำนาญการ (คศ.2)", affiliation: "แผนกวิชาช่างยนต์", photo: "/teachers/staff-image23.png" },
     { name: "นายประวิทย์ แว่นทิพย์", title: "ตำแหน่งครู วิทยฐานะชำนาญการ (คศ.2)", affiliation: "แผนกวิชาช่างยนต์", photo: "/teachers/staff-image24.png" },
     { name: "นายจักรพงษ์ ประสงค์คำ", title: "ตำแหน่งครู วิทยฐานะชำนาญการ (คศ.2)", affiliation: "แผนกวิชาช่างยนต์", photo: "/teachers/staff-image25.png" },
-    sharedTeachers.taweeporn,
-    sharedTeachers.woraphon,
     sharedTeachers.chatchaiSeenu,
     { name: "นายชัชชัย จุงอินทะ", title: "ตำแหน่ง พนักงานราชการ ครู", affiliation: "แผนกวิชาช่างยนต์", photo: "/teachers/staff-image29.png" },
     { name: "นายวิธวัฒน์ สารโภค", title: "ตำแหน่ง พนักงานราชการ ครู", affiliation: "แผนกวิชาช่างยนต์", photo: "/teachers/staff-image30.png" },
@@ -335,19 +337,32 @@ export const programs: Program[] = [
     slug: "automotive",
     name: "ช่างยนต์",
     emoji: "🚗",
-    levels: ["ปวช.", "ปวช. (ทวิภาคี)", "ปวส."],
+    levels: ["ปวช.", "ปวส."],
     department: "แผนกวิชาช่างยนต์",
-    description: "เรียนรู้เครื่องยนต์ ระบบส่งกำลัง เทคนิคงานตัวถังและสี และงานซ่อมบำรุงยานยนต์",
+    description: "เรียนรู้เครื่องยนต์ ระบบส่งกำลัง และงานซ่อมบำรุงยานยนต์",
     careers: ["ช่างซ่อมรถยนต์", "ช่างเทคนิคศูนย์บริการรถยนต์", "ที่ปรึกษาศูนย์บริการรถยนต์"],
     keywords: ["ช่างยนต์", "ซ่อมรถ", "เครื่องยนต์", "รถยนต์"],
     teachers: departmentTeacherRoster.automotive,
   },
   {
+    // แยกจากช่างยนต์ — เป็นคนละแผนก (ยืนยันโดยผู้ดูแลเว็บ 12 พ.ย. 2569)
+    slug: "auto-body-paint",
+    name: "ตัวถังและสีรถยนต์",
+    emoji: "🎨",
+    // ประกาศรับสมัคร 2570: ปวช. ปกติ / ปวส. ทวิภาคีเท่านั้น
+    levels: ["ปวช.", "ปวส. (ทวิภาคี)"],
+    department: "แผนกวิชาเทคโนโลยีอุตสาหกรรมตัวถังและสีรถยนต์",
+    description: "เรียนรู้งานเคาะตัวถัง งานเตรียมพื้นผิว และงานพ่นสีรถยนต์ ฝึกปฏิบัติจริงทั้งในวิทยาลัยและในสถานประกอบการ",
+    careers: ["ช่างเคาะตัวถังรถยนต์", "ช่างเตรียมพื้นผิว", "ช่างพ่นสีรถยนต์", "เจ้าของศูนย์ซ่อมตัวถังและสี"],
+    keywords: ["ตัวถัง", "พ่นสี", "สีรถ", "เคาะ", "เคาะพ่นสี"],
+    teachers: departmentTeacherRoster["auto-body-paint"],
+  },
+  {
     slug: "electric-vehicle",
     name: "ยานยนต์ไฟฟ้า",
     emoji: "🔋",
-    levels: ["ปวช.", "ปวส.", "ปวส. (ทวิภาคี)"],
-    department: "แผนกวิชาเทคนิคยานยนต์ไฟฟ้า",
+    levels: ["ปวช.", "ปวส."],
+    department: "แผนกวิชาช่างยานยนต์ไฟฟ้า",
     description: "เรียนรู้เทคโนโลยียานยนต์ไฟฟ้า (EV) แบตเตอรี่ ระบบขับเคลื่อนไฟฟ้า และการซ่อมบำรุงรถยนต์ไฟฟ้า",
     careers: ["ช่างเทคนิคยานยนต์ไฟฟ้า", "ช่างซ่อมบำรุงระบบแบตเตอรี่", "เจ้าหน้าที่ศูนย์บริการรถยนต์ไฟฟ้า"],
     keywords: ["ยานยนต์ไฟฟ้า", "รถไฟฟ้า", "EV", "แบตเตอรี่"],
@@ -445,7 +460,7 @@ export const programs: Program[] = [
     slug: "energy-technology",
     name: "เทคโนโลยีพลังงาน",
     emoji: "🌞",
-    levels: ["ปวส.", "ปวส. (ทวิภาคี)"],
+    levels: ["ปวส."],
     department: "แผนกวิชาเทคโนโลยีพลังงาน",
     description: "เรียนรู้พลังงานทดแทน ระบบผลิตไฟฟ้าจากพลังงานสะอาด และการอนุรักษ์พลังงานในอาคารและโรงงาน",
     careers: ["ช่างเทคนิคพลังงานทดแทน", "ผู้ตรวจสอบการใช้พลังงาน", "เจ้าหน้าที่ติดตั้งระบบโซลาร์เซลล์"],
@@ -472,7 +487,8 @@ export const programGroups = [
 ];
 
 const programAliases: Record<string, string[]> = {
-  automotive: ["ตัวถังและสี", "ตัวถังสี", "เทคนิคตัวถัง", "ซ่อมรถ"],
+  automotive: ["ซ่อมรถ"],
+  "auto-body-paint": ["ตัวถังและสี", "ตัวถังสี", "เทคนิคตัวถัง", "เทคโนโลยีอุตสาหกรรมตัวถังและสีรถยนต์"],
   "electric-vehicle": ["เทคนิคยานยนต์ไฟฟ้า", "รถev", "รถยนต์ไฟฟ้า"],
   machinery: ["เทคนิคเครื่องกล", "เทคนิคการผลิต", "เทคนิคอุตสาหกรรม", "ช่างซ่อมบำรุง"],
   welding: ["เทคนิคโลหะ"],
@@ -517,7 +533,7 @@ export type AdmissionQuotaRow = {
 export const admissionQuotaRows: AdmissionQuotaRow[] = [
   { level: "ปวช.", programName: "ช่างยนต์", programSlug: "automotive", regular: 80, dual: 0, m6Regular: 0, m6Dual: 0 },
   { level: "ปวช.", programName: "เทคนิคยานยนต์ไฟฟ้า", programSlug: "electric-vehicle", regular: 15, dual: 0, m6Regular: 0, m6Dual: 0 },
-  { level: "ปวช.", programName: "เทคโนโลยีอุตสาหกรรมตัวถังและสีรถยนต์", programSlug: "automotive", regular: 15, dual: 0, m6Regular: 0, m6Dual: 0 },
+  { level: "ปวช.", programName: "เทคโนโลยีอุตสาหกรรมตัวถังและสีรถยนต์", programSlug: "auto-body-paint", regular: 15, dual: 0, m6Regular: 0, m6Dual: 0 },
   { level: "ปวช.", programName: "ช่างกลโรงงาน", programSlug: "machinery", regular: 80, dual: 20, m6Regular: 0, m6Dual: 0 },
   { level: "ปวช.", programName: "ช่างเชื่อมโลหะ", programSlug: "welding", regular: 15, dual: 0, m6Regular: 0, m6Dual: 0 },
   { level: "ปวช.", programName: "ช่างซ่อมบำรุง", programSlug: "machinery", regular: 15, dual: 0, m6Regular: 0, m6Dual: 0 },
@@ -533,7 +549,7 @@ export const admissionQuotaRows: AdmissionQuotaRow[] = [
   { level: "ปวช.", programName: "เทคโนโลยีสารสนเทศ", programSlug: "information-technology", regular: 20, dual: 0, m6Regular: 0, m6Dual: 0 },
   { level: "ปวส.", programName: "เทคนิคเครื่องกล", programSlug: "machinery", regular: 30, dual: 15, m6Regular: 30, m6Dual: 0 },
   { level: "ปวส.", programName: "เทคนิคยานยนต์ไฟฟ้า", programSlug: "electric-vehicle", regular: 15, dual: 0, m6Regular: 15, m6Dual: 0 },
-  { level: "ปวส.", programName: "เทคโนโลยีอุตสาหกรรมตัวถังและสีรถยนต์", programSlug: "automotive", regular: 0, dual: 15, m6Regular: 0, m6Dual: 15 },
+  { level: "ปวส.", programName: "เทคโนโลยีอุตสาหกรรมตัวถังและสีรถยนต์", programSlug: "auto-body-paint", regular: 0, dual: 15, m6Regular: 0, m6Dual: 15 },
   { level: "ปวส.", programName: "เทคนิคการผลิต", programSlug: "machinery", regular: 0, dual: 40, m6Regular: 60, m6Dual: 0 },
   { level: "ปวส.", programName: "เทคนิคโลหะ", programSlug: "welding", regular: 0, dual: 15, m6Regular: 0, m6Dual: 15 },
   { level: "ปวส.", programName: "เทคนิคอุตสาหกรรม", programSlug: "machinery", regular: 0, dual: 15, m6Regular: 0, m6Dual: 15 },
@@ -638,12 +654,6 @@ export const news: NewsItem[] = [
     date: "2569-09-11",
     excerpt: "คณะผู้บริหาร ครู และนักเรียนนักศึกษา เข้าร่วมกิจกรรมวันเยาวชนแห่งชาติ ครั้งที่ 41 และได้รับมอบเกียรติบัตรจากหน่วยงานที่เกี่ยวข้อง",
   },
-  {
-    slug: "teacher-assistant-recruitment-2569",
-    title: "ประกาศรับสมัครครูอัตราจ้าง ตำแหน่งครูแนะแนว",
-    date: "2569-01-27",
-    excerpt: "เปิดรับสมัครครูอัตราจ้างชั่วคราว ตำแหน่งครูแนะแนว ผู้สนใจสามารถติดต่อสอบถามรายละเอียดเพิ่มเติมได้ที่วิทยาลัย",
-  },
 ];
 
 export { admissionRounds, type AdmissionRound } from "@/lib/admission-rounds";
@@ -658,8 +668,8 @@ export const admission = {
       "รอบที่ 1 ถึง 30 พ.ย. 2569 · รอบที่ 2 วันที่ 1–30 ธ.ค. 2569 · รอบที่ 3 วันที่ 4–29 ม.ค. 2570 (ตามร่างประกาศ)",
   },
   generalRound: {
-    name: "รอบทั่วไป",
-    period: "ติดตามประกาศรับสมัครอย่างเป็นทางการจากวิทยาลัย",
+    name: "รอบปกติ",
+    period: "8 ก.พ. – 9 เม.ย. 2570 (ตามแบนเนอร์ประชาสัมพันธ์ของวิทยาลัย)",
   },
   qualifications: [
     "ปวช.: สำเร็จการศึกษาระดับมัธยมศึกษาตอนต้น (ม.3) หรือเทียบเท่า",
@@ -687,12 +697,12 @@ export const admission = {
 export function buildCollegeContext(query = ""): string {
   const normalizedQuery = normalizeSearchText(query);
   const relevantPrograms = getRelevantPrograms(query);
-  const asksAboutPrograms = /สาขา|หลักสูตร|เรียน|อาชีพ|วิชา|แผนก/.test(normalizedQuery);
+  const asksAboutPrograms = /สาขา|หลักสูตร|เรียน|อาชีพ|วิชา|แผนก|ทำงาน|งานอะไร|จบ|ต่อยอด/.test(normalizedQuery);
   const asksAboutTeachers = /ครู|อาจารย์|ผู้สอน/.test(normalizedQuery);
   // "รับ" กับ "กี่คน/ไหม" มักมีคำอื่นคั่น เช่น "การบัญชีรับ ปวช. กี่คน" — จับแบบมีช่องว่างคั่นได้ด้วย
   const asksAboutAdmission =
     /สมัคร|จำนวนรับ|เปิดรับ|ยังรับ|คุณสมบัติ|เอกสาร|โควตา|รายงานตัว|ค่าเทอม|ค่าใช้จ่าย|กี่คน|ที่นั่ง|ทวิภาคี/.test(normalizedQuery) ||
-    /รับ.{0,20}(คน|ไหม|มั้ย|หรือเปล่า|หรือไม่|ปวช|ปวส)|(ปวช|ปวส).{0,20}รับ/.test(normalizedQuery);
+    /รับ.{0,20}(คน|ไหม|มั้ย|หรือเปล่า|หรือไม่|ปวช|ปวส|เยอะ|มาก|น้อย)|(ปวช|ปวส).{0,20}รับ/.test(normalizedQuery);
   const asksAboutNews = /ข่าว|ประกาศ|กิจกรรม|แข่งขัน|รางวัล/.test(normalizedQuery);
   const asksAboutContact = /ที่อยู่|โทร|ติดต่อ|เบอร์|แผนที่|เวลา|อีเมล|อีเมล์|เมล์|เฟซบุ๊ก|facebook|ไลน์|line/.test(normalizedQuery);
   const asksAboutCollege = /วิทยาลัย|ประวัติ|เกี่ยวกับ|ก่อตั้ง|ผู้อำนวยการ|ผอ\.|สีประจำ/.test(normalizedQuery);
@@ -705,6 +715,9 @@ export function buildCollegeContext(query = ""): string {
       `${college.about}\nผู้อำนวยการ: ${college.director}\nก่อตั้ง: ${college.founded}\nสีประจำวิทยาลัย: ${college.colorMeaning}`,
     );
   }
+
+  const profileSections = buildCollegeProfileSections(normalizedQuery);
+  sections.push(...profileSections);
 
   if (asksAboutContact) {
     sections.push(
@@ -726,6 +739,35 @@ export function buildCollegeContext(query = ""): string {
       sections.push(
         `สาขาวิชาที่มีรายละเอียดในเว็บไซต์นี้ (${programs.length} รายการ ไม่ใช่จำนวนสาขาทั้งหมดของวิทยาลัย):\n${programs.map((program) => `- ${program.name} (${program.levels.join("/")})`).join("\n")}`,
       );
+    }
+  }
+
+  // รายละเอียดจากแผ่นพับ/ภาพประชาสัมพันธ์ของแผนก (เรียนต่อ อาชีพ การเรียน ครูผู้ประสานงาน)
+  // ส่งเฉพาะเมื่อถามถึงสาขาที่ระบุชัด และไม่เกิน 2 สาขา — ทั้งหมดรวมกันยาวเกินไปสำหรับโมเดลเล็ก
+  // จำนวนรับ/สาขาที่เปิดรับ ใช้ตาราง admissionQuotaRows ไม่ใช้ curricula ของแผ่นพับ
+  if ((asksAboutPrograms || asksAboutContact) && relevantPrograms.length > 0 && relevantPrograms.length <= 2) {
+    for (const program of relevantPrograms) {
+      const brochure = programBrochures[program.slug];
+      if (!brochure) continue;
+      const year = `ข้อมูลปี ${brochure.brochureYear}${brochure.brochureYear < admission.academicYear ? " ยังไม่มีฉบับใหม่กว่า" : ""}`;
+      const lines = [`รายละเอียดของ${brochure.department} จากเอกสารประชาสัมพันธ์ของแผนก (${year}):`];
+      if (brochure.studyAndPractice.length) {
+        lines.push(`เรียนอะไร/จุดเด่น: ${brochure.studyAndPractice.join(" / ")}`);
+      }
+      if (brochure.furtherStudy.length) {
+        lines.push(`เรียนต่อ: ${brochure.furtherStudy.join(" / ")}`);
+      }
+      if (brochure.careers.length) {
+        lines.push(
+          `อาชีพหลังเรียนจบ: ${brochure.careers.map((group) => `${group.sector}: ${group.items.join(", ")}`).join(" | ")}`,
+        );
+      }
+      if (brochure.contacts?.length) {
+        lines.push(
+          `ติดต่อสอบถามแผนก: ${brochure.contacts.map((contact) => `${contact.name} โทร. ${contact.phone}`).join(", ")}`,
+        );
+      }
+      sections.push(lines.join("\n"));
     }
   }
 
@@ -756,8 +798,33 @@ export function buildCollegeContext(query = ""): string {
     const admissionDetails = [
       `การรับสมัครปีการศึกษา ${admission.academicYear}`,
       admission.note,
-      `รอบรับสมัคร: ${admission.quotaRound.name} (${admission.quotaRound.period}) / ${admission.generalRound.name} (${admission.generalRound.period})`,
+      // บรรทัดละรอบ และย้ำรอบปกติแยก — คำว่า "ปกติ" ในตารางจำนวนรับ (หลักสูตรปกติ/ทวิภาคี) ทำให้โมเดลสับสน
+      // เคยตอบรอบปกติเป็นวันของรอบโควตา 2
+      `กำหนดการรับสมัครมีทั้งหมด ${admissionRounds.length} รอบ:\n${admissionRounds.map((round) => `- ${round.name}: ${round.label}`).join("\n")}`,
+      `รอบปกติ (รอบทั่วไป ต่อจากรอบโควตาทั้ง 3 รอบ) เปิดรับวันที่ ${admissionRounds.find((round) => round.name === "รอบปกติ")?.label ?? "ติดตามประกาศ"}`,
     ];
+    const asksRanking = /เยอะ|มากที่สุด|มากสุด|น้อยที่สุด|น้อยสุด|อันดับ|เรียงลำดับ/.test(normalizedQuery);
+    if (asksRanking) {
+      // โมเดลเล็กเทียบตัวเลขหลายแถวเองไม่แม่น — จัดอันดับให้เสร็จ
+      const ranking = programs
+        .map((program) => ({
+          name: program.name,
+          total: getProgramAdmissionRows(program).reduce(
+            (sum, row) => sum + row.regular + row.dual + row.m6Regular + row.m6Dual,
+            0,
+          ),
+        }))
+        .filter((item) => item.total > 0)
+        .sort((a, b) => b.total - a.total);
+      const top = ranking[0];
+      const bottom = ranking[ranking.length - 1];
+      admissionDetails.push(
+        `สาขาที่รับมากที่สุดคือ ${top.name} รวม ${top.total} คน; สาขาที่รับน้อยที่สุดคือ ${bottom.name} รวม ${bottom.total} คน`,
+        `อันดับสาขาตามจำนวนรับรวมทุกระดับ (มาก → น้อย):\n${ranking
+          .map((item, i) => `${i + 1}. ${item.name} ${item.total} คน`)
+          .join("\n")}`,
+      );
+    }
     if (relevantPrograms.length === 0) {
       const vocationalTotals = getAdmissionQuotaTotals("ปวช.");
       const higherVocationalTotals = getAdmissionQuotaTotals("ปวส.");
@@ -766,7 +833,9 @@ export function buildCollegeContext(query = ""): string {
         `รวม ปวส. แยกตามประเภท: รับผู้จบ ปวช. ปกติ ${higherVocationalTotals.regular} คน/ทวิภาคี ${higherVocationalTotals.dual} คน; รับผู้จบ ม.6 ปกติ ${higherVocationalTotals.m6Regular} คน/ทวิภาคี ${higherVocationalTotals.m6Dual} คน`,
       );
     }
-    if (quotaRows.length === 0) {
+    if (asksRanking && relevantPrograms.length === 0) {
+      // ถามอันดับ: ใช้ตารางอันดับข้างบนพอ — รายการย่อยเกือบ 40 แถวทำให้โมเดลหยิบตัวเลขผิดแถว
+    } else if (quotaRows.length === 0) {
       admissionDetails.push(
         "ไม่พบรายการจำนวนรับของสาขานี้ในร่างประกาศที่มีข้อมูล จึงยังยืนยันไม่ได้ว่าเปิดหรือไม่เปิดรับ",
       );
@@ -805,12 +874,25 @@ export function buildCollegeContext(query = ""): string {
       `ขั้นตอนทั่วไป: ${admission.steps.join(" -> ")}`,
       `สอบถาม: ${admission.contactForAdmission}`,
     );
+    if (/ทวิภาคี/.test(normalizedQuery)) {
+      admissionDetails.push(
+        "ทวิภาคีคือ: รูปแบบการเรียนที่เรียนทฤษฎีในวิทยาลัยสลับกับฝึกปฏิบัติงานจริงในสถานประกอบการ (บริษัท/โรงงาน) ตามข้อตกลงระหว่างวิทยาลัยกับสถานประกอบการ ได้ประสบการณ์ทำงานจริงระหว่างเรียน และได้วุฒิเหมือนหลักสูตรปกติ",
+      );
+    }
+    if (/ค่าเทอม|ค่าใช้จ่าย|ค่าธรรมเนียม|ค่าบำรุง|ค่าลงทะเบียน/.test(normalizedQuery)) {
+      // ไม่มีตัวเลขค่าใช้จ่ายในข้อมูล — บอกให้ชัด ไม่งั้นโมเดลเดาตัวเลขหรือตอบว่า "ไม่ได้ระบุในข้อความ"
+      admissionDetails.push(
+        `ค่าเทอม/ค่าใช้จ่าย: ยังไม่มีข้อมูลในเว็บไซต์ ให้สอบถามงานทะเบียน โทร. ${college.phone}`,
+      );
+    }
     sections.push(admissionDetails.join("\n"));
   }
 
   if (asksAboutNews) {
     sections.push(
-      `ข่าวประชาสัมพันธ์:\n${news
+      // เรียงใหม่ → เก่า และบอกว่าข่าวแรกคือล่าสุด ไม่งั้นโมเดลมักหยิบข่าวรางวัลที่เก่ากว่ามาตอบ "ข่าวล่าสุด"
+      `ข่าวประชาสัมพันธ์ (เรียงจากใหม่ไปเก่า ข่าวแรกคือข่าวล่าสุด):\n${[...news]
+        .sort((a, b) => b.date.localeCompare(a.date))
         .map((item) => `- [${item.date}] ${item.title}: ${item.excerpt}`)
         .join("\n")}`,
       // แยกระดับชาติกับระดับสถานศึกษาเป็นคนละหัวข้อ — ถ้าปนกัน โมเดลมักนับผลระดับสถานศึกษาเป็นรางวัลระดับชาติ
@@ -832,7 +914,8 @@ export function buildCollegeContext(query = ""): string {
     !asksAboutAdmission &&
     !asksAboutNews &&
     !asksAboutContact &&
-    !asksAboutCollege
+    !asksAboutCollege &&
+    profileSections.length === 0
   ) {
     sections.push(college.about);
   }
