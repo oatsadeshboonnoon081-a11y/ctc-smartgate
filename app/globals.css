@@ -2503,3 +2503,78 @@ button:focus-visible,
     box-shadow: 0 8px 22px rgba(241, 203, 117, 0.3), inset 0 1px rgba(255, 255, 255, 0.6);
   }
 }
+
+/* ---------------------------------------------------------------------------
+ * Sleep mode (components/SleepMode.tsx) — รูปแผนกเลื่อนวนเต็มจอเมื่อไม่มีคนใช้งาน 5 นาที
+ * ------------------------------------------------------------------------- */
+@layer site {
+  .sleep-mode {
+    animation: sleep-mode-in 0.8s ease both;
+    transition: opacity 0.45s ease;
+    touch-action: none;
+  }
+
+  .sleep-mode-leaving {
+    opacity: 0;
+  }
+
+  .sleep-slide-in {
+    animation: sleep-slide-in 1.1s cubic-bezier(0.22, 0.8, 0.24, 1) both;
+  }
+
+  .sleep-slide-out {
+    animation: sleep-slide-out 1.1s cubic-bezier(0.22, 0.8, 0.24, 1) both;
+  }
+
+  .sleep-slide-backdrop {
+    filter: blur(28px) brightness(0.45) saturate(1.2);
+    transform: scale(1.15);
+  }
+
+  /* ซูมช้า ๆ ระหว่างแสดง ให้หน้าจอดูมีชีวิต */
+  .sleep-slide-image {
+    animation: sleep-slide-zoom 8s ease-out both;
+  }
+
+  .sleep-caption {
+    animation: sleep-caption-in 0.9s 0.3s ease both;
+  }
+
+  .sleep-hint {
+    animation: sleep-hint-pulse 2.4s ease-in-out infinite;
+  }
+
+  html.lite .sleep-slide-backdrop {
+    display: none;
+  }
+
+  @keyframes sleep-mode-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  @keyframes sleep-slide-in {
+    from { transform: translateX(100%); }
+    to { transform: translateX(0); }
+  }
+
+  @keyframes sleep-slide-out {
+    from { transform: translateX(0); }
+    to { transform: translateX(-100%); }
+  }
+
+  @keyframes sleep-slide-zoom {
+    from { transform: scale(1); }
+    to { transform: scale(1.06); }
+  }
+
+  @keyframes sleep-caption-in {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes sleep-hint-pulse {
+    0%, 100% { opacity: 0.65; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.05); }
+  }
+}

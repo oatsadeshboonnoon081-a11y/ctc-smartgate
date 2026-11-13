@@ -81,6 +81,12 @@ async function fallbackToBrowser(text: string, error: unknown): Promise<void> {
   }
 }
 
+/** กำลังอ่านออกเสียงอยู่หรือไม่ (ใช้กัน Sleep mode ขึ้นทับตอน AI กำลังพูด) */
+export function isThaiSpeechActive() {
+  if (activeController || (activeAudio && !activeAudio.paused)) return true;
+  return typeof window !== "undefined" && "speechSynthesis" in window && window.speechSynthesis.speaking;
+}
+
 /** หยุดทุกอย่าง: เสียงที่กำลังเล่น และเสียงที่โหลดรอไว้ในคิว */
 export function stopThaiSpeech() {
   preparedControllers.forEach((controller) => controller.abort());

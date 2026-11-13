@@ -8,6 +8,7 @@ import HoverSound from "@/components/HoverSound";
 import VoiceChatLauncher from "@/components/VoiceChatLauncher";
 import NewYearBanner from "@/components/NewYearBanner";
 import SiteMotion from "@/components/SiteMotion";
+import SleepMode from "@/components/SleepMode";
 import { college, programs } from "@/lib/college-data";
 
 const geistSans = Geist({
@@ -90,6 +91,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <div className="js-only">
           <VoiceChatLauncher />
           <ChatWidgetLoader />
+          <SleepMode />
         </div>
       </body>
     </html>
