@@ -13,6 +13,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // สคริปต์ช่วยทำเอกสาร (รันแยกด้วย node ไม่ใช่โค้ดของเว็บ)
+    "docs/**",
   ]),
 ]);
 

@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef } from "react";
+import AppIcon, { ProgramGlyph } from "@/components/AppIcon";
 
 /*
  * เมนูใช้งานได้แม้ JavaScript ไม่ทำงาน (เครื่องเก่ามาก):
@@ -13,6 +14,12 @@ import { useRef } from "react";
  */
 
 export type NavChild = { href: string; label: string; emoji?: string };
+
+/** ลิงก์สาขา (/programs/<slug>) ใช้ไอคอนประจำสาขา ลิงก์อื่นแปลงอีโมจิเป็นไอคอน */
+function NavChildIcon({ child }: { child: NavChild }) {
+  const slug = /^\/programs\/([a-z0-9-]+)$/.exec(child.href)?.[1];
+  return slug ? <ProgramGlyph slug={slug} emoji={child.emoji} /> : <AppIcon emoji={child.emoji ?? ""} />;
+}
 type NavItem = { href: string; label: string; children?: NavChild[]; allLabel?: string };
 
 // รายชื่อสาขาส่งมาจาก layout (server) — ไม่ import lib/college-data ตรงๆ
@@ -146,7 +153,7 @@ export default function Navbar({
                           aria-current={pathname === child.href ? "page" : undefined}
                           className="nav-dropdown__item flex items-center gap-2 rounded-xl px-3 py-2 text-sm"
                         >
-                          {child.emoji && <span aria-hidden="true" className="text-base">{child.emoji}</span>}
+                          {child.emoji && <span aria-hidden="true" className="text-base text-sky-300"><NavChildIcon child={child} /></span>}
                           <span>{child.label}</span>
                         </Link>
                       </li>
@@ -160,7 +167,7 @@ export default function Navbar({
             href="/admission"
             className="apply-cta ml-2 inline-flex items-center whitespace-nowrap rounded-full px-5 py-2.5 text-sm font-extrabold xl:text-base"
           >
-            ✨ สมัครเรียน
+            <AppIcon emoji="✨" spaced /> สมัครเรียน
           </Link>
         </nav>
 
@@ -216,7 +223,7 @@ export default function Navbar({
                         {item.children.map((child) => (
                           <li key={child.href}>
                             <Link href={child.href} onClick={closeMobile} className="mobile-menu__sub block rounded-lg px-3 py-2 text-sm">
-                              {child.emoji && <span aria-hidden="true">{child.emoji} </span>}
+                              {child.emoji && <span aria-hidden="true" className="mr-1.5 text-sky-300"><NavChildIcon child={child} /></span>}
                               {child.label}
                             </Link>
                           </li>
@@ -232,7 +239,7 @@ export default function Navbar({
                   onClick={closeMobile}
                   className="apply-cta mt-3 flex justify-center rounded-full px-3 py-3 text-base font-extrabold"
                 >
-                  ✨ สมัครเรียน
+                  <AppIcon emoji="✨" spaced /> สมัครเรียน
                 </Link>
               </li>
             </ul>

@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import LiteModeToggle from "@/components/LiteModeToggle";
 import { college } from "@/lib/college-data";
+import AppIcon, { IconText } from "@/components/AppIcon";
 
 const FOOTER_LINKS = [
   { href: "/programs", label: "สาขาวิชาที่เปิดสอน" },
@@ -32,19 +33,19 @@ export default function Footer() {
             <p className="text-lg font-semibold">{college.name}</p>
           </div>
           <p className="mt-1 text-sm text-white/70">{college.englishName}</p>
-          <p className="mt-3 text-sm leading-relaxed text-white/80">📍 {college.address}</p>
+          <p className="mt-3 text-sm leading-relaxed text-white/80"><AppIcon emoji="📍" /> {college.address}</p>
           <LiteModeToggle />
         </div>
 
         <div>
           <h2 className="text-sm font-semibold uppercase tracking-wide text-white/60">
-            🔗 ลิงก์ด่วน
+            <AppIcon emoji="🔗" spaced /> ลิงก์ด่วน
           </h2>
           <ul className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
             {FOOTER_LINKS.map((link) => (
               <li key={link.href}>
                 <Link href={link.href} className="text-white/80 hover:text-accent">
-                  {link.label}
+                  <IconText text={link.label} />
                 </Link>
               </li>
             ))}
@@ -53,23 +54,23 @@ export default function Footer() {
 
         <div>
           <h2 className="text-sm font-semibold uppercase tracking-wide text-white/60">
-            📞 ติดต่อวิทยาลัย
+            <AppIcon emoji="📞" spaced /> ติดต่อวิทยาลัย
           </h2>
           <ul className="mt-3 space-y-2 text-sm text-white/80">
             <li>
-              📞{" "}
+              <AppIcon emoji="📞" />{" "}
               <a href={`tel:${college.phone.replaceAll("-", "")}`} className="hover:text-accent">
                 {college.phone}
               </a>
             </li>
             <li>
-              ✉️{" "}
+              <AppIcon emoji="✉️" />{" "}
               <a href={`mailto:${college.email}`} className="hover:text-accent">
                 {college.email}
               </a>
             </li>
-            <li>📘 {college.facebook}</li>
-            <li>💬 Line OA: {college.lineOA}</li>
+            <li><AppIcon emoji="📘" /> {college.facebook}</li>
+            <li><AppIcon emoji="💬" spaced /> Line OA: {college.lineOA}</li>
           </ul>
         </div>
       </div>

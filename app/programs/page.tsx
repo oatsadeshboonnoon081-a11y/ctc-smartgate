@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import PageHeader from "@/components/PageHeader";
 import ProgramIcon from "@/components/ProgramIcon";
+import { ProgramPromoThumb } from "@/components/ProgramPromo";
 import { college, programGroups, programs } from "@/lib/college-data";
+import AppIcon from "@/components/AppIcon";
 
 export const metadata: Metadata = {
   title: `สาขาวิชาที่เปิดสอน | ${college.name}`,
@@ -11,6 +14,23 @@ export const metadata: Metadata = {
 export default function ProgramsPage() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
+      {/* ป้ายรับสมัคร 2570 — เปลี่ยนรูปได้ที่ public/programs/promo/admission-banner-2570.png (ไม่ต้อง build ใหม่) */}
+      <Link
+        href="/admission"
+        aria-label="ดูรายละเอียดการรับสมัครปีการศึกษา 2570"
+        className="group mb-10 block overflow-hidden rounded-3xl border border-white/15 shadow-2xl shadow-black/30 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
+      >
+        <Image
+          src="/programs/promo/admission-banner-2570.png"
+          alt="เปิดรับสมัครนักเรียน นักศึกษาใหม่ ประจำปีการศึกษา 2570 หลักสูตร ปวช. 16 สาขา และ ปวส. 17 สาขา กำหนดการรับสมัครโควตารอบที่ 1 ตั้งแต่บัดนี้ถึงวันจันทร์ที่ 30 พฤศจิกายน 2569"
+          width={2172}
+          height={724}
+          priority
+          sizes="(min-width: 1152px) 1104px, 100vw"
+          className="h-auto w-full transition-transform duration-500 group-hover:scale-[1.01]"
+        />
+      </Link>
+
       <PageHeader
         eyebrow={`${programs.length} สาขาวิชา · ปวช. และ ปวส.`}
         title="สาขาวิชาที่เปิดสอน"
@@ -20,7 +40,7 @@ export default function ProgramsPage() {
           href="/quiz"
           className="button-motion rounded-full bg-accent px-5 py-2 text-sm font-bold text-[#10233e] shadow-lg shadow-accent/20"
         >
-          🧭 ยังไม่รู้จะเรียนอะไร? ทำแบบทดสอบ
+          <AppIcon emoji="🧭" spaced /> ยังไม่รู้จะเรียนอะไร? ทำแบบทดสอบ
         </Link>
         {programGroups.map((group) => (
           <a
@@ -48,8 +68,13 @@ export default function ProgramsPage() {
               <li key={program.slug}>
                 <Link
                   href={`/programs/${program.slug}`}
-                  className="group flex h-full flex-col rounded-2xl border border-border-subtle bg-white p-6 shadow-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand"
+                  className="group flex h-full flex-col overflow-hidden rounded-2xl border border-border-subtle bg-white p-6 shadow-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand"
                 >
+                  <ProgramPromoThumb
+                    slug={program.slug}
+                    className="-mx-6 -mt-6 mb-5 w-[calc(100%+3rem)] max-w-none border-b border-border-subtle"
+                    imageClassName="transition-transform duration-300 group-hover:scale-[1.02]"
+                  />
                   <div className="flex items-start gap-3">
                     <ProgramIcon
                       slug={program.slug}
@@ -75,7 +100,7 @@ export default function ProgramsPage() {
 
                   <div className="mt-5 flex items-center justify-between border-t border-border-subtle pt-4 text-sm">
                     <span className="text-foreground/60">
-                      👩‍🏫 ครู {program.teachers?.length ?? 0} ท่าน
+                      <AppIcon emoji="👩‍🏫" spaced /> ครู {program.teachers?.length ?? 0} ท่าน
                     </span>
                     <span className="inline-flex items-center gap-1 font-semibold text-brand">
                       รายละเอียด
@@ -98,7 +123,7 @@ export default function ProgramsPage() {
           href="/admission"
           className="button-motion shrink-0 rounded-full bg-white px-6 py-3 text-sm font-semibold text-brand-dark shadow-md"
         >
-          📝 ดูขั้นตอนการรับสมัคร
+          <AppIcon emoji="📝" spaced /> ดูขั้นตอนการรับสมัคร
         </Link>
       </div>
     </div>

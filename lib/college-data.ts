@@ -16,18 +16,16 @@ import { programBrochures } from "@/lib/program-brochures";
 export const promoSlides = [
   {
     src: "/slides/ctc-executives.jpg",
+    width: 1920,
+    height: 768,
     alt: "วิทยาลัยเทคนิคชัยภูมิ Chaiyaphum Technical College คณะผู้บริหารไหว้ต้อนรับ",
-  },
-  {
-    src: "/slides/admission-2570-schedule.jpg",
-    alt: "เปิดรับสมัครนักเรียน นักศึกษาใหม่ ปีการศึกษา 2570 ระดับ ปวช. และ ปวส. รอบโควตา 1 ถึง 30 พ.ย. 2569, รอบโควตา 2 วันที่ 1-30 ธ.ค. 2569, รอบโควตา 3 วันที่ 4-29 ม.ค. 2570, รอบปกติ 8 ก.พ. - 9 เม.ย. 2570",
   },
 ];
 
 export const college = {
   name: "วิทยาลัยเทคนิคชัยภูมิ",
   englishName: "Chaiyaphum Technical College",
-  tagline: "อดทน ขยัน มีระเบียบวินัย คุณธรรมนำวิชาชีพ",
+  tagline: "เรียนดี มีวินัย ใฝ่คุณธรรม เป็นผู้นำทางอาชีพ",
   about:
     "วิทยาลัยเทคนิคชัยภูมิ สังกัดสำนักงานคณะกรรมการการอาชีวศึกษา (สอศ.) กระทรวงศึกษาธิการ " +
     "ก่อตั้งเมื่อวันที่ 20 ธันวาคม 2481 ในชื่อ \"โรงเรียนช่างไม้ชัยภูมิ\" และได้รับการยกฐานะเป็นวิทยาลัยเทคนิคชัยภูมิในปี 2524 " +
@@ -124,7 +122,6 @@ const departmentTeacherRoster: Record<string, DepartmentTeacher[]> = {
     { name: "นางสาวมณีรัตน์ ประดับค่าย", title: "ตำแหน่ง ครูพิเศษ", affiliation: "แผนกวิชาเทคโนโลยีธุรกิจดิจิทัล", photo: "/teachers/staff-image18.png" },
     { name: "นายเจษฏา มาประเสริฐ", title: "ตำแหน่ง ครูอัตราจ้าง", affiliation: "แผนกวิชาเทคโนโลยีธุรกิจดิจิทัล", photo: "/teachers/staff-image19.png" },
   ],
-  "auto-body-paint": [sharedTeachers.taweeporn, sharedTeachers.woraphon],
   automotive: [
     sharedTeachers.kongrit,
     { name: "นายบุญมี โคตรประทุม", title: "ตำแหน่งครู วิทยฐานะชำนาญการพิเศษ (คศ.3)", affiliation: "แผนกวิชาช่างยนต์", photo: "/teachers/staff-image21.png" },
@@ -140,8 +137,10 @@ const departmentTeacherRoster: Record<string, DepartmentTeacher[]> = {
     { name: "นายเฉลิมวุฒิ อาจกมล", title: "ตำแหน่ง ครูพิเศษ", affiliation: "แผนกวิชาช่างยนต์", photo: "/teachers/staff-image33.png" },
     { name: "นายณัฐวุฒิ ดื่มโชค", title: "ตำแหน่ง ครูพิเศษ", affiliation: "แผนกวิชาช่างยนต์", photo: "/teachers/staff-image34.png" },
     { name: "นายสิทธิกร จอมคำสิงห์", title: "ตำแหน่ง ครูพิเศษ", affiliation: "แผนกวิชาช่างยนต์", photo: "/teachers/staff-image35.png" },
+    // ครูตัวถังและสีรถยนต์เดิม (รวมแผนกตามภาพรับสมัคร 2570) — ครูยานยนต์ไฟฟ้า (kongrit, chatchaiSeenu) อยู่ข้างบนแล้ว
+    sharedTeachers.taweeporn,
+    sharedTeachers.woraphon,
   ],
-  "electric-vehicle": [sharedTeachers.kongrit, sharedTeachers.chatchaiSeenu],
   machinery: [
     { name: "นางสาวอรุณรัตน์ เก่งกว่าสิงห์", title: "ตำแหน่งครู วิทยฐานะชำนาญการ (คศ.2)", affiliation: "แผนกวิชาช่างกลโรงงาน", photo: "/teachers/staff-image37.png" },
     { name: "นายอุทัย คตภูธร", title: "ตำแหน่งครู วิทยฐานะชำนาญการพิเศษ (คศ.3)", affiliation: "แผนกวิชาช่างกลโรงงาน", photo: "/teachers/staff-image38.png" },
@@ -188,6 +187,10 @@ const departmentTeacherRoster: Record<string, DepartmentTeacher[]> = {
     { name: "นายณัฐนัย พวงเขียว", title: "ตำแหน่ง ครูพิเศษ", affiliation: "แผนกวิชาช่างไฟฟ้ากำลัง", photo: "/teachers/staff-image76.png" },
     { name: "นางสาวอติกานต์ อาปะมะกา", title: "ตำแหน่ง ครูพิเศษ", affiliation: "แผนกวิชาช่างไฟฟ้ากำลัง", photo: "/teachers/staff-image77.png" },
     { name: "นางสาวจุฑามาศ หลงสิม", title: "ตำแหน่ง ครูพิเศษ", affiliation: "แผนกวิชาช่างไฟฟ้ากำลัง", photo: "/teachers/staff-image78.png" },
+    // ครูแผนกเทคนิคพลังงานเดิม (รวมแผนกตามภาพรับสมัคร 2570) — sharedTeachers.kitti อยู่ข้างบนแล้ว
+    sharedTeachers.manoon,
+    { name: "นายสยาม โพธิ์เพ็ชร", title: "ตำแหน่งครู วิทยฐานะชำนาญการพิเศษ (คศ.3)", affiliation: "แผนกวิชาช่างเทคนิคพลังงาน", photo: "/teachers/staff-image107.png" },
+    { name: "นายนิติ เติมพงษ์", title: "ตำแหน่ง พนักงานราชการ ครู", affiliation: "แผนกวิชาช่างเทคนิคพลังงาน", photo: "/teachers/staff-image108.png" },
   ],
   electronics: [
     { name: "นายกมลาสน์ คำวชิรพิทักษ์", title: "ตำแหน่งครู วิทยฐานะชำนาญการ (คศ.2)", affiliation: "แผนกวิชาช่างอิเล็กทรอนิกส์", photo: "/teachers/staff-image79.png" },
@@ -202,17 +205,9 @@ const departmentTeacherRoster: Record<string, DepartmentTeacher[]> = {
     { name: "นายไกรสิทธิ์ อาจไพวัลย์", title: "ตำแหน่ง ครูพิเศษ", affiliation: "แผนกวิชาช่างอิเล็กทรอนิกส์", photo: "/teachers/staff-image87.png" },
     { name: "นางสาวสุดารัตน์ ทาภักดี", title: "ตำแหน่ง ครูพิเศษ", affiliation: "แผนกวิชาช่างอิเล็กทรอนิกส์", photo: "/teachers/staff-image88.png" },
     { name: "นางสาวจริยา คัชเขียว", title: "ตำแหน่ง ครูพิเศษ", affiliation: "แผนกวิชาช่างอิเล็กทรอนิกส์", photo: "/teachers/staff-image89.png" },
-  ],
-  mechatronics: [
     { name: "นายอดุลวิทย์ กุดรังนอก", title: "ตำแหน่ง ครูผู้ช่วย", affiliation: "แผนกวิชาเมคคาทรอนิกส์และหุ่นยนต์", photo: "/teachers/staff-image90.png" },
     { name: "นายกาญจน์ เหลืองดอกไม้", title: "ตำแหน่ง พนักงานราชการ ครู", affiliation: "แผนกวิชาเมคคาทรอนิกส์และหุ่นยนต์", photo: "/teachers/staff-image91.png" },
     { name: "นายศุภกร สลิดชัย", title: "ตำแหน่ง ครูพิเศษ", affiliation: "แผนกวิชาเมคคาทรอนิกส์และหุ่นยนต์", photo: "/teachers/staff-image92.png" },
-  ],
-  construction: [
-    sharedTeachers.narongrit,
-    { name: "นายรชต งูทิพย์", title: "ตำแหน่ง ครู (คศ.1)", affiliation: "แผนกวิชาช่างก่อสร้าง", photo: "/teachers/staff-image94.png" },
-    { name: "นายศานิตธร คงนาวัง", title: "ตำแหน่ง ครูพิเศษ", affiliation: "แผนกวิชาช่างก่อสร้าง", photo: "/teachers/staff-image95.png" },
-    { name: "นางสาวนิภาพร มูลตรีภักดี", title: "ตำแหน่ง ครูพิเศษ", affiliation: "แผนกวิชาช่างก่อสร้าง", photo: "/teachers/staff-image96.png" },
   ],
   architecture: [
     { name: "นายชยางกูร ไชยกิตติ", title: "ตำแหน่งครู ผู้ทรงคุณวุฒิ (คศ.3)", affiliation: "แผนกวิชาช่างสถาปัตยกรรม", photo: "/teachers/staff-image97.png" },
@@ -226,12 +221,9 @@ const departmentTeacherRoster: Record<string, DepartmentTeacher[]> = {
     { name: "นายยศวัฒน์ บุญมาปัด", title: "ตำแหน่ง พนักงานราชการ ครู", affiliation: "แผนกวิชาช่างโยธา", photo: "/teachers/staff-image102.png" },
     { name: "นายณัฐพล เทียนสันเทียะ", title: "ตำแหน่ง ครูพิเศษ", affiliation: "แผนกวิชาช่างโยธา", photo: "/teachers/staff-image103.png" },
     { name: "นายสาคร วิเศษไสย์", title: "ตำแหน่ง ครูพิเศษ", affiliation: "แผนกวิชาช่างโยธา", photo: "/teachers/staff-image104.png" },
-  ],
-  "energy-technology": [
-    sharedTeachers.kitti,
-    sharedTeachers.manoon,
-    { name: "นายสยาม โพธิ์เพ็ชร", title: "ตำแหน่งครู วิทยฐานะชำนาญการพิเศษ (คศ.3)", affiliation: "แผนกวิชาช่างเทคนิคพลังงาน", photo: "/teachers/staff-image107.png" },
-    { name: "นายนิติ เติมพงษ์", title: "ตำแหน่ง พนักงานราชการ ครู", affiliation: "แผนกวิชาช่างเทคนิคพลังงาน", photo: "/teachers/staff-image108.png" },
+    { name: "นายรชต งูทิพย์", title: "ตำแหน่ง ครู (คศ.1)", affiliation: "แผนกวิชาช่างก่อสร้าง", photo: "/teachers/staff-image94.png" },
+    { name: "นายศานิตธร คงนาวัง", title: "ตำแหน่ง ครูพิเศษ", affiliation: "แผนกวิชาช่างก่อสร้าง", photo: "/teachers/staff-image95.png" },
+    { name: "นางสาวนิภาพร มูลตรีภักดี", title: "ตำแหน่ง ครูพิเศษ", affiliation: "แผนกวิชาช่างก่อสร้าง", photo: "/teachers/staff-image96.png" },
   ],
 };
 
@@ -339,34 +331,21 @@ export const programs: Program[] = [
     emoji: "🚗",
     levels: ["ปวช.", "ปวส."],
     department: "แผนกวิชาช่างยนต์",
-    description: "เรียนรู้เครื่องยนต์ ระบบส่งกำลัง และงานซ่อมบำรุงยานยนต์",
-    careers: ["ช่างซ่อมรถยนต์", "ช่างเทคนิคศูนย์บริการรถยนต์", "ที่ปรึกษาศูนย์บริการรถยนต์"],
-    keywords: ["ช่างยนต์", "ซ่อมรถ", "เครื่องยนต์", "รถยนต์"],
+    // รวมสาขาเทคนิคยานยนต์ไฟฟ้า (slug เดิม electric-vehicle) และเทคโนโลยีอุตสาหกรรมตัวถังและสีรถยนต์ (slug เดิม auto-body-paint)
+    // เข้าแผนกช่างยนต์ ตามภาพประชาสัมพันธ์รับสมัครปีการศึกษา 2570 (ผู้ดูแลยืนยัน 13 พ.ย. 2569 — เดิม 12 พ.ย. แยกตัวถังเป็นคนละแผนก)
+    // ปวช. ช่างยนต์ / เทคนิคยานยนต์ไฟฟ้า / ตัวถังและสีรถยนต์ · ปวส. เทคนิคเครื่องกล / เทคนิคยานยนต์ไฟฟ้า / ตัวถังและสีรถยนต์ (ทวิภาคี)
+    description: "เรียนรู้เครื่องยนต์ ระบบส่งกำลัง งานซ่อมบำรุงยานยนต์ เทคโนโลยียานยนต์ไฟฟ้า (EV) และแบตเตอรี่ รวมถึงงานเคาะตัวถัง เตรียมพื้นผิว และพ่นสีรถยนต์",
+    careers: [
+      "ช่างซ่อมรถยนต์",
+      "ช่างเทคนิคศูนย์บริการรถยนต์",
+      "ช่างเทคนิคยานยนต์ไฟฟ้า",
+      "ช่างซ่อมบำรุงระบบแบตเตอรี่",
+      "ช่างเคาะตัวถังรถยนต์",
+      "ช่างพ่นสีรถยนต์",
+      "เจ้าของศูนย์ซ่อมตัวถังและสี",
+    ],
+    keywords: ["ช่างยนต์", "ซ่อมรถ", "เครื่องยนต์", "รถยนต์", "ยานยนต์ไฟฟ้า", "รถไฟฟ้า", "EV", "แบตเตอรี่", "ตัวถัง", "พ่นสี", "สีรถ", "เคาะ", "เคาะพ่นสี"],
     teachers: departmentTeacherRoster.automotive,
-  },
-  {
-    // แยกจากช่างยนต์ — เป็นคนละแผนก (ยืนยันโดยผู้ดูแลเว็บ 12 พ.ย. 2569)
-    slug: "auto-body-paint",
-    name: "ตัวถังและสีรถยนต์",
-    emoji: "🎨",
-    // ประกาศรับสมัคร 2570: ปวช. ปกติ / ปวส. ทวิภาคีเท่านั้น
-    levels: ["ปวช.", "ปวส. (ทวิภาคี)"],
-    department: "แผนกวิชาเทคโนโลยีอุตสาหกรรมตัวถังและสีรถยนต์",
-    description: "เรียนรู้งานเคาะตัวถัง งานเตรียมพื้นผิว และงานพ่นสีรถยนต์ ฝึกปฏิบัติจริงทั้งในวิทยาลัยและในสถานประกอบการ",
-    careers: ["ช่างเคาะตัวถังรถยนต์", "ช่างเตรียมพื้นผิว", "ช่างพ่นสีรถยนต์", "เจ้าของศูนย์ซ่อมตัวถังและสี"],
-    keywords: ["ตัวถัง", "พ่นสี", "สีรถ", "เคาะ", "เคาะพ่นสี"],
-    teachers: departmentTeacherRoster["auto-body-paint"],
-  },
-  {
-    slug: "electric-vehicle",
-    name: "ยานยนต์ไฟฟ้า",
-    emoji: "🔋",
-    levels: ["ปวช.", "ปวส."],
-    department: "แผนกวิชาช่างยานยนต์ไฟฟ้า",
-    description: "เรียนรู้เทคโนโลยียานยนต์ไฟฟ้า (EV) แบตเตอรี่ ระบบขับเคลื่อนไฟฟ้า และการซ่อมบำรุงรถยนต์ไฟฟ้า",
-    careers: ["ช่างเทคนิคยานยนต์ไฟฟ้า", "ช่างซ่อมบำรุงระบบแบตเตอรี่", "เจ้าหน้าที่ศูนย์บริการรถยนต์ไฟฟ้า"],
-    keywords: ["ยานยนต์ไฟฟ้า", "รถไฟฟ้า", "EV", "แบตเตอรี่"],
-    teachers: departmentTeacherRoster["electric-vehicle"],
   },
   {
     slug: "machinery",
@@ -392,47 +371,29 @@ export const programs: Program[] = [
   },
   {
     slug: "electrical-power",
-    name: "ไฟฟ้ากำลัง",
+    name: "ช่างไฟฟ้าและเทคนิคพลังงาน",
     emoji: "⚡",
     levels: ["ปวช.", "ปวส.", "ปริญญาตรี (ทวิภาคี)"],
-    department: "แผนกวิชาไฟฟ้ากำลัง",
-    description: "เรียนรู้การติดตั้งระบบไฟฟ้า มอเตอร์ไฟฟ้า ระบบไฟฟ้ากำลัง และพลังงานทดแทน",
-    careers: ["ช่างไฟฟ้า", "ช่างติดตั้งระบบโซลาร์เซลล์", "วิศวกรไฟฟ้า (ต่อยอดปริญญาตรี)"],
-    keywords: ["ไฟฟ้า", "ช่างไฟ", "มอเตอร์", "โซลาร์เซลล์"],
+    department: "แผนกวิชาช่างไฟฟ้าและเทคนิคพลังงาน",
+    // รวมแผนกไฟฟ้ากำลังและแผนกเทคโนโลยีพลังงาน (slug เดิม energy-technology) เป็นแผนกเดียว ตามภาพประชาสัมพันธ์รับสมัครปีการศึกษา 2570
+    // ปวช. ช่างไฟฟ้า / ปวส. ไฟฟ้า / ปวส. เทคนิคพลังงาน
+    description: "เรียนรู้การติดตั้งระบบไฟฟ้า มอเตอร์ไฟฟ้า ระบบไฟฟ้ากำลัง พลังงานทดแทน ระบบผลิตไฟฟ้าจากพลังงานสะอาด และการอนุรักษ์พลังงานในอาคารและโรงงาน",
+    careers: ["ช่างไฟฟ้า", "ช่างติดตั้งระบบโซลาร์เซลล์", "ช่างเทคนิคพลังงานทดแทน", "ผู้ตรวจสอบการใช้พลังงาน", "วิศวกรไฟฟ้า (ต่อยอดปริญญาตรี)"],
+    keywords: ["ไฟฟ้า", "ช่างไฟ", "มอเตอร์", "โซลาร์เซลล์", "เทคนิคพลังงาน", "เทคโนโลยีพลังงาน", "พลังงาน", "พลังงานทดแทน", "พลังงานสะอาด"],
     teachers: departmentTeacherRoster["electrical-power"],
   },
   {
     slug: "electronics",
-    name: "อิเล็กทรอนิกส์",
-    emoji: "🔌",
-    levels: ["ปวช.", "ปวส.", "ปริญญาตรี (ทวิภาคี)"],
-    department: "แผนกวิชาอิเล็กทรอนิกส์",
-    description: "เรียนรู้วงจรอิเล็กทรอนิกส์ สมองกลฝังตัว (embedded system) และระบบควบคุมอัตโนมัติ",
-    careers: ["ช่างซ่อมบำรุงอิเล็กทรอนิกส์", "นักพัฒนาสมองกลฝังตัว", "ช่างเทคนิคระบบอัตโนมัติ"],
-    keywords: ["อิเล็กทรอนิกส์", "วงจร", "embedded", "สมองกลฝังตัว"],
-    teachers: departmentTeacherRoster.electronics,
-  },
-  {
-    slug: "mechatronics",
-    name: "เมคคาทรอนิกส์และหุ่นยนต์",
+    name: "อิเล็กทรอนิกส์และเมคคาทรอนิกส์",
     emoji: "🤖",
-    levels: ["ปวช.", "ปวส."],
-    department: "แผนกวิชาเมคคาทรอนิกส์และหุ่นยนต์",
-    description: "เรียนรู้การออกแบบและควบคุมหุ่นยนต์ ระบบอัตโนมัติในโรงงาน และการผสานเครื่องกล-ไฟฟ้า-คอมพิวเตอร์เข้าด้วยกัน",
-    careers: ["ช่างเทคนิคหุ่นยนต์อุตสาหกรรม", "ผู้ควบคุมระบบอัตโนมัติในโรงงาน", "นักพัฒนาระบบเมคคาทรอนิกส์"],
-    keywords: ["เมคคาทรอนิกส์", "หุ่นยนต์", "ระบบอัตโนมัติ"],
-    teachers: departmentTeacherRoster.mechatronics,
-  },
-  {
-    slug: "construction",
-    name: "ก่อสร้าง",
-    emoji: "🏗️",
-    levels: ["ปวช.", "ปวส."],
-    department: "แผนกวิชาก่อสร้าง",
-    description: "เรียนรู้การประมาณราคา งานสำรวจ และการควบคุมงานก่อสร้างอาคาร",
-    careers: ["ช่างสำรวจ", "ผู้ควบคุมงานก่อสร้าง", "ผู้ประมาณราคางานก่อสร้าง"],
-    keywords: ["ก่อสร้าง", "สำรวจ", "ประมาณราคา"],
-    teachers: departmentTeacherRoster.construction,
+    levels: ["ปวช.", "ปวส.", "ปริญญาตรี (ทวิภาคี)"],
+    department: "แผนกวิชาอิเล็กทรอนิกส์และเมคคาทรอนิกส์",
+    // รวมแผนกอิเล็กทรอนิกส์และแผนกเมคคาทรอนิกส์และหุ่นยนต์เป็นแผนกเดียว ตามภาพประชาสัมพันธ์รับสมัครปีการศึกษา 2570
+    // ปวช. อิเล็กทรอนิกส์ / ปวส. เทคโนโลยีอิเล็กทรอนิกส์ / ปวช. และ ปวส. เมคคาทรอนิกส์และหุ่นยนต์
+    description: "เรียนรู้วงจรอิเล็กทรอนิกส์ สมองกลฝังตัว (embedded system) ฝึกระบบอัตโนมัติ สร้างหุ่นยนต์และระบบควบคุมอัจฉริยะ ผสานเครื่องกล-ไฟฟ้า-คอมพิวเตอร์เข้าด้วยกัน",
+    careers: ["ช่างซ่อมบำรุงอิเล็กทรอนิกส์", "นักพัฒนาสมองกลฝังตัว", "ช่างเทคนิคหุ่นยนต์อุตสาหกรรม", "ผู้ควบคุมระบบอัตโนมัติในโรงงาน", "นักพัฒนาระบบเมคคาทรอนิกส์"],
+    keywords: ["อิเล็กทรอนิกส์", "วงจร", "embedded", "สมองกลฝังตัว", "เมคคาทรอนิกส์", "หุ่นยนต์", "ระบบอัตโนมัติ"],
+    teachers: departmentTeacherRoster.electronics,
   },
   {
     slug: "architecture",
@@ -447,25 +408,16 @@ export const programs: Program[] = [
   },
   {
     slug: "civil",
-    name: "โยธา",
-    emoji: "🏛️",
+    name: "โยธาและช่างก่อสร้าง",
+    emoji: "🏗️",
     levels: ["ปวช.", "ปวส."],
-    department: "แผนกวิชาโยธา",
-    description: "เรียนรู้งานสำรวจ การออกแบบโครงสร้างพื้นฐาน และการควบคุมงานก่อสร้างถนน สะพาน และระบบสาธารณูปโภค",
-    careers: ["ช่างโยธา", "ผู้ควบคุมงานก่อสร้างถนน/สะพาน", "ผู้ช่วยวิศวกรโยธา"],
-    keywords: ["โยธา", "ถนน", "สะพาน", "โครงสร้าง"],
+    department: "แผนกวิชาโยธาและช่างก่อสร้าง",
+    // รวมแผนกโยธาและแผนกก่อสร้างเป็นแผนกเดียว ตามภาพประชาสัมพันธ์รับสมัครปีการศึกษา 2570
+    // ปวช. สาขาวิชาโยธา / ปวช. สาขาวิชาช่างก่อสร้าง / ปวส. สาขาวิชาโยธา
+    description: "เรียนรู้ด้านงานสำรวจ ออกแบบ และก่อสร้าง ฝึกใช้โปรแกรมด้านโยธาและงานก่อสร้าง พร้อมสู่สายอาชีพในอุตสาหกรรมก่อสร้าง ทั้งงานอาคาร ถนน สะพาน และระบบสาธารณูปโภค",
+    careers: ["ช่างโยธา", "ช่างสำรวจ", "ผู้ควบคุมงานก่อสร้าง", "ผู้ประมาณราคางานก่อสร้าง", "ผู้ช่วยวิศวกรโยธา"],
+    keywords: ["โยธา", "ก่อสร้าง", "สำรวจ", "ประมาณราคา", "ถนน", "สะพาน", "โครงสร้าง"],
     teachers: departmentTeacherRoster.civil,
-  },
-  {
-    slug: "energy-technology",
-    name: "เทคโนโลยีพลังงาน",
-    emoji: "🌞",
-    levels: ["ปวส."],
-    department: "แผนกวิชาเทคโนโลยีพลังงาน",
-    description: "เรียนรู้พลังงานทดแทน ระบบผลิตไฟฟ้าจากพลังงานสะอาด และการอนุรักษ์พลังงานในอาคารและโรงงาน",
-    careers: ["ช่างเทคนิคพลังงานทดแทน", "ผู้ตรวจสอบการใช้พลังงาน", "เจ้าหน้าที่ติดตั้งระบบโซลาร์เซลล์"],
-    keywords: ["เทคโนโลยีพลังงาน", "พลังงาน", "พลังงานทดแทน", "พลังงานสะอาด"],
-    teachers: departmentTeacherRoster["energy-technology"],
   },
 ];
 
@@ -487,14 +439,17 @@ export const programGroups = [
 ];
 
 const programAliases: Record<string, string[]> = {
-  automotive: ["ซ่อมรถ", "เทคนิคเครื่องกล"],
-  "auto-body-paint": ["ตัวถังและสี", "ตัวถังสี", "เทคนิคตัวถัง", "เทคโนโลยีอุตสาหกรรมตัวถังและสีรถยนต์"],
-  "electric-vehicle": ["เทคนิคยานยนต์ไฟฟ้า", "รถev", "รถยนต์ไฟฟ้า"],
-  machinery: ["เทคนิคการผลิต", "เทคนิคอุตสาหกรรม", "ช่างซ่อมบำรุง"],
-  welding: ["เทคนิคโลหะ"],
-  "electrical-power": ["ช่างไฟฟ้า", "ไฟฟ้ากำลัง"],
-  electronics: ["เทคโนโลยีอิเล็กทรอนิกส์"],
+  automotive: [
+    "ซ่อมรถ", "เทคนิคเครื่องกล",
+    "เทคนิคยานยนต์ไฟฟ้า", "ยานยนต์ไฟฟ้า", "รถev", "รถยนต์ไฟฟ้า",
+    "ตัวถังและสี", "ตัวถังสี", "เทคนิคตัวถัง", "เทคโนโลยีอุตสาหกรรมตัวถังและสีรถยนต์",
+  ],
+  machinery: ["เทคนิคการผลิต"],
+  welding: ["เทคนิคโลหะ", "เทคนิคอุตสาหกรรม", "ช่างซ่อมบำรุง"],
+  "electrical-power": ["ช่างไฟฟ้า", "ไฟฟ้ากำลัง", "เทคนิคพลังงาน", "เทคโนโลยีพลังงาน", "พลังงานทดแทน", "โซลาร์เซลล์"],
+  electronics: ["เทคโนโลยีอิเล็กทรอนิกส์", "เมคคาทรอนิกส์", "เมคคาทรอนิกส์และหุ่นยนต์", "เมคา", "แมคคาทรอนิกส์"],
   architecture: ["เทคนิคสถาปัตยกรรม"],
+  civil: ["ช่างโยธา", "ช่างก่อสร้าง", "ก่อสร้าง"],
   "information-technology": ["คอมพิวเตอร์เกม", "เกมและแอนิเมชัน", "เกมแอนิเมชัน"],
 };
 
@@ -532,15 +487,15 @@ export type AdmissionQuotaRow = {
 
 export const admissionQuotaRows: AdmissionQuotaRow[] = [
   { level: "ปวช.", programName: "ช่างยนต์", programSlug: "automotive", regular: 80, dual: 0, m6Regular: 0, m6Dual: 0 },
-  { level: "ปวช.", programName: "เทคนิคยานยนต์ไฟฟ้า", programSlug: "electric-vehicle", regular: 15, dual: 0, m6Regular: 0, m6Dual: 0 },
-  { level: "ปวช.", programName: "เทคโนโลยีอุตสาหกรรมตัวถังและสีรถยนต์", programSlug: "auto-body-paint", regular: 15, dual: 0, m6Regular: 0, m6Dual: 0 },
+  { level: "ปวช.", programName: "เทคนิคยานยนต์ไฟฟ้า", programSlug: "automotive", regular: 15, dual: 0, m6Regular: 0, m6Dual: 0 },
+  { level: "ปวช.", programName: "เทคโนโลยีอุตสาหกรรมตัวถังและสีรถยนต์", programSlug: "automotive", regular: 15, dual: 0, m6Regular: 0, m6Dual: 0 },
   { level: "ปวช.", programName: "ช่างกลโรงงาน", programSlug: "machinery", regular: 80, dual: 20, m6Regular: 0, m6Dual: 0 },
   { level: "ปวช.", programName: "ช่างเชื่อมโลหะ", programSlug: "welding", regular: 15, dual: 0, m6Regular: 0, m6Dual: 0 },
-  { level: "ปวช.", programName: "ช่างซ่อมบำรุง", programSlug: "machinery", regular: 15, dual: 0, m6Regular: 0, m6Dual: 0 },
+  { level: "ปวช.", programName: "ช่างซ่อมบำรุง", programSlug: "welding", regular: 15, dual: 0, m6Regular: 0, m6Dual: 0 },
   { level: "ปวช.", programName: "ช่างไฟฟ้า", programSlug: "electrical-power", regular: 120, dual: 0, m6Regular: 0, m6Dual: 0 },
   { level: "ปวช.", programName: "อิเล็กทรอนิกส์", programSlug: "electronics", regular: 30, dual: 0, m6Regular: 0, m6Dual: 0 },
-  { level: "ปวช.", programName: "เมคคาทรอนิกส์และหุ่นยนต์", programSlug: "mechatronics", regular: 15, dual: 0, m6Regular: 0, m6Dual: 0 },
-  { level: "ปวช.", programName: "ช่างก่อสร้าง", programSlug: "construction", regular: 15, dual: 0, m6Regular: 0, m6Dual: 0 },
+  { level: "ปวช.", programName: "เมคคาทรอนิกส์และหุ่นยนต์", programSlug: "electronics", regular: 15, dual: 0, m6Regular: 0, m6Dual: 0 },
+  { level: "ปวช.", programName: "ช่างก่อสร้าง", programSlug: "civil", regular: 15, dual: 0, m6Regular: 0, m6Dual: 0 },
   { level: "ปวช.", programName: "โยธา", programSlug: "civil", regular: 40, dual: 0, m6Regular: 0, m6Dual: 0 },
   { level: "ปวช.", programName: "สถาปัตยกรรม", programSlug: "architecture", regular: 15, dual: 0, m6Regular: 0, m6Dual: 0 },
   { level: "ปวช.", programName: "การบัญชี", programSlug: "accounting", regular: 40, dual: 0, m6Regular: 0, m6Dual: 0 },
@@ -548,15 +503,15 @@ export const admissionQuotaRows: AdmissionQuotaRow[] = [
   { level: "ปวช.", programName: "เทคโนโลยีธุรกิจดิจิทัล", programSlug: "digital-business", regular: 40, dual: 0, m6Regular: 0, m6Dual: 0 },
   { level: "ปวช.", programName: "เทคโนโลยีสารสนเทศ", programSlug: "information-technology", regular: 20, dual: 0, m6Regular: 0, m6Dual: 0 },
   { level: "ปวส.", programName: "เทคนิคเครื่องกล", programSlug: "automotive", regular: 30, dual: 15, m6Regular: 30, m6Dual: 0 },
-  { level: "ปวส.", programName: "เทคนิคยานยนต์ไฟฟ้า", programSlug: "electric-vehicle", regular: 15, dual: 0, m6Regular: 15, m6Dual: 0 },
-  { level: "ปวส.", programName: "เทคโนโลยีอุตสาหกรรมตัวถังและสีรถยนต์", programSlug: "auto-body-paint", regular: 0, dual: 15, m6Regular: 0, m6Dual: 15 },
+  { level: "ปวส.", programName: "เทคนิคยานยนต์ไฟฟ้า", programSlug: "automotive", regular: 15, dual: 0, m6Regular: 15, m6Dual: 0 },
+  { level: "ปวส.", programName: "เทคโนโลยีอุตสาหกรรมตัวถังและสีรถยนต์", programSlug: "automotive", regular: 0, dual: 15, m6Regular: 0, m6Dual: 15 },
   { level: "ปวส.", programName: "เทคนิคการผลิต", programSlug: "machinery", regular: 0, dual: 40, m6Regular: 60, m6Dual: 0 },
   { level: "ปวส.", programName: "เทคนิคโลหะ", programSlug: "welding", regular: 0, dual: 15, m6Regular: 0, m6Dual: 15 },
-  { level: "ปวส.", programName: "เทคนิคอุตสาหกรรม", programSlug: "machinery", regular: 0, dual: 15, m6Regular: 0, m6Dual: 15 },
+  { level: "ปวส.", programName: "เทคนิคอุตสาหกรรม", programSlug: "welding", regular: 0, dual: 15, m6Regular: 0, m6Dual: 15 },
   { level: "ปวส.", programName: "ไฟฟ้า", programSlug: "electrical-power", regular: 40, dual: 15, m6Regular: 100, m6Dual: 0 },
-  { level: "ปวส.", programName: "เทคนิคพลังงาน", programSlug: "energy-technology", regular: 15, dual: 0, m6Regular: 15, m6Dual: 0 },
+  { level: "ปวส.", programName: "เทคนิคพลังงาน", programSlug: "electrical-power", regular: 15, dual: 0, m6Regular: 15, m6Dual: 0 },
   { level: "ปวส.", programName: "เทคโนโลยีอิเล็กทรอนิกส์", programSlug: "electronics", regular: 15, dual: 15, m6Regular: 15, m6Dual: 0 },
-  { level: "ปวส.", programName: "เมคคาทรอนิกส์และหุ่นยนต์", programSlug: "mechatronics", regular: 0, dual: 15, m6Regular: 0, m6Dual: 15 },
+  { level: "ปวส.", programName: "เมคคาทรอนิกส์และหุ่นยนต์", programSlug: "electronics", regular: 0, dual: 15, m6Regular: 0, m6Dual: 15 },
   { level: "ปวส.", programName: "โยธา", programSlug: "civil", regular: 20, dual: 0, m6Regular: 40, m6Dual: 0 },
   { level: "ปวส.", programName: "เทคนิคสถาปัตยกรรม", programSlug: "architecture", regular: 15, dual: 0, m6Regular: 15, m6Dual: 15 },
   { level: "ปวส.", programName: "การบัญชี", programSlug: "accounting", regular: 30, dual: 0, m6Regular: 40, m6Dual: 0 },
@@ -749,10 +704,15 @@ export function buildCollegeContext(query = ""): string {
     for (const program of relevantPrograms) {
       const brochure = programBrochures[program.slug];
       if (!brochure) continue;
-      const year = `ข้อมูลปี ${brochure.brochureYear}${brochure.brochureYear < admission.academicYear ? " ยังไม่มีฉบับใหม่กว่า" : ""}`;
+      const year = /^\d+$/.test(brochure.brochureYear)
+        ? `ข้อมูลปี ${brochure.brochureYear}${brochure.brochureYear < admission.academicYear ? " ยังไม่มีฉบับใหม่กว่า" : ""}`
+        : "เอกสารไม่ระบุปี";
       const lines = [`รายละเอียดของ${brochure.department} จากเอกสารประชาสัมพันธ์ของแผนก (${year}):`];
       if (brochure.studyAndPractice.length) {
         lines.push(`เรียนอะไร/จุดเด่น: ${brochure.studyAndPractice.join(" / ")}`);
+      }
+      if (brochure.requirements?.length) {
+        lines.push(`คุณสมบัติผู้สมัครตามแผ่นพับของแผนก: ${brochure.requirements.join(" / ")}`);
       }
       if (brochure.furtherStudy.length) {
         lines.push(`เรียนต่อ: ${brochure.furtherStudy.join(" / ")}`);
@@ -840,16 +800,38 @@ export function buildCollegeContext(query = ""): string {
         "ไม่พบรายการจำนวนรับของสาขานี้ในร่างประกาศที่มีข้อมูล จึงยังยืนยันไม่ได้ว่าเปิดหรือไม่เปิดรับ",
       );
     } else {
-      admissionDetails.push(
-        `จำนวนรับ${relevantPrograms.length ? "ของสาขาที่ตรงกับคำถาม" : "รายสาขา"}:\n${quotaRows
-          .map((row) =>
-            row.level === "ปวช."
-              ? `- ปวช. ${row.programName}: ปกติ ${row.regular} คน, ทวิภาคี ${row.dual} คน, รวม ${row.regular + row.dual} คน`
-              // เลี่ยงคำว่า "ผู้สมัครพื้นฐาน ปวช." — โมเดลมักอ่านเป็น "เปิดรับระดับ ปวช."
-              : `- ปวส. ${row.programName}: รับผู้จบ ปวช. ปกติ ${row.regular} คน/ทวิภาคี ${row.dual} คน; รับผู้จบ ม.6 ปกติ ${row.m6Regular} คน/ทวิภาคี ${row.m6Dual} คน; รวม ${row.regular + row.dual + row.m6Regular + row.m6Dual} คน`,
-          )
-          .join("\n")}`,
+      // ถามยอดทั้งแผนก (ไม่ได้ถามประเภทการรับ): ส่งแค่บรรทัดยอดรวมทั้งแผนก ไม่ส่งตารางรายสาขา
+      // โมเดลเล็กหยิบแถวที่ชื่อตรงคำถาม — เคยตอบ "แผนกช่างไฟฟ้า" เป็นยอดแถว ปวช. ช่างไฟฟ้าแถวเดียว (120 แทน 305)
+      // ถามถึงสาขาย่อยที่ชื่อไม่ได้อยู่ในชื่อแผนก (เช่น "ยานยนต์ไฟฟ้าอยู่แผนกไหน") ยังต้องเห็นยอดรายสาขา
+      // ตัดคำนำหน้า เทคนิค/เทคโนโลยี ออก: "เทคนิคยานยนต์ไฟฟ้า" → "ยานยนต์ไฟฟ้า"
+      const mentionsSubBranch = relevantPrograms.some((program) =>
+        getProgramAdmissionRows(program).some((row) => {
+          const key = normalizeSearchText(row.programName).replace(/^(เทคโนโลยีอุตสาหกรรม|เทคโนโลยี|เทคนิค)/, "");
+          return key.length >= 3 && !normalizeSearchText(program.name).includes(key) && normalizedQuery.includes(key);
+        }),
       );
+      const asksDepartmentTotal =
+        relevantPrograms.length > 0 &&
+        !mentionsSubBranch &&
+        /แผนก|ทั้งหมด|รวม/.test(normalizedQuery) &&
+        !/ทวิภาคี|ม\.?6|ม\.?3|ปกติ|สายตรง/.test(normalizedQuery);
+      if (!asksDepartmentTotal) {
+        // บอกแผนกของสาขาย่อยที่ชื่อไม่ตรงกับแผนก — เคยตอบว่ายานยนต์ไฟฟ้าอยู่ "แผนกเทคนิคยานยนต์ไฟฟ้า"
+        const departmentOf = (row: AdmissionQuotaRow) => {
+          const owner = relevantPrograms.find((program) => program.slug === row.programSlug);
+          return owner && owner.name !== row.programName ? ` (อยู่ใน${owner.department})` : "";
+        };
+        admissionDetails.push(
+          `จำนวนรับ${relevantPrograms.length ? "ของสาขาที่ตรงกับคำถาม" : "รายสาขา"}:\n${quotaRows
+            .map((row) =>
+              row.level === "ปวช."
+                ? `- ปวช. ${row.programName}${departmentOf(row)}: ปกติ ${row.regular} คน, ทวิภาคี ${row.dual} คน, รวม ${row.regular + row.dual} คน`
+                // เลี่ยงคำว่า "ผู้สมัครพื้นฐาน ปวช." — โมเดลมักอ่านเป็น "เปิดรับระดับ ปวช."
+                : `- ปวส. ${row.programName}${departmentOf(row)}: รับผู้จบ ปวช. ปกติ ${row.regular} คน/ทวิภาคี ${row.dual} คน; รับผู้จบ ม.6 ปกติ ${row.m6Regular} คน/ทวิภาคี ${row.m6Dual} คน; รวม ${row.regular + row.dual + row.m6Regular + row.m6Dual} คน`,
+            )
+            .join("\n")}`,
+        );
+      }
       if (relevantPrograms.length > 0) {
         // บอกสถานะทุกระดับให้ชัด รวมถึงระดับที่ "ไม่เปิดรับ" เพื่อไม่ให้โมเดลเดาเอง
         const programTotals = relevantPrograms.map((program) => {
@@ -863,7 +845,25 @@ export function buildCollegeContext(query = ""): string {
             })
             .join(", ");
           const overallTotal = rows.reduce((sum, row) => sum + row.regular + row.dual + row.m6Regular + row.m6Dual, 0);
-          return `ยอดรับรวมของสาขา ${program.name}: ${levelText}; รวมทุกระดับ ${overallTotal} คน`;
+          // แผนกที่รวมหลายสาขา ระบุว่าเป็นยอดทั้งแผนกและไล่สาขาย่อย — เคยตอบ "แผนกช่างไฟฟ้า" เป็นยอดของแถว ปวช. ช่างไฟฟ้าแถวเดียว
+          const branches = rows.length > 1
+            ? ` (ทั้งแผนกมี ${rows.length} สาขา: ${rows
+                // ถามยอดทั้งแผนก: ไม่ใส่ตัวเลขรายสาขา — "ช่างไฟฟ้า 120 คน" ทำให้ตอบแผนกช่างไฟฟ้าเป็น 120
+                .map((row) =>
+                  asksDepartmentTotal
+                    ? `${row.level} ${row.programName}`
+                    : `${row.level} ${row.programName} ${row.regular + row.dual + row.m6Regular + row.m6Dual} คน`,
+                )
+                .join(", ")})`
+            : "";
+          // ยอดรวมทุกระดับต้องมาก่อนตัวเลขอื่น — โมเดลเล็กหยิบตัวเลขแรกในบรรทัด
+          // ชื่อเรียกอื่นของแผนก เช่น "แผนกช่างไฟฟ้า" = แผนกวิชาช่างไฟฟ้าและเทคนิคพลังงาน ทั้งแผนก (ไม่ใช่แค่ ปวช. ช่างไฟฟ้า)
+          const aliases = asksDepartmentTotal && rows.length > 1 && programAliases[program.slug]?.length
+            ? ` [ถ้าถามยอดของ "แผนก${programAliases[program.slug].join('" หรือ "แผนก')}" หมายถึงยอดทั้งแผนกนี้ ${overallTotal} คน]`
+            : "";
+          // ถามยอดทั้งแผนกที่มีหลายสาขา: ตัดยอดแยกระดับออกด้วย — ยังตอบ "แผนกช่างไฟฟ้า" เป็น "ปวช. 120 คน" อยู่
+          const detail = asksDepartmentTotal && rows.length > 1 ? "" : `: ${levelText}`;
+          return `ยอดรับรวมของสาขา ${program.name} (ยอดรับทั้ง${program.department}) รวมทุกระดับ ${overallTotal} คน${detail}${branches}${aliases}`;
         });
         admissionDetails.push(programTotals.join("\n"));
       }

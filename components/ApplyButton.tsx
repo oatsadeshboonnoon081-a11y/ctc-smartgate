@@ -1,4 +1,5 @@
 import { ADMISSION_APPLY_URL } from "@/lib/links";
+import AppIcon from "@/components/AppIcon";
 
 // ปุ่มสมัครเรียนแบบเด่น — สีทองไล่เฉด มีแสงเรือง + ประกายวิ่งผ่าน (ดู .apply-cta ใน globals.css)
 // เปิดระบบรับสมัครของ สอศ. ในแท็บใหม่ เพื่อให้เว็บวิทยาลัยยังเปิดค้างไว้
@@ -23,7 +24,7 @@ export default function ApplyButton({
       rel="noopener noreferrer"
       className={`apply-cta inline-flex items-center justify-center rounded-full font-extrabold ${SIZES[size]} ${className}`}
     >
-      <span aria-hidden="true">📝</span>
+      <span aria-hidden="true"><AppIcon emoji="📝" /></span>
       <span>{label}</span>
       <span aria-hidden="true" className="apply-cta__arrow">↗</span>
       <span className="sr-only">(เปิดระบบรับสมัครของ สอศ. ในแท็บใหม่)</span>

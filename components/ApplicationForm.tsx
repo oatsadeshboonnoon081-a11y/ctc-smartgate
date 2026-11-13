@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useState, useSyncExternalStore } from "react";
 import { college, getOpenPrograms, getProgramAdmissions } from "@/lib/college-data";
+import AppIcon, { IconText } from "@/components/AppIcon";
 
 const LEVELS = ["ปวช.", "ปวส."] as const;
 const noopSubscribe = () => () => {};
@@ -209,7 +210,7 @@ export default function ApplicationForm({ initialError }: { initialError?: strin
     return (
       <div>
         <div className="mb-6 rounded-2xl border border-accent/40 bg-accent/10 p-4 text-sm text-brand-dark print:hidden">
-          ✅ <strong>บันทึกข้อมูลเรียบร้อยแล้ว</strong> รหัสอ้างอิงใบสมัคร #{applicationId}
+          <AppIcon emoji="✅" /> <strong>บันทึกข้อมูลเรียบร้อยแล้ว</strong> รหัสอ้างอิงใบสมัคร #{applicationId}
           <br />
           ข้อมูลนี้ถูกบันทึกไว้ในระบบของวิทยาลัยแล้ว แต่ยังต้อง <strong>พิมพ์เอกสารนี้ ลงลายมือชื่อ แนบเอกสารหลักฐาน
           แล้วยื่นด้วยตนเองที่งานทะเบียนวิทยาลัย</strong> เพื่อให้การสมัครสมบูรณ์ตามขั้นตอนจริง
@@ -222,14 +223,14 @@ export default function ApplicationForm({ initialError }: { initialError?: strin
             onClick={() => window.print()}
             className="rounded-full bg-brand px-6 py-3 text-sm font-semibold text-white shadow-md transition-transform hover:scale-105"
           >
-            🖨️ พิมพ์ใบสมัคร
+            <AppIcon emoji="🖨️" spaced /> พิมพ์ใบสมัคร
           </button>
           <button
             type="button"
             onClick={() => setSubmitted(false)}
             className="rounded-full border border-border-subtle px-6 py-3 text-sm font-semibold text-brand-dark hover:bg-surface"
           >
-            ✏️ แก้ไขข้อมูล
+            <AppIcon emoji="✏️" spaced /> แก้ไขข้อมูล
           </button>
         </div>
 
@@ -366,7 +367,7 @@ export default function ApplicationForm({ initialError }: { initialError?: strin
     <form action="/api/apply" method="post" onSubmit={handleSubmit} className="space-y-8">
       <fieldset className="rounded-2xl border border-border-subtle bg-white p-6 shadow-sm">
         <legend className="sr-only">ระดับที่สมัคร</legend>
-        <h2 className="mb-4 font-bold text-brand-dark">🎯 ระดับที่สมัคร</h2>
+        <h2 className="mb-4 font-bold text-brand-dark"><AppIcon emoji="🎯" spaced /> ระดับที่สมัคร</h2>
         <div className="flex flex-wrap gap-3">
           {LEVELS.map((lv) => (
             <label
@@ -392,7 +393,7 @@ export default function ApplicationForm({ initialError }: { initialError?: strin
       </fieldset>
 
       <div className="rounded-2xl border border-border-subtle bg-white p-6 shadow-sm">
-        <h2 className="mb-4 font-bold text-brand-dark">🧑 ประวัติผู้สมัคร</h2>
+        <h2 className="mb-4 font-bold text-brand-dark"><AppIcon emoji="🧑" spaced /> ประวัติผู้สมัคร</h2>
         <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3">
           <Field label="คำนำหน้า">
             <select
@@ -442,7 +443,7 @@ export default function ApplicationForm({ initialError }: { initialError?: strin
           </Field>
         </div>
 
-        <h3 className="mt-6 mb-3 text-sm font-semibold text-foreground/70">📍 ภูมิลำเนา</h3>
+        <h3 className="mt-6 mb-3 text-sm font-semibold text-foreground/70"><AppIcon emoji="📍" spaced /> ภูมิลำเนา</h3>
         <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-4">
           <Field label="บ้านเลขที่"><input className={inputClass} value={form.houseNo} name="houseNo" onChange={(e) => update("houseNo", e.target.value)} /></Field>
           <Field label="หมู่ที่"><input className={inputClass} value={form.moo} name="moo" onChange={(e) => update("moo", e.target.value)} /></Field>
@@ -456,7 +457,7 @@ export default function ApplicationForm({ initialError }: { initialError?: strin
       </div>
 
       <div className="rounded-2xl border border-border-subtle bg-white p-6 shadow-sm">
-        <h2 className="mb-4 font-bold text-brand-dark">🏫 ประวัติการศึกษา</h2>
+        <h2 className="mb-4 font-bold text-brand-dark"><AppIcon emoji="🏫" spaced /> ประวัติการศึกษา</h2>
         <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3">
           <Field label="กำลังศึกษาอยู่โรงเรียน/วิทยาลัย">
             <input className={inputClass} value={form.school} name="school" onChange={(e) => update("school", e.target.value)} />
@@ -489,7 +490,7 @@ export default function ApplicationForm({ initialError }: { initialError?: strin
       </div>
 
       <div className="rounded-2xl border border-border-subtle bg-white p-6 shadow-sm">
-        <h2 className="mb-4 font-bold text-brand-dark">📄 เอกสารหลักฐานที่จะเตรียมมา</h2>
+        <h2 className="mb-4 font-bold text-brand-dark"><AppIcon emoji="📄" spaced /> เอกสารหลักฐานที่จะเตรียมมา</h2>
         <label className="flex items-center gap-2 text-sm">
           <input type="checkbox" checked={form.hasHouseRegCopy} name="hasHouseRegCopy" onChange={(e) => update("hasHouseRegCopy", e.target.checked)} />
           สำเนาทะเบียนบ้านของตนเอง จำนวน 1 ฉบับ
@@ -504,7 +505,7 @@ export default function ApplicationForm({ initialError }: { initialError?: strin
       </div>
 
       <div className="rounded-2xl border border-border-subtle bg-white p-6 shadow-sm">
-        <h2 className="mb-4 font-bold text-brand-dark">🛠️ สมัครเข้าศึกษาต่อ สาขาวิชา</h2>
+        <h2 className="mb-4 font-bold text-brand-dark"><AppIcon emoji="🛠️" spaced /> สมัครเข้าศึกษาต่อ สาขาวิชา</h2>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="สาขาวิชาลำดับที่ 1 (สาขาที่ต้องการมากที่สุด) *">
             <select className={inputClass} value={form.program1} name="program1" onChange={(e) => update("program1", e.target.value)} required>
@@ -546,7 +547,7 @@ export default function ApplicationForm({ initialError }: { initialError?: strin
       </div>
 
       <div className="rounded-2xl border border-border-subtle bg-white p-6 shadow-sm">
-        <h2 className="mb-4 font-bold text-brand-dark">✍️ ผู้รับรอง (ถ้ามี)</h2>
+        <h2 className="mb-4 font-bold text-brand-dark"><AppIcon emoji="✍️" spaced /> ผู้รับรอง (ถ้ามี)</h2>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="ชื่อครูประจำชั้น/ครูที่รับรอง">
             <input className={inputClass} value={form.teacherName} name="teacherName" onChange={(e) => update("teacherName", e.target.value)} />
@@ -573,7 +574,7 @@ export default function ApplicationForm({ initialError }: { initialError?: strin
         </label>
 
         {error && (
-          <p className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">⚠️ {error}</p>
+          <p className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700"><AppIcon emoji="⚠️" /> {error}</p>
         )}
 
         <button
@@ -581,7 +582,7 @@ export default function ApplicationForm({ initialError }: { initialError?: strin
           disabled={submitting}
           className="mt-4 w-full rounded-full bg-brand px-6 py-3 text-sm font-semibold text-white shadow-md transition-transform hover:scale-105 disabled:opacity-50 disabled:hover:scale-100 sm:w-auto"
         >
-          {submitting ? "⏳ กำลังบันทึกข้อมูล..." : "📝 บันทึกและพิมพ์ใบสมัคร"}
+          <IconText text={submitting ? "⏳ กำลังบันทึกข้อมูล..." : "📝 บันทึกและพิมพ์ใบสมัคร"} />
         </button>
         <p className="mt-2 text-xs text-foreground/60">
           * เมื่อกดบันทึก ข้อมูลจะถูกส่งไปเก็บไว้ในระบบของวิทยาลัย (ฐานข้อมูล) และสร้างเอกสารสำหรับพิมพ์

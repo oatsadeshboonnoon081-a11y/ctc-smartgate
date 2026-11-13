@@ -4,6 +4,7 @@ import { AdmissionTimeline } from "@/components/AdmissionCountdown";
 import ApplyButton from "@/components/ApplyButton";
 import PageHeader from "@/components/PageHeader";
 import { admission, college, getAdmissionQuotaTotals } from "@/lib/college-data";
+import AppIcon from "@/components/AppIcon";
 
 export const metadata: Metadata = {
   title: `การรับสมัคร | ${college.name}`,
@@ -27,7 +28,7 @@ export default function AdmissionPage() {
         className="apply-panel mt-10 flex flex-col items-center gap-5 rounded-3xl border-2 border-accent/60 p-6 text-center sm:p-10"
       >
         <div>
-          <p className="text-sm font-bold tracking-wide text-accent">🔥 เปิดรับสมัครแล้ว · ปีการศึกษา {admission.academicYear}</p>
+          <p className="text-sm font-bold tracking-wide text-accent"><AppIcon emoji="🔥" spaced /> เปิดรับสมัครแล้ว · ปีการศึกษา {admission.academicYear}</p>
           <h2 id="apply-heading" className="mt-2 text-2xl font-extrabold text-brand-dark sm:text-3xl">
             พร้อมแล้ว? สมัครเรียนออนไลน์ได้เลย
           </h2>
@@ -59,12 +60,12 @@ export default function AdmissionPage() {
       </dl>
 
       <p className="mt-4 flex gap-3 rounded-2xl border border-accent/25 bg-accent/5 p-4 text-xs leading-6 text-foreground/75 sm:text-sm">
-        <span aria-hidden="true" className="shrink-0">ℹ️</span>
+        <span aria-hidden="true" className="shrink-0"><AppIcon emoji="ℹ️" /></span>
         {admission.note}
       </p>
 
       <section aria-labelledby="rounds-heading" className="mt-12">
-        <h2 id="rounds-heading" className="text-xl font-bold text-brand-dark">📅 กำหนดการรับสมัคร</h2>
+        <h2 id="rounds-heading" className="text-xl font-bold text-brand-dark"><AppIcon emoji="📅" spaced /> กำหนดการรับสมัคร</h2>
         <p className="mt-1 text-sm text-foreground/60">{admission.quotaRound.name} ตามร่างประกาศ</p>
         <div className="mt-4">
           <AdmissionTimeline />
@@ -76,7 +77,7 @@ export default function AdmissionPage() {
 
       <div className="mt-12 grid gap-6 md:grid-cols-2">
         <section aria-labelledby="qualifications-heading" className="rounded-2xl border border-border-subtle bg-white p-6 shadow-sm">
-          <h2 id="qualifications-heading" className="text-lg font-bold text-brand-dark">✅ คุณสมบัติผู้สมัคร</h2>
+          <h2 id="qualifications-heading" className="text-lg font-bold text-brand-dark"><AppIcon emoji="✅" spaced /> คุณสมบัติผู้สมัคร</h2>
           <ul className="mt-4 space-y-3">
             {admission.qualifications.map((item) => (
               <li key={item} className="flex gap-3 text-sm leading-6 text-foreground/80">
@@ -88,7 +89,7 @@ export default function AdmissionPage() {
         </section>
 
         <section aria-labelledby="documents-heading" className="rounded-2xl border border-border-subtle bg-white p-6 shadow-sm">
-          <h2 id="documents-heading" className="text-lg font-bold text-brand-dark">📄 เอกสารที่ต้องใช้</h2>
+          <h2 id="documents-heading" className="text-lg font-bold text-brand-dark"><AppIcon emoji="📄" spaced /> เอกสารที่ต้องใช้</h2>
           <ul className="mt-4 space-y-3">
             {admission.documents.map((item) => (
               <li key={item} className="flex gap-3 text-sm leading-6 text-foreground/80">
@@ -101,7 +102,7 @@ export default function AdmissionPage() {
       </div>
 
       <section aria-labelledby="steps-heading" className="mt-12">
-        <h2 id="steps-heading" className="text-xl font-bold text-brand-dark">🚀 ขั้นตอนการสมัคร</h2>
+        <h2 id="steps-heading" className="text-xl font-bold text-brand-dark"><AppIcon emoji="🚀" spaced /> ขั้นตอนการสมัคร</h2>
         <ol className="relative mt-6 space-y-5 border-l-2 border-accent/30 pl-8">
           {admission.steps.map((step, i) => (
             <li key={step} className="relative">
@@ -116,7 +117,7 @@ export default function AdmissionPage() {
 
       <div className="mt-12 flex flex-col gap-4 rounded-3xl bg-gradient-to-br from-brand to-brand-light p-6 text-white shadow-lg sm:flex-row sm:items-center sm:justify-between sm:p-8">
         <div>
-          <p className="text-lg font-bold">☎️ สอบถามเพิ่มเติม</p>
+          <p className="text-lg font-bold"><AppIcon emoji="☎️" spaced /> สอบถามเพิ่มเติม</p>
           <p className="mt-1 text-sm text-white/85">{admission.contactForAdmission}</p>
           <p className="mt-1 text-sm text-white/85">
             หรือถาม &ldquo;น้องเทคนิค&rdquo; ผู้ช่วย AI ของวิทยาลัย ที่ไอคอนแชทมุมขวาล่าง

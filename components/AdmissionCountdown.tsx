@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useSyncExternalStore } from "react";
 import { admissionRounds, type AdmissionRound } from "@/lib/admission-rounds";
 import ApplyButton from "@/components/ApplyButton";
+import { IconText } from "@/components/AppIcon";
 
 /*
  * นับถอยหลังรอบรับสมัคร — หน้าเว็บสร้างไว้ล่วงหน้า (static) จึงต้องคำนวณ "วันนี้" ฝั่งเบราว์เซอร์
@@ -76,6 +77,8 @@ export function AdmissionCountdownBanner() {
 
   let eyebrow: string;
   let title: string;
+  // คำอธิบายตัวเล็กเหนือตัวเลขนับถอยหลัง
+  let timerLabel: string | null = null;
   if (now === null) {
     eyebrow = "📅 กำหนดการรับสมัคร";
     title = "เปิดรับสมัครนักเรียน นักศึกษาใหม่ ปีการศึกษา 2570";
@@ -83,8 +86,9 @@ export function AdmissionCountdownBanner() {
     eyebrow = "📅 กำหนดการรับสมัคร";
     title = "การรับสมัครปีการศึกษา 2570 ปิดรับแล้ว";
   } else if (status === "open") {
-    eyebrow = lastDay ? "⏰ วันสุดท้ายแล้ว! รีบสมัครเลย" : "🔥 เปิดรับสมัครอยู่ตอนนี้";
-    title = `${current.name} ปิดรับสมัครใน`;
+    eyebrow = lastDay ? "⏰ วันสุดท้ายแล้ว! รีบสมัครเลย" : "🔥 รับสมัครนักเรียน นักศึกษาใหม่ ปีการศึกษา 2570";
+    title = `${current.name} เปิดรับสมัครอยู่ตอนนี้`;
+    timerLabel = "ปิดรับสมัครใน";
   } else {
     eyebrow = "📅 เร็ว ๆ นี้";
     title = `${current.name} จะเปิดรับสมัครใน`;
@@ -94,11 +98,14 @@ export function AdmissionCountdownBanner() {
     <section aria-labelledby="countdown-title" className="countdown-hero relative overflow-hidden rounded-3xl border-2 border-accent/70 p-5 sm:p-8 lg:p-10">
       <div className="relative grid items-center gap-6 lg:grid-cols-[1.35fr_1fr] lg:gap-10">
         <div>
-          <p className="text-sm font-extrabold tracking-wide text-accent sm:text-base">{eyebrow}</p>
+          <p className="text-sm font-extrabold tracking-wide text-accent sm:text-base"><IconText text={eyebrow} /></p>
           <h2 id="countdown-title" className="mt-1 text-2xl font-extrabold text-brand-dark sm:text-3xl">{title}</h2>
 
+          {left && timerLabel && (
+            <p className="mt-4 text-sm font-semibold text-foreground/70">{timerLabel}</p>
+          )}
           {left ? (
-            <div role="timer" aria-live="off" className="mt-5 flex items-stretch gap-1.5 sm:gap-3">
+            <div role="timer" aria-live="off" aria-label={timerLabel ?? undefined} className={`${timerLabel ? "mt-2" : "mt-5"} flex items-stretch gap-1.5 sm:gap-3`}>
               <TimeBox value={String(left.days)} label="วัน" />
               <span aria-hidden="true" className="self-center text-2xl font-extrabold text-accent sm:text-4xl">:</span>
               <TimeBox value={pad(left.hours)} label="ชั่วโมง" />

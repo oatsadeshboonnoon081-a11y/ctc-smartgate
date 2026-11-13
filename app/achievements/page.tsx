@@ -11,6 +11,7 @@ import {
   type Achievement,
 } from "@/lib/achievements";
 import { college, programs } from "@/lib/college-data";
+import AppIcon, { ProgramGlyph } from "@/components/AppIcon";
 
 export const metadata: Metadata = {
   title: `ผลงานและรางวัล | ${college.name}`,
@@ -47,7 +48,7 @@ export default function AchievementsPage() {
         ].map((stat) => (
           <div key={stat.label} className="rounded-2xl border border-border-subtle bg-surface/60 p-4 text-center sm:p-6">
             <dt className="text-xs font-semibold text-foreground/60 sm:text-sm">
-              <span aria-hidden="true">{stat.emoji} </span>
+              <AppIcon emoji={stat.emoji} className="mr-1 h-[1.1em] w-[1.1em]" />
               {stat.label}
             </dt>
             <dd className="mt-1 text-3xl font-extrabold text-accent tabular-nums sm:text-4xl">
@@ -61,7 +62,7 @@ export default function AchievementsPage() {
       <section aria-labelledby="national-heading" className="mt-14">
         <h2 id="national-heading" className="flex items-center gap-3 text-xl font-bold text-brand-dark sm:text-2xl">
           <span aria-hidden="true" className="h-6 w-1.5 rounded-full bg-accent" />
-          🏆 รางวัลระดับชาติ
+          <AppIcon emoji="🏆" spaced /> รางวัลระดับชาติ
         </h2>
         <p className="mt-2 text-sm text-foreground/65">{national[0]?.event}</p>
 
@@ -85,10 +86,10 @@ export default function AchievementsPage() {
                   <h3 className="mt-3 text-lg font-bold leading-snug text-brand-dark">{item.skill}</h3>
                   {program && (
                     <Link href={`/programs/${program.slug}`} className="mt-2 inline-block text-sm font-semibold text-sky-300 hover:underline">
-                      {program.emoji} {program.department} →
+                      <span className="inline-flex items-center gap-1.5"><ProgramGlyph slug={program.slug} emoji={program.emoji} /> {program.department} →</span>
                     </Link>
                   )}
-                  {item.image && <p className="mt-3 text-xs text-foreground/50">🔍 คลิกที่ภาพเพื่อขยาย</p>}
+                  {item.image && <p className="mt-3 text-xs text-foreground/50"><AppIcon emoji="🔍" spaced /> คลิกที่ภาพเพื่อขยาย</p>}
                 </div>
               </li>
             );
@@ -99,7 +100,7 @@ export default function AchievementsPage() {
       <section aria-labelledby="school-heading" className="mt-16">
         <h2 id="school-heading" className="flex items-center gap-3 text-xl font-bold text-brand-dark sm:text-2xl">
           <span aria-hidden="true" className="h-6 w-1.5 rounded-full bg-sky-300" />
-          🎖️ การแข่งขันทักษะ ระดับสถานศึกษา ปีการศึกษา 2569
+          <AppIcon emoji="🎖️" spaced /> การแข่งขันทักษะ ระดับสถานศึกษา ปีการศึกษา 2569
         </h2>
         <p className="mt-2 text-sm text-foreground/65">
           แผนกวิชาเทคโนโลยีสารสนเทศ · ทีมที่ได้รางวัลมีสิทธิ์เป็นตัวแทนแข่งขันในระดับที่สูงขึ้น
@@ -146,10 +147,10 @@ export default function AchievementsPage() {
         </div>
         <div className="flex flex-wrap justify-center gap-3">
           <Link href="/quiz" className="button-motion rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-brand-dark shadow-md">
-            🧭 ทำแบบทดสอบหาสาขา
+            <AppIcon emoji="🧭" spaced /> ทำแบบทดสอบหาสาขา
           </Link>
           <Link href="/admission" className="button-motion rounded-full border border-white/40 px-5 py-2.5 text-sm font-semibold text-white hover:bg-white/10">
-            📝 สมัครเรียน
+            <AppIcon emoji="📝" spaced /> สมัครเรียน
           </Link>
         </div>
       </div>

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { speakThai, stopThaiSpeech } from "@/lib/thai-tts";
+import AppIcon, { IconText } from "@/components/AppIcon";
 
 type ChatSource = { title: string; href: string };
 type ChatMessage = {
@@ -20,19 +21,81 @@ const WELCOME_MESSAGE: ChatMessage = {
     "สวัสดีค่ะ หนูชื่อ \"น้องเทคนิค\" ผู้ช่วย AI ของวิทยาลัยเทคนิคชัยภูมิ 🤖\nสอบถามเรื่องสาขาวิชา การรับสมัคร หรือข้อมูลทั่วไปของวิทยาลัยได้เลยค่ะ",
 };
 
+// ประวัติแชทเก็บใน sessionStorage: refresh / เปลี่ยนหน้ายังอยู่ ปิดแท็บแล้วหายเอง ไม่ส่งขึ้นเซิร์ฟเวอร์
+// ไม่มีคนใช้เกิน IDLE_RESET_MS จะล้างประวัติเอง (แท็บเล็ตตั้งโชว์ในงาน คนถัดไปจะไม่เห็นแชทของคนก่อน)
+const HISTORY_KEY = "ctc-chat-history";
+const IDLE_RESET_MS = 5 * 60 * 1000;
+
+type StoredHistory = { messages: ChatMessage[]; lastActive: number };
+
+function loadHistory(): ChatMessage[] {
+  try {
+    const raw = sessionStorage.getItem(HISTORY_KEY);
+    if (!raw) return [WELCOME_MESSAGE];
+    const stored = JSON.parse(raw) as StoredHistory;
+    if (!Array.isArray(stored.messages) || stored.messages.length === 0) return [WELCOME_MESSAGE];
+    if (Date.now() - stored.lastActive > IDLE_RESET_MS) {
+      sessionStorage.removeItem(HISTORY_KEY);
+      return [WELCOME_MESSAGE];
+    }
+    return stored.messages;
+  } catch {
+    return [WELCOME_MESSAGE];
+  }
+}
+
 export default function ChatWidget({ defaultOpen = false }: { defaultOpen?: boolean }) {
   const [open, setOpen] = useState(defaultOpen);
-  const [messages, setMessages] = useState<ChatMessage[]>([WELCOME_MESSAGE]);
+  const [messages, setMessages] = useState<ChatMessage[]>(loadHistory);
   const [input, setInput] = useState("");
   const [isStreaming, setIsStreaming] = useState(false);
   const [speakingMessage, setSpeakingMessage] = useState<number | null>(null);
   const [speechError, setSpeechError] = useState<{ index: number; message: string } | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const speechRequestRef = useRef(0);
+  const lastActiveRef = useRef(Date.now());
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
   }, [messages, open]);
+
+  // บันทึกเมื่อตอบเสร็จ (ไม่เขียนทุก token ระหว่างสตรีม)
+  useEffect(() => {
+    if (isStreaming) return;
+    try {
+      if (messages.length <= 1) {
+        sessionStorage.removeItem(HISTORY_KEY);
+      } else {
+        const stored: StoredHistory = { messages, lastActive: lastActiveRef.current };
+        sessionStorage.setItem(HISTORY_KEY, JSON.stringify(stored));
+      }
+    } catch {
+      // เบราว์เซอร์ปิด storage ไว้ (เช่น โหมดส่วนตัวบางตัว) — แชทยังใช้ได้ แค่ไม่จำประวัติ
+    }
+  }, [messages, isStreaming]);
+
+  // ล้างประวัติเองเมื่อไม่มีคนใช้นานเกินกำหนด
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      if (isStreaming || messages.length <= 1) return;
+      if (Date.now() - lastActiveRef.current > IDLE_RESET_MS) resetChat();
+    }, 30_000);
+    return () => window.clearInterval(timer);
+  });
+
+  function markActive() {
+    lastActiveRef.current = Date.now();
+  }
+
+  function resetChat() {
+    speechRequestRef.current += 1;
+    stopThaiSpeech();
+    setSpeakingMessage(null);
+    setSpeechError(null);
+    setInput("");
+    setMessages([WELCOME_MESSAGE]);
+    markActive();
+  }
 
   useEffect(() => {
     return () => {
@@ -71,6 +134,7 @@ export default function ChatWidget({ defaultOpen = false }: { defaultOpen?: bool
   async function sendMessage() {
     const text = input.trim();
     if (!text || isStreaming) return;
+    markActive();
 
     const nextMessages: ChatMessage[] = [...messages, { role: "user", content: text }];
     setMessages([...nextMessages, { role: "assistant", content: "" }]);
@@ -156,6 +220,7 @@ export default function ChatWidget({ defaultOpen = false }: { defaultOpen?: bool
         return copy;
       });
     } finally {
+      markActive();
       setIsStreaming(false);
     }
   }
@@ -173,12 +238,23 @@ export default function ChatWidget({ defaultOpen = false }: { defaultOpen?: bool
         <div className="mb-3 flex h-[70vh] max-h-[560px] w-[92vw] max-w-sm flex-col overflow-hidden rounded-2xl border border-accent/30 bg-[#0d2240] shadow-2xl shadow-black/40">
           <div className="flex items-center justify-between bg-gradient-to-r from-brand to-brand-light px-4 py-3 text-white">
             <div className="flex items-center gap-2">
-              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/20 text-lg">🤖</span>
+              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/20 text-lg"><AppIcon emoji="🤖" /></span>
               <div>
                 <p className="text-sm font-semibold">น้องเทคนิค AI</p>
                 <p className="text-xs text-white/80">ผู้ช่วยตอบคำถามรับสมัคร</p>
               </div>
             </div>
+            <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={resetChat}
+              disabled={isStreaming || messages.length <= 1}
+              aria-label="เริ่มคุยใหม่ ล้างประวัติแชท"
+              title="เริ่มคุยใหม่"
+              className="flex items-center gap-1 rounded-full px-2 py-1 text-xs font-semibold hover:bg-white/10 disabled:opacity-40 disabled:hover:bg-transparent"
+            >
+              <AppIcon emoji="🔄" /> เริ่มใหม่
+            </button>
             <button
               type="button"
               aria-label="ปิดแชท"
@@ -189,6 +265,7 @@ export default function ChatWidget({ defaultOpen = false }: { defaultOpen?: bool
                 <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
               </svg>
             </button>
+            </div>
           </div>
 
           <div ref={scrollRef} className="flex-1 space-y-3 overflow-y-auto bg-brand-dark px-3 py-4">
@@ -230,7 +307,7 @@ export default function ChatWidget({ defaultOpen = false }: { defaultOpen?: bool
                         className="mt-2 block text-xs font-semibold text-sky-300 hover:underline"
                         aria-label={speakingMessage === i ? "หยุดอ่านคำตอบ" : "อ่านคำตอบออกเสียง"}
                       >
-                        {speakingMessage === i ? "หยุดอ่าน ■" : "🔊 อ่านออกเสียง"}
+                        <IconText text={speakingMessage === i ? "หยุดอ่าน ■" : "🔊 อ่านออกเสียง"} />
                       </button>
                     )}
                   {m.role === "assistant" && speechError?.index === i && (
@@ -244,7 +321,10 @@ export default function ChatWidget({ defaultOpen = false }: { defaultOpen?: bool
           <div className="flex items-end gap-2 border-t border-border-subtle bg-[#0d2240] p-2">
             <textarea
               value={input}
-              onChange={(e) => setInput(e.target.value)}
+              onChange={(e) => {
+                markActive();
+                setInput(e.target.value);
+              }}
               onKeyDown={onKeyDown}
               rows={1}
               placeholder="พิมพ์คำถาม เช่น สาขาไอทีเรียนอะไรบ้าง"
@@ -268,7 +348,7 @@ export default function ChatWidget({ defaultOpen = false }: { defaultOpen?: bool
         aria-label={open ? "ปิดแชทบอท" : "เปิดแชทบอทถามข้อมูลวิทยาลัย"}
         className="flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-brand to-brand-light text-2xl text-white shadow-xl shadow-brand/40 transition-transform hover:scale-105"
       >
-        {open ? "✕" : "💬"}
+        {open ? "✕" : <AppIcon emoji="💬" spaced />}
       </button>
     </div>
   );

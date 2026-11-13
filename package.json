@@ -22,6 +22,7 @@
     "ios_saf >= 12"
   ],
   "dependencies": {
+    "lucide-react": "^1.72.0",
     "mysql2": "^3.24.4",
     "next": "16.3.6",
     "react": "19.2.8",

@@ -4,6 +4,7 @@ import DepartmentTeachers from "@/components/DepartmentTeachers";
 import PageHeader from "@/components/PageHeader";
 import ProgramIcon from "@/components/ProgramIcon";
 import { college, programGroups, supportDepartments, type DepartmentTeacher } from "@/lib/college-data";
+import AppIcon, { ProgramGlyph } from "@/components/AppIcon";
 
 export const metadata: Metadata = {
   title: `ครูและบุคลากร | ${college.name}`,
@@ -63,7 +64,7 @@ export default function TeachersPage() {
           href="/executives"
           className="button-motion rounded-full border border-white/25 px-5 py-2.5 text-sm font-semibold text-white hover:bg-white/10"
         >
-          🏛️ ดูคณะผู้บริหาร
+          <AppIcon emoji="🏛️" spaced /> ดูคณะผู้บริหาร
         </Link>
       </PageHeader>
 
@@ -78,7 +79,7 @@ export default function TeachersPage() {
                     href={`#${section.id}`}
                     className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-medium text-foreground/85 transition-colors hover:border-accent/40 hover:text-accent"
                   >
-                    <span aria-hidden="true">{section.emoji}</span>
+                    <ProgramGlyph slug={section.id} emoji={section.emoji} />
                     {section.name.replace("แผนกวิชา", "")}
                     <span className="text-foreground/50">· {section.teachers.length}</span>
                   </a>

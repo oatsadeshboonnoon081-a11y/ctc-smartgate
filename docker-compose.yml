@@ -68,6 +68,8 @@ services:
     # เก็บ cache รูปที่ Next.js ย่อแล้วไว้ข้าม build — ไม่งั้นหลัง build ทุกครั้งผู้เข้าชมคนแรกจะเห็นรูปช้า/ว่าง
     volumes:
       - web_next_cache:/app/.next/cache
+      # รูปโปรโมทแผนก: mount จากเครื่องจริง วาง/เปลี่ยนรูปใน public/programs/promo แล้วรีเฟรชหน้าก็เห็นเลย ไม่ต้อง build ใหม่
+      - ./public/programs/promo:/app/public/programs/promo:ro
     env_file:
       - .env.local
     environment:

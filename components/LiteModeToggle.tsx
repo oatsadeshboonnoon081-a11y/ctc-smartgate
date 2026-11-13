@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import AppIcon from "@/components/AppIcon";
 
 // ปุ่มสลับโหมด Lite (ปิดเอฟเฟกต์) สำหรับเครื่องเก่า — สคริปต์ใน layout เลือกค่าเริ่มต้นให้แล้ว
 const listeners = new Set<() => void>();
@@ -36,7 +37,7 @@ export default function LiteModeToggle() {
       aria-pressed={lite}
       className="mt-4 inline-flex items-center gap-2 rounded-full border border-white/20 px-3 py-1.5 text-xs text-white/80 hover:border-accent/50 hover:text-accent"
     >
-      <span aria-hidden="true">{lite ? "🐢" : "✨"}</span>
+      <AppIcon emoji={lite ? "🐢" : "✨"} />
       {lite ? "โหมดประหยัด (เครื่องเก่า): เปิดอยู่" : "เปิดโหมดประหยัดสำหรับเครื่องเก่า"}
     </button>
   );

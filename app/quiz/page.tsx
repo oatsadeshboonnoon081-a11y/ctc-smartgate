@@ -12,6 +12,7 @@ import {
   scoreQuiz,
   type QuizAnswers,
 } from "@/lib/program-quiz";
+import AppIcon, { IconText } from "@/components/AppIcon";
 
 export const metadata: Metadata = {
   title: `แบบทดสอบ: สาขาไหนเหมาะกับฉัน | ${college.name}`,
@@ -37,7 +38,7 @@ export default async function QuizPage({ searchParams }: PageProps<"/quiz">) {
 
       {submitted && (
         <p role="alert" className="mt-8 rounded-2xl border border-accent/40 bg-accent/10 p-4 text-center text-sm font-semibold text-accent">
-          ⚠️ ยังตอบไม่ครบทุกข้อ กรุณาเลือกคำตอบในข้อที่ยังว่างอยู่
+          <AppIcon emoji="⚠️" spaced /> ยังตอบไม่ครบทุกข้อ กรุณาเลือกคำตอบในข้อที่ยังว่างอยู่
         </p>
       )}
 
@@ -67,7 +68,7 @@ export default async function QuizPage({ searchParams }: PageProps<"/quiz">) {
             type="submit"
             className="button-motion rounded-full bg-accent px-8 py-3.5 text-base font-bold text-[#10233e] shadow-lg shadow-accent/20"
           >
-            ✨ ดูสาขาที่เหมาะกับฉัน
+            <AppIcon emoji="✨" spaced /> ดูสาขาที่เหมาะกับฉัน
           </button>
         </div>
       </form>
@@ -111,7 +112,7 @@ function QuestionCard({
               className="quiz-option__input"
             />
             <span className="quiz-option__body flex items-center gap-3 rounded-xl border border-border-subtle px-4 py-3 text-sm leading-6 text-foreground/85">
-              <span aria-hidden="true" className="text-2xl">{option.emoji}</span>
+              <span aria-hidden="true" className="text-2xl text-sky-300"><AppIcon emoji={option.emoji} /></span>
               {option.label}
             </span>
           </label>
@@ -152,7 +153,7 @@ function QuizResults({ answers }: { answers: QuizAnswers }) {
               />
               <div className="min-w-0 flex-1">
                 <p className="text-xs font-bold tracking-wide text-accent">
-                  {index === 0 ? "🏆 เหมาะที่สุด" : `อันดับ ${index + 1}`}
+                  {index === 0 ? <IconText text="🏆 เหมาะที่สุด" /> : `อันดับ ${index + 1}`}
                 </p>
                 <h2 className="mt-1 text-xl font-bold text-brand-dark sm:text-2xl">{result.program.name}</h2>
                 <p className="mt-1 text-xs text-foreground/55">{result.program.department}</p>
@@ -183,12 +184,12 @@ function QuizResults({ answers }: { answers: QuizAnswers }) {
             )}
 
             <p className="mt-4 text-xs text-foreground/60">
-              💼 อาชีพในอนาคต: {result.program.careers.join(" · ")}
+              <AppIcon emoji="💼" spaced /> อาชีพในอนาคต: {result.program.careers.join(" · ")}
             </p>
 
             {!result.openForLevel && (
               <p className="mt-4 rounded-xl bg-white/5 px-4 py-2 text-xs text-foreground/70">
-                ℹ️ สาขานี้ไม่เปิดรับระดับ {level} ในรอบโควตาปีการศึกษา 2570 (เปิดสอน: {result.program.levels.join(", ")})
+                <AppIcon emoji="ℹ️" spaced /> สาขานี้ไม่เปิดรับระดับ {level} ในรอบโควตาปีการศึกษา 2570 (เปิดสอน: {result.program.levels.join(", ")})
               </p>
             )}
 
@@ -213,7 +214,7 @@ function QuizResults({ answers }: { answers: QuizAnswers }) {
         </p>
         <div className="flex flex-wrap justify-center gap-3">
           <Link href="/quiz" className="button-motion rounded-full border border-white/25 px-5 py-2.5 text-sm font-semibold text-white hover:bg-white/10">
-            🔄 ทำแบบทดสอบใหม่
+            <AppIcon emoji="🔄" spaced /> ทำแบบทดสอบใหม่
           </Link>
           <Link href="/programs" className="button-motion rounded-full border border-white/25 px-5 py-2.5 text-sm font-semibold text-white hover:bg-white/10">
             ดูสาขาทั้งหมด

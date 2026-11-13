@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useEffect, useId, useRef, useState } from "react";
 import type { DepartmentTeacher } from "@/lib/college-data";
+import AppIcon from "@/components/AppIcon";
 
 export default function DepartmentTeachers({
   department,
@@ -33,7 +34,7 @@ export default function DepartmentTeachers({
           aria-hidden="true"
           className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white text-2xl shadow-sm"
         >
-          👩‍🏫
+          <AppIcon emoji="👩‍🏫" />
         </span>
         <div>
           <p className="font-semibold text-brand-dark">กำลังรวบรวมข้อมูลครูประจำแผนก</p>

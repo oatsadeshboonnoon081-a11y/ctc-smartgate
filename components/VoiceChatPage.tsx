@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { FormEvent, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { prepareThaiSpeech, speakThai, stopThaiSpeech } from "@/lib/thai-tts";
+import AppIcon from "@/components/AppIcon";
 
 type ChatSource = { title: string; href: string };
 type ChatResult = {
@@ -418,7 +419,7 @@ export default function VoiceChatPage() {
       <div className="relative mx-auto max-w-6xl">
         <header className="mb-6 text-center sm:mb-8">
           <p className="inline-flex items-center gap-2 rounded-full border border-accent/30 bg-accent/10 px-4 py-1.5 text-xs font-bold tracking-wide text-accent">
-            <span aria-hidden="true">🎙️</span>
+            <span aria-hidden="true"><AppIcon emoji="🎙️" /></span>
             ผู้ช่วยประชาสัมพันธ์ออนไลน์
           </p>
           <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-brand-dark sm:text-4xl">
@@ -435,7 +436,7 @@ export default function VoiceChatPage() {
             <div aria-hidden="true" className="voice-chat-console-orbit voice-chat-console-orbit--two" />
             <div className="relative z-10 flex items-center justify-between gap-3">
               <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-bold backdrop-blur">
-                <span aria-hidden="true">🎧</span> Voice Chat
+                <span aria-hidden="true"><AppIcon emoji="🎧" /></span> Voice Chat
               </span>
               <span className="inline-flex items-center gap-2 rounded-full bg-black/15 px-3 py-1.5 text-xs font-semibold text-white/90">
                 <span className={`voice-status-dot voice-status-dot--${phase}`} />
@@ -463,7 +464,7 @@ export default function VoiceChatPage() {
                 className={`voice-orb voice-orb--${phase} mx-auto mt-4 flex h-28 w-28 items-center justify-center rounded-full border border-white/40 text-white shadow-2xl transition-all hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white disabled:cursor-wait disabled:opacity-70 sm:h-32 sm:w-32`}
               >
                 {phase === "processing" ? (
-                  <span className="text-4xl" aria-hidden="true">⌛</span>
+                  <span className="text-4xl" aria-hidden="true"><AppIcon emoji="⌛" /></span>
                 ) : phase === "speaking" ? (
                   <svg aria-hidden="true" viewBox="0 0 24 24" className="h-10 w-10" fill="none" stroke="currentColor" strokeWidth="1.8">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M11 5 6 9H3v6h3l5 4V5ZM15.5 8.5a5 5 0 0 1 0 7m3-10a9 9 0 0 1 0 13" />
@@ -518,7 +519,7 @@ export default function VoiceChatPage() {
             <div className="flex items-center justify-between gap-3 border-b border-border-subtle bg-white/5 px-4 py-4 sm:px-5">
               <div className="flex min-w-0 items-center gap-3">
                 <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-brand to-brand-light text-xl text-white shadow-md shadow-brand/20">
-                  🤖
+                  <AppIcon emoji="🤖" />
                 </span>
                 <div className="min-w-0">
                   <h2 className="truncate font-bold text-brand-dark">บทสนทนา</h2>
@@ -541,12 +542,12 @@ export default function VoiceChatPage() {
                   }`}
                 >
                   <p className="mb-1.5 flex items-center gap-1.5 text-xs font-bold opacity-70">
-                    <span aria-hidden="true">{message.role === "user" ? "👤" : "🤖"}</span>
+                    <AppIcon emoji={message.role === "user" ? "👤" : "🤖"} />
                     {message.role === "user" ? "คุณถาม" : "น้องเทคนิค"}
                   </p>
                   {message.role === "assistant" && message.voiceOnly ? (
                     <p className="flex items-center gap-2 text-sm leading-6 text-foreground/70">
-                      <span aria-hidden="true">🔊</span>
+                      <span aria-hidden="true"><AppIcon emoji="🔊" /></span>
                       {index === messages.length - 1 && phase === "processing"
                         ? "กำลังเตรียมคำตอบ..."
                         : index === messages.length - 1 && phase === "speaking"
@@ -565,7 +566,7 @@ export default function VoiceChatPage() {
                       onClick={() => speakAnswer(message.content)}
                       className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-surface px-3 py-1.5 text-xs font-semibold text-brand transition-colors hover:bg-brand/10"
                     >
-                      <span aria-hidden="true">🔊</span> ฟังคำตอบอีกครั้ง
+                      <span aria-hidden="true"><AppIcon emoji="🔊" /></span> ฟังคำตอบอีกครั้ง
                     </button>
                   )}
 

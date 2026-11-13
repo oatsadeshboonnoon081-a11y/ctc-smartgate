@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useState } from "react";
+import AppIcon from "@/components/AppIcon";
 
 // แชท AI ทั้งก้อน (~44KB) โหลดเมื่อผู้ใช้กดปุ่มครั้งแรกเท่านั้น — หน้าเว็บทั่วไปจึงเบาลง
 // ชี้/โฟกัสปุ่มเพื่อเริ่มโหลดล่วงหน้า กดแล้วจะเปิดได้เร็วขึ้น
@@ -22,7 +23,7 @@ function ChatButton({ label, icon, onClick, onPrefetch }: { label: string; icon:
         aria-label={label}
         className="flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-brand to-brand-light text-2xl text-white shadow-xl shadow-brand/40 transition-transform hover:scale-105"
       >
-        {icon}
+        <AppIcon emoji={icon} />
       </button>
     </div>
   );
