@@ -29,8 +29,9 @@ function roundStatus(round: AdmissionRound, now: number): Status {
   return "open";
 }
 
+// นับเต็มวันแบบเดียวกับตัวนับถอยหลังบนหน้าแรก (เดิมปัดขึ้น: หน้าแรกขึ้น 14 วัน หน้ารับสมัครขึ้น 15 วัน)
 function daysUntil(iso: string, now: number) {
-  return Math.max(0, Math.ceil((Date.parse(iso) - now) / DAY));
+  return Math.max(0, Math.floor((Date.parse(iso) - now) / DAY));
 }
 
 const STATUS_LABEL: Record<Status, string> = {
@@ -77,6 +78,8 @@ export function AdmissionCountdownBanner() {
 
   let eyebrow: string;
   let title: string;
+  // ชื่อรอบที่เน้นด้วยสีทองหน้าหัวข้อ (เฉพาะตอนมีรอบที่เปิด/กำลังจะเปิด)
+  let titleLead: string | null = null;
   // คำอธิบายตัวเล็กเหนือตัวเลขนับถอยหลัง
   let timerLabel: string | null = null;
   if (now === null) {
@@ -87,11 +90,13 @@ export function AdmissionCountdownBanner() {
     title = "การรับสมัครปีการศึกษา 2570 ปิดรับแล้ว";
   } else if (status === "open") {
     eyebrow = lastDay ? "⏰ วันสุดท้ายแล้ว! รีบสมัครเลย" : "🔥 รับสมัครนักเรียน นักศึกษาใหม่ ปีการศึกษา 2570";
-    title = `${current.name} เปิดรับสมัครอยู่ตอนนี้`;
+    titleLead = current.bannerName;
+    title = "เปิดรับสมัครอยู่ตอนนี้";
     timerLabel = "ปิดรับสมัครใน";
   } else {
     eyebrow = "📅 เร็ว ๆ นี้";
-    title = `${current.name} จะเปิดรับสมัครใน`;
+    titleLead = current.bannerName;
+    title = "จะเปิดรับสมัครใน";
   }
 
   return (
@@ -99,7 +104,12 @@ export function AdmissionCountdownBanner() {
       <div className="relative grid items-center gap-6 lg:grid-cols-[1.35fr_1fr] lg:gap-10">
         <div>
           <p className="text-sm font-extrabold tracking-wide text-accent sm:text-base"><IconText text={eyebrow} /></p>
-          <h2 id="countdown-title" className="mt-1 text-2xl font-extrabold text-brand-dark sm:text-3xl">{title}</h2>
+          <h2 id="countdown-title" className="mt-1 text-2xl font-extrabold leading-snug text-brand-dark [text-wrap:balance] sm:text-3xl lg:text-4xl">
+            {/* ภาษาไทยไม่มีช่องว่างระหว่างคำ — ห่อเป็นก้อน ให้ขึ้นบรรทัดใหม่ได้แค่ระหว่างชื่อรอบกับข้อความ (เคยตัดเป็น "เปิด | รับสมัคร") */}
+            {titleLead && <span className="inline-block text-accent">{titleLead}</span>}
+            {titleLead && " "}
+            <span className={titleLead ? "inline-block" : undefined}>{title}</span>
+          </h2>
 
           {left && timerLabel && (
             <p className="mt-4 text-sm font-semibold text-foreground/70">{timerLabel}</p>
@@ -122,7 +132,7 @@ export function AdmissionCountdownBanner() {
 
           {current && (
             <p className="mt-4 text-sm text-foreground/70">
-              {current.name} · {current.label} (ตามร่างประกาศ)
+              {current.bannerName} · {current.label} (ตามร่างประกาศ)
             </p>
           )}
         </div>
@@ -177,7 +187,9 @@ export function AdmissionTimeline() {
             </div>
             <p className="mt-3 font-bold text-brand-dark">{round.name}</p>
             <p className="mt-1 text-sm text-foreground/75">{round.label}</p>
-            {days !== null && <p className="mt-2 text-sm font-semibold text-accent">เหลืออีก {days} วัน</p>}
+            {days !== null && (
+              <p className="mt-2 text-sm font-semibold text-accent">{days === 0 ? "วันสุดท้าย รีบสมัครเลย!" : `เหลืออีก ${days} วัน`}</p>
+            )}
           </li>
         );
       })}

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import PageHeader from "@/components/PageHeader";
 import { college, news } from "@/lib/college-data";
 
@@ -47,27 +48,56 @@ export default function NewsPage() {
 
 function NewsCard({ item, featured = false }: { item: (typeof news)[number]; featured?: boolean }) {
   const date = formatThaiDate(item.date);
+  const image = item.image;
+  // รูปแนวตั้ง (เช่น ปฏิทินภาคเรียน) แสดงทั้งรูปบนพื้นหลัง ไม่ตัดขอบ — รูปแนวนอนเต็มกรอบ
+  const portrait = image ? image.height > image.width : false;
   return (
     <article
-      className={`flex gap-5 rounded-2xl border border-border-subtle bg-white p-6 shadow-sm ${featured ? "mt-10 sm:p-8" : ""}`}
+      className={`overflow-hidden rounded-2xl border border-border-subtle bg-white shadow-sm ${
+        featured ? "mt-10 md:grid md:grid-cols-[1.1fr_1fr]" : "flex flex-col"
+      }`}
     >
-      {typeof date === "object" && (
-        <time
-          dateTime={item.date}
-          className="flex h-16 w-16 shrink-0 flex-col items-center justify-center rounded-2xl bg-accent/10 text-accent ring-1 ring-accent/25"
-        >
-          <span className="text-2xl font-extrabold leading-none">{date.day}</span>
-          <span className="mt-1 text-[10px] font-semibold">{date.monthYear}</span>
-        </time>
+      {image && (
+        <div className={`relative overflow-hidden bg-surface ${featured ? "aspect-[16/9] md:aspect-auto md:min-h-72" : "aspect-[16/9]"}`}>
+          <Image
+            src={image.src}
+            alt={item.title}
+            fill
+            sizes={featured ? "(min-width: 768px) 540px, 100vw" : "(min-width: 768px) 480px, 100vw"}
+            loading={featured ? "eager" : "lazy"}
+            className={portrait ? "object-contain" : "object-cover"}
+          />
+        </div>
       )}
-      <div className="min-w-0">
-        {featured && (
-          <p className="mb-2 inline-flex rounded-full bg-accent px-2.5 py-0.5 text-[11px] font-bold text-[#10233e]">ล่าสุด</p>
+      <div className={`flex min-w-0 flex-1 gap-5 p-6 ${featured ? "sm:p-8" : ""}`}>
+        {typeof date === "object" && (
+          <time
+            dateTime={item.date}
+            className="flex h-16 w-16 shrink-0 flex-col items-center justify-center rounded-2xl bg-accent/10 text-accent ring-1 ring-accent/25"
+          >
+            <span className="text-2xl font-extrabold leading-none">{date.day}</span>
+            <span className="mt-1 text-[10px] font-semibold">{date.monthYear}</span>
+          </time>
         )}
-        <h2 className={`font-bold leading-snug text-brand-dark ${featured ? "text-xl sm:text-2xl" : "text-base sm:text-lg"}`}>
-          {item.title}
-        </h2>
-        <p className="mt-2 text-sm leading-relaxed text-foreground/75">{item.excerpt}</p>
+        <div className="min-w-0">
+          {featured && (
+            <p className="mb-2 inline-flex rounded-full bg-accent px-2.5 py-0.5 text-[11px] font-bold text-[#10233e]">ล่าสุด</p>
+          )}
+          <h2 className={`font-bold leading-snug text-brand-dark ${featured ? "text-xl sm:text-2xl" : "text-base sm:text-lg"}`}>
+            {item.title}
+          </h2>
+          <p className="mt-2 text-sm leading-relaxed text-foreground/75">{item.excerpt}</p>
+          {item.url && (
+            <a
+              href={item.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-3 inline-block text-sm font-semibold text-sky-300 hover:underline"
+            >
+              อ่านต่อที่เว็บวิทยาลัย ↗
+            </a>
+          )}
+        </div>
       </div>
     </article>
   );

@@ -92,6 +92,7 @@ const EMOJI_ICONS: Record<string, LucideIcon> = {
   "🏆": Trophy,
   "🥇": Medal,
   "🥈": Medal,
+  "🏅": Medal,
   "🎖": Award,
   // การเรียน / สาขา
   "🎓": GraduationCap,

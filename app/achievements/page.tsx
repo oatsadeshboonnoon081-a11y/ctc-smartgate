@@ -15,7 +15,7 @@ import AppIcon, { ProgramGlyph } from "@/components/AppIcon";
 
 export const metadata: Metadata = {
   title: `ผลงานและรางวัล | ${college.name}`,
-  description: `รางวัลการแข่งขันทักษะวิชาชีพของผู้เรียน${college.name} ทั้งระดับชาติและระดับสถานศึกษา`,
+  description: `รางวัลการแข่งขันทักษะวิชาชีพของผู้เรียน${college.name} ทั้งระดับชาติ ระดับภาค และระดับสถานศึกษา`,
 };
 
 const programBySlug = new Map(programs.map((program) => [program.slug, program]));
@@ -29,6 +29,7 @@ const MEDAL_STYLE: Record<Achievement["medal"], string> = {
 export default function AchievementsPage() {
   const stats = getAchievementStats();
   const national = achievements.filter((item) => item.level === "national");
+  const regional = achievements.filter((item) => item.level === "regional");
   const schoolGroups = groupBySkill(achievements.filter((item) => item.level === "school"));
 
   return (
@@ -64,11 +65,9 @@ export default function AchievementsPage() {
           <span aria-hidden="true" className="h-6 w-1.5 rounded-full bg-accent" />
           <AppIcon emoji="🏆" spaced /> รางวัลระดับชาติ
         </h2>
-        <p className="mt-2 text-sm text-foreground/65">{national[0]?.event}</p>
-
         <ul className="mt-6 grid gap-6 md:grid-cols-2">
           {national.map((item) => {
-            const program = programBySlug.get(item.programSlug);
+            const program = item.programSlug ? programBySlug.get(item.programSlug) : undefined;
             return (
               <li key={item.id} className="overflow-hidden rounded-3xl border border-accent/40 bg-surface/50 shadow-lg shadow-accent/5">
                 {item.image && (
@@ -81,9 +80,13 @@ export default function AchievementsPage() {
                     <span className={`rounded-full px-3 py-1 text-xs font-extrabold ${MEDAL_STYLE[item.medal]}`}>
                       {MEDAL_EMOJI[item.medal]} {item.award}
                     </span>
-                    <span className="rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-foreground/80">{item.educationLevel} · ประเภททีม</span>
+                    <span className="rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-foreground/80">
+                      {item.educationLevel ? `${item.educationLevel} · ` : ""}ประเภททีม · ปีการศึกษา {item.academicYear}
+                    </span>
                   </div>
                   <h3 className="mt-3 text-lg font-bold leading-snug text-brand-dark">{item.skill}</h3>
+                  <p className="mt-1 text-xs leading-5 text-foreground/60">{item.event}</p>
+                  {item.note && <p className="mt-2 text-sm leading-6 text-foreground/75">{item.note}</p>}
                   {program && (
                     <Link href={`/programs/${program.slug}`} className="mt-2 inline-block text-sm font-semibold text-sky-300 hover:underline">
                       <span className="inline-flex items-center gap-1.5"><ProgramGlyph slug={program.slug} emoji={program.emoji} /> {program.department} →</span>
@@ -96,6 +99,38 @@ export default function AchievementsPage() {
           })}
         </ul>
       </section>
+
+      {regional.length > 0 && (
+        <section aria-labelledby="regional-heading" className="mt-16">
+          <h2 id="regional-heading" className="flex items-center gap-3 text-xl font-bold text-brand-dark sm:text-2xl">
+            <span aria-hidden="true" className="h-6 w-1.5 rounded-full bg-amber-300" />
+            <AppIcon emoji="🏅" spaced /> รางวัลระดับภาค
+          </h2>
+          <p className="mt-2 text-sm text-foreground/65">{regional[0].event} · ปีการศึกษา {regional[0].academicYear}</p>
+
+          <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {regional.map((item) => {
+              const program = item.programSlug ? programBySlug.get(item.programSlug) : undefined;
+              return (
+                <li key={item.id} className="rounded-2xl border border-border-subtle bg-white p-5">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className={`rounded-full px-3 py-1 text-xs font-extrabold ${MEDAL_STYLE[item.medal]}`}>
+                      {MEDAL_EMOJI[item.medal]} {item.award}
+                    </span>
+                    <span className="text-xs font-semibold text-foreground/70">{item.educationLevel}</span>
+                  </div>
+                  <h3 className="mt-3 font-bold leading-snug text-brand-dark">{item.skill}</h3>
+                  {program && (
+                    <Link href={`/programs/${program.slug}`} className="mt-2 inline-block text-sm font-semibold text-sky-300 hover:underline">
+                      <span className="inline-flex items-center gap-1.5"><ProgramGlyph slug={program.slug} emoji={program.emoji} /> {program.department} →</span>
+                    </Link>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
 
       <section aria-labelledby="school-heading" className="mt-16">
         <h2 id="school-heading" className="flex items-center gap-3 text-xl font-bold text-brand-dark sm:text-2xl">

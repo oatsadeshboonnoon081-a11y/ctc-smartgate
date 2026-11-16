@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { usePathname } from "next/navigation";
 import { useState } from "react";
 import AppIcon from "@/components/AppIcon";
 
@@ -31,7 +32,10 @@ function ChatButton({ label, icon, onClick, onPrefetch }: { label: string; icon:
 
 export default function ChatWidgetLoader() {
   const [active, setActive] = useState(false);
+  const pathname = usePathname();
 
+  // หน้าแชทเสียงมีช่องคุยของตัวเองอยู่แล้ว — ปุ่มลอยเคยบังปุ่ม "ส่ง" ของหน้านั้น
+  if (pathname === "/voice-chat") return null;
   if (active) return <ChatWidget defaultOpen />;
 
   return (

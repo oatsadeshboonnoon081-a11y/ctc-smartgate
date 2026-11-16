@@ -6,7 +6,6 @@ import Footer from "@/components/Footer";
 import ChatWidgetLoader from "@/components/ChatWidgetLoader";
 import HoverSound from "@/components/HoverSound";
 import VoiceChatLauncher from "@/components/VoiceChatLauncher";
-import NewYearBanner from "@/components/NewYearBanner";
 import SiteMotion from "@/components/SiteMotion";
 import SleepMode from "@/components/SleepMode";
 import { college, programs } from "@/lib/college-data";
@@ -82,7 +81,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             emoji: program.emoji,
           }))}
         />
-        <NewYearBanner />
         <SiteMotion />
         <main id="site-main" className="new-year-main flex-1">
           {children}

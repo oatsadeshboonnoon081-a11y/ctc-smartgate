@@ -5,7 +5,7 @@ import DepartmentAdmissionTable from "@/components/DepartmentAdmissionTable";
 import DepartmentTeachers from "@/components/DepartmentTeachers";
 import ProgramIcon from "@/components/ProgramIcon";
 import ProgramPromo from "@/components/ProgramPromo";
-import { MEDAL_EMOJI, getAchievementsForProgram } from "@/lib/achievements";
+import { LEVEL_LABEL, MEDAL_EMOJI, getAchievementsForProgram } from "@/lib/achievements";
 import { college, programs } from "@/lib/college-data";
 import { getProgramShowcase } from "@/lib/program-showcase";
 import AppIcon, { ProgramGlyph } from "@/components/AppIcon";
@@ -42,10 +42,11 @@ export default async function ProgramDetailPage({ params }: ProgramPageProps) {
   }
 
   const teachers = program.teachers ?? [];
-  // ระดับชาติก่อน แล้วเฉพาะทีมที่ได้ชนะเลิศ/เหรียญทอง เพื่อไม่ให้รายการยาวเกิน
+  // ระดับชาติ → ระดับภาค → สถานศึกษา และเฉพาะทีมที่ได้ชนะเลิศ/เหรียญทอง (ยกเว้นระดับชาติ/ภาค) เพื่อไม่ให้รายการยาวเกิน
+  const levelRank = { national: 0, regional: 1, school: 2 } as const;
   const awards = getAchievementsForProgram(program.slug)
-    .filter((item) => item.level === "national" || item.medal === "gold")
-    .sort((a, b) => Number(b.level === "national") - Number(a.level === "national"));
+    .filter((item) => item.level !== "school" || item.medal === "gold")
+    .sort((a, b) => levelRank[a.level] - levelRank[b.level]);
   // ข้อมูลชุดเดียวกับที่ AI ใช้ตอบ (แผ่นพับ/ภาพประชาสัมพันธ์ของแผนก) ไม่มีก็ใช้รายการอาชีพสั้น ๆ ใน college-data
   const showcase = getProgramShowcase(program.slug);
   const careerGroups = showcase?.careers.length ? showcase.careers : [{ sector: undefined, items: program.careers }];
@@ -184,11 +185,11 @@ export default async function ProgramDetailPage({ params }: ProgramPageProps) {
             {awards.map((item) => (
               <li key={item.id} className={`rounded-2xl border p-4 ${item.level === "national" ? "border-accent/50 bg-accent/10" : "border-border-subtle bg-surface/50"}`}>
                 <p className="text-xs font-bold text-accent">
-                  {MEDAL_EMOJI[item.medal]} {item.award} · {item.level === "national" ? "ระดับชาติ" : "ระดับสถานศึกษา"}
+                  {MEDAL_EMOJI[item.medal]} {item.award} · {LEVEL_LABEL[item.level]}
                 </p>
                 <p className="mt-1 text-sm font-semibold leading-6 text-brand-dark">{item.skill}</p>
                 <p className="mt-1 text-xs text-foreground/60">
-                  {item.educationLevel} · ปีการศึกษา {item.academicYear}
+                  {item.educationLevel ? `${item.educationLevel} · ` : ""}ปีการศึกษา {item.academicYear}
                 </p>
               </li>
             ))}

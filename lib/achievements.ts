@@ -1,11 +1,19 @@
 import type { Program } from "@/lib/college-data";
 
 // ผลงานและรางวัลของผู้เรียน
-// - ระดับชาติ: งานประชุมวิชาการ อวท. ครั้งที่ 34 (ข้อมูลเดียวกับหน้าแรก)
+// - ระดับชาติ: งานประชุมวิชาการ อวท. ครั้งที่ 34 ประจำปีการศึกษา 2568 (ข้อมูลเดียวกับหน้าแรก — ปีตามบทความในเว็บวิทยาลัย
+//   ลงวันที่ 17 ก.พ. 2569) และ Coding Thailand 2026 (ข่าวเว็บวิทยาลัย 3 ก.ย. 2569)
+// - ระดับภาค: การแข่งขันทักษะวิชาชีพ ระดับภาคตะวันออกเฉียงเหนือ ครั้งที่ 35 (ข่าวเว็บวิทยาลัย 23 ธ.ค. 2568)
 // - ระดับสถานศึกษา: "ผลการแข่งขันทักษะ แผนกเทคโนโลยีสารสนเทศ ปีการศึกษา 2569" (PDF 6 หน้า)
 // ไม่แสดงชื่อผู้เรียน (ส่วนใหญ่ยังไม่บรรลุนิติภาวะ) — แสดงเฉพาะจำนวนสมาชิกในทีม
 
-export type AchievementLevel = "national" | "school";
+export type AchievementLevel = "national" | "regional" | "school";
+
+export const LEVEL_LABEL: Record<AchievementLevel, string> = {
+  national: "ระดับชาติ",
+  regional: "ระดับภาค",
+  school: "ระดับสถานศึกษา",
+};
 export type Medal = "gold" | "silver" | "bronze";
 
 export type Achievement = {
@@ -15,15 +23,19 @@ export type Achievement = {
   academicYear: string;
   skill: string;
   category?: string;
-  programSlug: Program["slug"];
+  /** ไม่ระบุ = ข่าวไม่บอกว่าเป็นทีมของแผนกไหน */
+  programSlug?: Program["slug"];
   educationLevel: string;
   award: string;
   medal: Medal;
+  /** รายละเอียดเพิ่มเติม (แสดงในการ์ดและส่งให้ AI) */
+  note?: string;
   score?: number;
   teamSize?: number;
   image?: { src: string; alt: string; caption: string };
 };
 
+const REGIONAL_EVENT = "การแข่งขันทักษะวิชาชีพ ระดับภาคตะวันออกเฉียงเหนือ ครั้งที่ 35";
 const SCHOOL_EVENT = "การแข่งขันทักษะวิชาชีพ ระดับสถานศึกษา";
 
 export const achievements: Achievement[] = [
@@ -31,7 +43,7 @@ export const achievements: Achievement[] = [
     id: "national-body-paint",
     level: "national",
     event: "งานประชุมวิชาการองค์การนักวิชาชีพในอนาคตแห่งประเทศไทย (อวท.) ระดับชาติ ครั้งที่ 34",
-    academicYear: "2569",
+    academicYear: "2568",
     skill: "ทักษะเทคโนโลยีอุตสาหกรรมตัวถังและสีรถยนต์",
     programSlug: "automotive",
     educationLevel: "ปวส.",
@@ -47,7 +59,7 @@ export const achievements: Achievement[] = [
     id: "national-data-analytics",
     level: "national",
     event: "งานประชุมวิชาการองค์การนักวิชาชีพในอนาคตแห่งประเทศไทย (อวท.) ระดับชาติ ครั้งที่ 34",
-    academicYear: "2569",
+    academicYear: "2568",
     skill: "ทักษะการวิเคราะห์ข้อมูล (Data Analytics)",
     programSlug: "information-technology",
     educationLevel: "ปวช.",
@@ -59,6 +71,24 @@ export const achievements: Achievement[] = [
       caption: "ภาพบรรยากาศรับรางวัลในการแข่งขันระดับชาติ",
     },
   },
+  {
+    id: "national-coding-thailand-2026",
+    level: "national",
+    event: "โครงการ Coding Thailand 2026",
+    academicYear: "2569",
+    skill: "Coding Thailand 2026 (ทีม THINK TANK)",
+    programSlug: "electronics",
+    educationLevel: "", // ข่าวไม่ระบุว่า ปวช. หรือ ปวส.
+    award: "Gold Prize",
+    note: "ทีมจากแผนกอิเล็กทรอนิกส์และแผนกเมคคาทรอนิกส์และหุ่นยนต์ ได้ทุนพัฒนาผลงาน 300,000 บาท และทุนการศึกษาให้นักศึกษา 8,000 บาท",
+    medal: "gold",
+  },
+  // ---- ระดับภาค ครั้งที่ 35 (ปีการศึกษา 2568) ----
+  { id: "r-data-analytics-35", level: "regional", event: REGIONAL_EVENT, academicYear: "2568", skill: "ทักษะการวิเคราะห์ข้อมูล", programSlug: "information-technology", educationLevel: "ปวช.", award: "รองชนะเลิศอันดับ 1", medal: "silver" },
+  // ข่าวไม่ระบุแผนกของทีม (ทักษะนี้อาจเป็นของแผนกไฟฟ้าหรือเครื่องทำความเย็นฯ) จึงไม่ผูกกับแผนก
+  { id: "r-air-conditioner-35", level: "regional", event: REGIONAL_EVENT, academicYear: "2568", skill: "ทักษะการติดตั้งเครื่องปรับอากาศ", educationLevel: "ปวช.", award: "รองชนะเลิศอันดับ 2", medal: "bronze" },
+  // ข่าวเขียนแค่ "งานแข่งขันทักษะวิชาชีพ ครั้งที่ 35" ลงวันเดียวกับข่าวระดับภาคอีก 2 ข่าว จึงจัดเป็นระดับภาค
+  { id: "r-body-paint-35", level: "regional", event: REGIONAL_EVENT, academicYear: "2568", skill: "ทักษะเทคโนโลยีอุตสาหกรรมตัวถังและสีรถยนต์", programSlug: "automotive", educationLevel: "ปวส.", award: "ชนะเลิศ", medal: "gold" },
   // ---- ระดับสถานศึกษา ปีการศึกษา 2569 (แผนกเทคโนโลยีสารสนเทศ) ----
   { id: "s-hr-1", level: "school", event: SCHOOL_EVENT, academicYear: "2569", skill: "การพัฒนาระบบประเมินบุคลากรด้วยระบบเทคโนโลยีสารสนเทศสมัยใหม่", category: "สาขาเทคโนโลยีสารสนเทศ", programSlug: "information-technology", educationLevel: "ปวช.", award: "ชนะเลิศ", medal: "gold", score: 94, teamSize: 4 },
   { id: "s-hr-2", level: "school", event: SCHOOL_EVENT, academicYear: "2569", skill: "การพัฒนาระบบประเมินบุคลากรด้วยระบบเทคโนโลยีสารสนเทศสมัยใหม่", category: "สาขาเทคโนโลยีสารสนเทศ", programSlug: "information-technology", educationLevel: "ปวช.", award: "รองชนะเลิศอันดับ 1", medal: "silver", score: 77, teamSize: 4 },

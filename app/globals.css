@@ -1826,15 +1826,16 @@ body.new-year-theme {
   color: #10233e !important;
 }
 
-#site-main article:not(.college-journey__step) input:not([type="checkbox"]):not([type="radio"]),
-#site-main [class*="rounded-2xl"][class*="bg-white"] input:not([type="checkbox"]):not([type="radio"]),
-#site-main [class*="rounded-3xl"][class*="bg-white"] input:not([type="checkbox"]):not([type="radio"]),
+/* ช่องที่ตั้งใจให้โปร่งใส (bg-transparent) อยู่ในกล่องของตัวเองแล้ว เช่น ช่องพิมพ์ในหน้าแชทเสียง — ไม่บังคับพื้นขาว */
+#site-main article:not(.college-journey__step) input:not([type="checkbox"]):not([type="radio"]):not(.bg-transparent),
+#site-main [class*="rounded-2xl"][class*="bg-white"] input:not([type="checkbox"]):not([type="radio"]):not(.bg-transparent),
+#site-main [class*="rounded-3xl"][class*="bg-white"] input:not([type="checkbox"]):not([type="radio"]):not(.bg-transparent),
 #site-main article:not(.college-journey__step) select,
 #site-main [class*="rounded-2xl"][class*="bg-white"] select,
 #site-main [class*="rounded-3xl"][class*="bg-white"] select,
-#site-main article:not(.college-journey__step) textarea,
-#site-main [class*="rounded-2xl"][class*="bg-white"] textarea,
-#site-main [class*="rounded-3xl"][class*="bg-white"] textarea {
+#site-main article:not(.college-journey__step) textarea:not(.bg-transparent),
+#site-main [class*="rounded-2xl"][class*="bg-white"] textarea:not(.bg-transparent),
+#site-main [class*="rounded-3xl"][class*="bg-white"] textarea:not(.bg-transparent) {
   background: #f8fbff;
   color: #10233e;
 }

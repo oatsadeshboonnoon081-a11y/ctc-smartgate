@@ -1,7 +1,14 @@
+"use client";
+
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import AppIcon from "@/components/AppIcon";
 
 export default function VoiceChatLauncher() {
+  const pathname = usePathname();
+  // อยู่ในหน้าแชทเสียงแล้ว ไม่ต้องมีปุ่มลอยพาไปหน้าเดิม (และเคยบังปุ่ม "ส่ง")
+  if (pathname === "/voice-chat") return null;
+
   return (
     <Link
       href="/voice-chat"

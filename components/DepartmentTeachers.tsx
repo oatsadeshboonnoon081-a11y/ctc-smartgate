@@ -82,6 +82,11 @@ export default function DepartmentTeachers({
               </div>
 
               <div className="flex min-h-28 flex-col items-center px-1 pb-1 pt-4">
+                {teacher.role && (
+                  <span className="mb-1.5 rounded-full bg-accent px-2.5 py-0.5 text-[11px] font-bold leading-5 text-[#10233e] sm:text-xs">
+                    {teacher.role}
+                  </span>
+                )}
                 <h3 className="text-sm font-bold leading-6 text-brand-dark sm:text-base">{teacher.name}</h3>
                 <p className="mt-1 text-xs font-semibold leading-5 text-brand sm:text-sm">{teacher.title}</p>
               </div>
@@ -130,7 +135,9 @@ export default function DepartmentTeachers({
                   </div>
                 )}
               </div>
-              <p className="mt-5 text-sm font-semibold text-brand">{department}</p>
+              <p className="mt-5 text-sm font-semibold text-brand">
+                {selectedTeacher.role ? `${selectedTeacher.role} · ${department}` : department}
+              </p>
               <h2 id={titleId} className="mt-2 text-2xl font-bold leading-relaxed text-brand-dark">
                 {selectedTeacher.name}
               </h2>

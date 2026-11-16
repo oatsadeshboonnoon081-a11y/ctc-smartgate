@@ -49,11 +49,11 @@ export default function AdmissionPage() {
           { label: "ปวส. เปิดรับ", value: higherVocational },
           { label: "รวมทั้งหมด", value: vocational + higherVocational },
         ].map((stat) => (
-          <div key={stat.label} className="rounded-2xl border border-border-subtle bg-surface/60 p-4 text-center sm:p-6">
+          <div key={stat.label} className="rounded-2xl border border-border-subtle bg-surface/60 px-2 py-4 text-center sm:p-6">
             <dt className="text-xs font-semibold text-foreground/60 sm:text-sm">{stat.label}</dt>
-            <dd className="mt-1 text-2xl font-extrabold text-accent tabular-nums sm:text-4xl">
+            <dd className="mt-1 text-xl font-extrabold text-accent tabular-nums sm:text-4xl">
               {stat.value.toLocaleString("th-TH")}
-              <span className="ml-1 text-xs font-semibold text-foreground/60 sm:text-sm">คน</span>
+              <span className="block text-xs font-semibold text-foreground/60 sm:ml-1 sm:inline sm:text-sm">คน</span>
             </dd>
           </div>
         ))}

@@ -16,10 +16,10 @@ const MAIN_CONTACTS: ContactItem[] = [
 ];
 
 const SOCIAL_CONTACTS: ContactItem[] = [
-  { emoji: "📘", label: "Facebook", value: college.facebook },
-  { emoji: "💬", label: "LINE OA", value: college.lineOA },
-  { emoji: "▶️", label: "YouTube", value: college.youtube },
-  { emoji: "🎵", label: "TikTok", value: college.tiktok },
+  { emoji: "📘", label: "Facebook", value: college.facebook, href: college.facebookUrl },
+  { emoji: "💬", label: "LINE OA", value: college.lineOA, href: college.lineUrl },
+  { emoji: "▶️", label: "YouTube", value: college.youtube, href: college.youtubeUrl },
+  { emoji: "🎵", label: "TikTok", value: college.tiktok, href: college.tiktokUrl },
   { emoji: "🌐", label: "เว็บไซต์ทางการ", value: college.officialWebsite, href: college.officialWebsite },
 ];
 
@@ -30,7 +30,7 @@ function ContactValue({ item }: { item: ContactItem }) {
     <a
       href={item.href}
       {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-      className="break-all font-semibold text-sky-300 hover:underline"
+      className="break-words font-semibold text-sky-300 hover:underline"
     >
       {item.value}
     </a>

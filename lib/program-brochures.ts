@@ -347,7 +347,7 @@ export const programBrochures: Record<string, ProgramBrochure> = {
     ],
     contacts: [
       { name: "ครูประภัสสร อนิลบล", phone: "089-626-0273", year: "ไม่ระบุ" },
-      { name: "ครูรำไพ อมรเจริญกูล", phone: "085-203-9646", year: "ไม่ระบุ" },
+      { name: "ครูรำไพ อมรเจริญกุล", phone: "085-203-9646", year: "ไม่ระบุ" },
       { name: "ครูนันท์นภัส คำวชิรพิทักษ์", phone: "094-393-2353", year: "ไม่ระบุ" },
     ],
     notes: [

@@ -32,7 +32,7 @@ export default async function AdminPage() {
         <div className="flex gap-3">
           <Link
             href="/admin/print"
-            className="button-motion rounded-full border border-brand/20 bg-white px-4 py-2 text-sm font-semibold text-brand shadow-sm hover:bg-surface"
+            className="button-motion rounded-full border border-brand/20 bg-white px-4 py-2 text-sm font-semibold text-brand-dark shadow-sm hover:bg-surface"
           >
             🖨️ ส่งออก PDF
           </Link>

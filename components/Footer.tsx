@@ -69,8 +69,18 @@ export default function Footer() {
                 {college.email}
               </a>
             </li>
-            <li><AppIcon emoji="📘" /> {college.facebook}</li>
-            <li><AppIcon emoji="💬" spaced /> Line OA: {college.lineOA}</li>
+            <li>
+              <AppIcon emoji="📘" />{" "}
+              <a href={college.facebookUrl} target="_blank" rel="noopener noreferrer" className="hover:text-accent">
+                {college.facebook}
+              </a>
+            </li>
+            <li>
+              <AppIcon emoji="💬" spaced />{" "}
+              <a href={college.lineUrl} target="_blank" rel="noopener noreferrer" className="hover:text-accent">
+                Line OA: {college.lineOA}
+              </a>
+            </li>
           </ul>
         </div>
       </div>

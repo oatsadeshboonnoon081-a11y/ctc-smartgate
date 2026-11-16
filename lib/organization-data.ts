@@ -28,10 +28,11 @@ export const executives: Executive[] = [
     photo: "/executives/deputy-academic.jpg",
   },
   {
-    name: "นายปรีชา อาวรณ์",
-    title: "รองผู้อำนวยการ ฝ่ายบริหารทรัพยากร",
-    phone: "083-0261596",
-    email: "deputy.management@ccollege.ac.th",
+    // ฝ่ายและเบอร์ตามรายชื่อบุคลากรที่ผู้ดูแลยืนยัน (16 พ.ย. 2569) — เว็บวิทยาลัยเขียนฝ่ายบริหารทรัพยากร เบอร์ 083-0261596
+    // เอาอีเมล deputy.management@ccollege.ac.th (อีเมลประจำฝ่ายบริหารทรัพยากร) ออก เพราะไม่ใช่ฝ่ายนี้แล้ว
+    name: "นายปรีชา อารีวงษ์",
+    title: "รองผู้อำนวยการ ฝ่ายพัฒนากิจการนักเรียนนักศึกษา",
+    phone: "083-0261593",
     photo: "/executives/deputy-management.jpg",
   },
   {
@@ -41,10 +42,4 @@ export const executives: Executive[] = [
     email: "deputy.activity@ccollege.ac.th",
     photo: "/executives/deputy-activity.jpg",
   },
-];
-
-export const organizationPlaceholders = [
-  { title: "กลุ่มงาน / หน่วยงาน", icon: "🏢" },
-  { title: "หัวหน้าแผนก / ผู้รับผิดชอบ", icon: "👤" },
-  { title: "บุคลากรในสังกัด", icon: "👥" },
 ];

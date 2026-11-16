@@ -138,7 +138,7 @@ export default function AdminDashboard({ stats }: { stats: ApplicationStats }) {
             <span>วันนี้</span>
           </div>
           <p className="mt-2 text-xs text-foreground/60">
-            7 วันล่าสุด {last7.toLocaleString("th-TH")} คน · สูงสุด {maxDaily} คน/วัน
+            7 วันล่าสุด {last7.toLocaleString("th-TH")} คน · สูงสุด {Math.max(0, ...stats.daily.map((day) => day.count))} คน/วัน
           </p>
 
           <details className="mt-4 text-sm">

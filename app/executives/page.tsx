@@ -1,7 +1,9 @@
 import Image from "next/image";
+import Link from "next/link";
 import type { Metadata } from "next";
 import { college } from "@/lib/college-data";
-import { executives, organizationPlaceholders } from "@/lib/organization-data";
+import { executives } from "@/lib/organization-data";
+import { personnelSummary, workUnits } from "@/lib/staff-directory";
 import ScrollReveal from "@/components/ScrollReveal";
 
 export const metadata: Metadata = {
@@ -75,6 +77,8 @@ function PersonCard({
   );
 }
 
+const DIVISIONS = [...new Set(workUnits.map((unit) => unit.division))];
+
 export default function ExecutivesPage() {
   const [director, ...deputies] = executives;
 
@@ -110,7 +114,7 @@ export default function ExecutivesPage() {
           <div className="organization-tree-branch">
             <div className="grid gap-5 sm:grid-cols-2 sm:gap-x-6 sm:gap-y-8 lg:grid-cols-4">
               {deputies.map((person, index) => (
-                <ScrollReveal key={person.email} className="h-full" delay={index * 90}>
+                <ScrollReveal key={person.name} className="h-full" delay={index * 90}>
                   <PersonCard person={person} />
                 </ScrollReveal>
               ))}
@@ -123,25 +127,37 @@ export default function ExecutivesPage() {
             <div className="mx-auto max-w-sm rounded-2xl border border-brand/20 bg-white px-5 py-4 text-center shadow-sm">
               <p className="text-xs font-semibold uppercase tracking-wide text-brand">ลำดับถัดไป</p>
               <h2 id="staff-tree-title" className="mt-1 text-lg font-bold text-brand-dark">
-                หน่วยงานและบุคลากร
+                หัวหน้างานแต่ละฝ่าย
               </h2>
             </div>
             <div aria-hidden="true" className="mx-auto h-8 w-px bg-brand/30" />
           </ScrollReveal>
 
-          <div className="grid gap-4 sm:grid-cols-3">
-            {organizationPlaceholders.map((item, index) => (
-              <ScrollReveal key={item.title} delay={index * 90}>
-                <article className="rounded-2xl border border-dashed border-brand/30 bg-white/80 p-5 text-center">
-                  <span aria-hidden="true" className="text-2xl">{item.icon}</span>
-                  <h3 className="mt-2 font-semibold text-brand-dark">{item.title}</h3>
-                  <p className="mt-1 text-xs text-foreground/55">รอข้อมูลเพิ่มเติม</p>
+          {/* หัวหน้างานตามคำสั่งปฏิบัติงานปีการศึกษา 2569 (lib/staff-directory.ts) — แทนกล่อง "รอข้อมูลเพิ่มเติม" เดิม */}
+          <div className="grid gap-4 sm:grid-cols-2">
+            {DIVISIONS.map((division, index) => (
+              <ScrollReveal key={division} className="h-full" delay={index * 90}>
+                <article className="h-full rounded-2xl border border-border-subtle bg-white p-5 shadow-sm">
+                  <h3 className="font-bold text-brand-dark">{division}</h3>
+                  <ul className="mt-3 divide-y divide-border-subtle text-sm">
+                    {workUnits
+                      .filter((unit) => unit.division === division)
+                      .map((unit) => (
+                        <li key={unit.name} className="py-2">
+                          <p className="font-semibold text-brand">{unit.name}</p>
+                          <p className="text-foreground/75">หัวหน้างาน {unit.head ?? "–"}</p>
+                        </li>
+                      ))}
+                  </ul>
                 </article>
               </ScrollReveal>
             ))}
           </div>
-          <p className="mt-4 text-center text-xs leading-6 text-foreground/55">
-            ส่วนนี้เป็นโครงสำหรับเติมรายชื่อและรูปบุคลากรเพิ่มเติม เมื่อได้รับข้อมูลแล้วจะจัดลำดับผังให้ต่อเนื่องกัน
+          <p className="mt-4 text-center text-xs leading-6 text-foreground/60">
+            ตามคำสั่งปฏิบัติงานประจำปีการศึกษา 2569 · บุคลากรทั้งหมด {personnelSummary.total.toLocaleString("th-TH")} คน (ข้อมูล ณ {personnelSummary.asOf}) ·{" "}
+            <Link href="/teachers" className="font-semibold text-sky-300 hover:underline">
+              ดูครูทุกแผนก
+            </Link>
           </p>
         </section>
       </div>

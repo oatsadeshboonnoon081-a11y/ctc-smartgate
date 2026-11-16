@@ -10,6 +10,7 @@ import WelcomePopup from "@/components/WelcomePopup";
 import { Armchair, Briefcase, GraduationCap } from "lucide-react";
 import { admission, admissionQuotaRows, college, getAdmissionQuotaTotals, programs } from "@/lib/college-data";
 import AppIcon from "@/components/AppIcon";
+import ApplicantCount from "@/components/ApplicantCount";
 
 const FEATURED_PROGRAMS = programs.slice(0, 4);
 
@@ -50,46 +51,8 @@ export default function HomePage() {
       <div className="mx-auto max-w-6xl px-4 pt-6 sm:px-6 sm:pt-8">
         <AdmissionCountdownBanner />
       </div>
-      <nav aria-label="ทางลัดหน้าแรก" className="mx-auto grid max-w-6xl gap-3 px-4 py-5 sm:grid-cols-3 sm:px-6">
-        {[
-          {
-            href: "/admission",
-            icon: "📝",
-            title: "สมัครเรียน",
-            description: "ดูขั้นตอนและข้อมูลการสมัคร",
-          },
-          {
-            href: "/quiz",
-            icon: "🧭",
-            title: "สาขาไหนเหมาะกับฉัน?",
-            description: "ทำแบบทดสอบ 1 นาที",
-          },
-          {
-            href: "/contact",
-            icon: "📍",
-            title: "ติดต่อวิทยาลัย",
-            description: "สอบถามข้อมูลและการเดินทาง",
-          },
-        ].map((item) => (
-          <ScrollReveal key={item.href} delay={item.href === "/admission" ? 0 : item.href === "/quiz" ? 90 : 180}>
-            <Link
-              href={item.href}
-              className="group flex items-center gap-3 rounded-2xl border border-white/90 bg-white/80 p-3.5 shadow-sm shadow-brand-dark/5 backdrop-blur transition-all hover:-translate-y-0.5 hover:border-brand/20 hover:bg-white hover:shadow-md sm:p-4"
-            >
-              <span aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-surface text-xl transition-transform group-hover:scale-105">
-                <AppIcon emoji={item.icon} />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block font-bold text-brand-dark">{item.title}</span>
-                <span className="mt-0.5 block text-xs text-foreground/60 sm:text-sm">{item.description}</span>
-              </span>
-              <span aria-hidden="true" className="text-lg text-brand/60 transition-transform group-hover:translate-x-1 group-hover:text-brand">
-                →
-              </span>
-            </Link>
-          </ScrollReveal>
-        ))}
-      </nav>
+      {/* ยอดผู้สมัครเรียนจากรายงานระบบรับสมัคร สอศ. (lib/applicant-report.ts) */}
+      <ApplicantCount />
 
 
       <section className="relative isolate overflow-hidden bg-brand-dark text-white">
@@ -155,11 +118,13 @@ export default function HomePage() {
             </p>
             <div className="mt-6 grid grid-cols-2 gap-3">
               <div className="rounded-2xl bg-white/10 p-4">
-                <p className="text-2xl font-bold">{programs.length}+</p>
-                <p className="mt-1 text-xs text-white/75">สาขาวิชาที่เปิดสอน</p>
+                <p className="text-2xl font-bold">{programs.length}</p>
+                <p className="mt-1 text-xs text-white/75">แผนกวิชาที่เปิดรับสมัคร</p>
               </div>
               <div className="rounded-2xl bg-white/10 p-4">
-                <p className="text-2xl font-bold">ปวช. - ปริญญาตรี</p>
+                <p className="text-xl font-bold sm:text-2xl">
+                  <span className="inline-block whitespace-nowrap">ปวช. -</span> <span className="inline-block whitespace-nowrap">ปริญญาตรี</span>
+                </p>
                 <p className="mt-1 text-xs text-white/75">ระดับการศึกษา</p>
               </div>
             </div>
@@ -179,7 +144,7 @@ export default function HomePage() {
                 รู้จักวิทยาลัยเทคนิคชัยภูมิ
               </h2>
               <p className="mx-auto mt-3 max-w-2xl text-sm leading-7 text-sky-100/75">
-                สถานศึกษาอาชีวะที่ผลิตกำลังคนสายช่างและพาณิชย์ของจังหวัดชัยภูมิมากว่า 87 ปี เรียนจริง ปฏิบัติจริง พร้อมต่อยอดสู่อาชีพ
+                สถานศึกษาอาชีวะที่ผลิตกำลังคนสายช่างและพาณิชย์ของจังหวัดชัยภูมิมากกว่า 87 ปี เรียนจริง ปฏิบัติจริง พร้อมต่อยอดสู่อาชีพ
               </p>
             </div>
           </ScrollReveal>
@@ -204,7 +169,7 @@ export default function HomePage() {
                     </span>
                     <span className="mt-3 text-2xl font-extrabold leading-none text-amber-300 sm:text-3xl">
                       {stat.value.toLocaleString("th-TH")}
-                      <span className="ml-1 text-sm font-bold text-amber-200/90">{stat.unit}</span>
+                      <span className="ml-1 inline-block text-sm font-bold text-amber-200/90">{stat.unit}</span>
                     </span>
                     <span className="mt-2 text-xs leading-5 text-sky-100/75">{stat.label}</span>
                   </Link>
@@ -372,7 +337,7 @@ export default function HomePage() {
               </div>
               <div className="mt-4 flex flex-wrap items-center justify-center gap-2 rounded-2xl border border-amber-100 bg-white px-4 py-3 text-center">
                 <span aria-hidden="true"><AppIcon emoji="✨" /></span>
-                <span className="text-xs font-bold text-brand-dark">2 รางวัลชนะเลิศเหรียญทองระดับชาติ</span>
+                <span className="text-xs font-bold text-brand-dark">2 รางวัลชนะเลิศเหรียญทองระดับชาติ จากงาน อวท. ครั้งที่ 34</span>
               </div>
             </div>
           </ScrollReveal>

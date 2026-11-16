@@ -9,6 +9,14 @@ import { isThaiSpeechActive } from "@/lib/thai-tts";
 // Sleep mode (โหมดพักหน้าจอ): ไม่มีการแตะ/ขยับเมาส์/กดแป้นพิมพ์ครบ 5 นาที → ขึ้นรูปรับสมัครของแต่ละแผนกเลื่อนวนเต็มจอ
 // แตะหน้าจอ ขยับเมาส์ หรือกดปุ่มใดก็ได้ เพื่อกลับมาใช้งานต่อ
 // ทดสอบเร็ว ๆ ได้ด้วย ?sleep=<วินาที> เช่น ?sleep=10 (จำไว้จนปิดแท็บ)
+// สั่งเข้าโหมดทันที: เปิดลิงก์ ?sleep=now หรือกดโลโก้บนแถบเมนูค้างไว้ 3 วินาที (components/Navbar.tsx)
+export const SLEEP_NOW_EVENT = "ctc-sleep-now";
+
+/** สั่งเข้า Sleep mode ทันที (เรียกจาก component อื่นได้) */
+export function requestSleepNow() {
+  window.dispatchEvent(new Event(SLEEP_NOW_EVENT));
+}
+
 const IDLE_MS = 5 * 60 * 1000;
 const SLIDE_MS = 7000;
 const CHECK_MS = 1000;
@@ -16,7 +24,9 @@ const CHECK_MS = 1000;
 const WAKE_MOVE_PX = 12;
 const FADE_OUT_MS = 450;
 
-const ACTIVITY_EVENTS = ["pointerdown", "pointermove", "keydown", "wheel", "touchstart", "scroll"] as const;
+// ไม่นับ "scroll" — เบราว์เซอร์ยิงเองได้ตอนหน้าจอเปลี่ยนขนาด (เช่น กด F11) การเลื่อนจริงมี wheel/touch/คีย์บอร์ดอยู่แล้ว
+// pointermove ของเมาส์นับแยก (ด้านล่าง) เฉพาะที่ขยับจริงเกิน WAKE_MOVE_PX
+const ACTIVITY_EVENTS = ["pointerdown", "keydown", "wheel", "touchstart"] as const;
 
 function readIdleMs() {
   try {
@@ -40,6 +50,7 @@ export default function SleepMode() {
   const asleepRef = useRef(false);
 
   const fallAsleep = useCallback(() => {
+    if (asleepRef.current) return;
     asleepRef.current = true;
     setLeaving(false);
     setAsleep(true);
@@ -73,7 +84,22 @@ export default function SleepMode() {
     const onActivity = () => {
       if (!asleepRef.current) lastActivityRef.current = Date.now();
     };
+    // เมาส์ค้างอยู่บนหน้าเว็บ (เช่น เต็มจอ F11) เซนเซอร์สั่นนิดเดียว หรือเบราว์เซอร์ยิง pointermove เอง
+    // ตอนของใต้เมาส์ขยับ (สไลด์/แอนิเมชัน) — ถ้านับหมด ตัวจับเวลาจะถูกรีเซ็ตตลอดและไม่เคยหลับ
+    let lastMouse: { x: number; y: number } | null = null;
+    const onPointerMove = (event: PointerEvent) => {
+      if (event.pointerType !== "mouse") return onActivity();
+      if (!lastMouse) {
+        lastMouse = { x: event.clientX, y: event.clientY };
+        return;
+      }
+      if (Math.abs(event.clientX - lastMouse.x) + Math.abs(event.clientY - lastMouse.y) > WAKE_MOVE_PX) {
+        lastMouse = { x: event.clientX, y: event.clientY };
+        onActivity();
+      }
+    };
     ACTIVITY_EVENTS.forEach((type) => window.addEventListener(type, onActivity, { capture: true, passive: true }));
+    window.addEventListener("pointermove", onPointerMove, { capture: true, passive: true });
     const timer = window.setInterval(() => {
       if (asleepRef.current) return;
       // AI กำลังพูดอยู่ ถือว่ายังใช้งาน
@@ -83,8 +109,20 @@ export default function SleepMode() {
       }
       if (Date.now() - lastActivityRef.current >= idleMs) fallAsleep();
     }, CHECK_MS);
+    window.addEventListener(SLEEP_NOW_EVENT, fallAsleep);
+
+    // ?sleep=now — เข้าโหมดทันที แล้วลบออกจากลิงก์ รีเฟรชหน้าจะได้ไม่หลับซ้ำ
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("sleep") === "now") {
+      url.searchParams.delete("sleep");
+      window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
+      fallAsleep();
+    }
+
     return () => {
       ACTIVITY_EVENTS.forEach((type) => window.removeEventListener(type, onActivity, { capture: true }));
+      window.removeEventListener("pointermove", onPointerMove, { capture: true });
+      window.removeEventListener(SLEEP_NOW_EVENT, fallAsleep);
       window.clearInterval(timer);
     };
   }, [disabled, fallAsleep]);
@@ -178,34 +216,20 @@ function SleepScreen({ slides, leaving, onWake }: { slides: SleepSlide[]; leavin
         </div>
       )}
 
-      {/* แถบบน: โลโก้ + นาฬิกา */}
-      <div className="pointer-events-none absolute left-0 right-0 top-0 flex items-start justify-between gap-4 bg-gradient-to-b from-slate-950/80 to-transparent p-5 sm:p-8">
-        <div className="flex items-center gap-3">
-          <Image src="/college-logo.png" alt="" width={56} height={56} className="h-12 w-12 rounded-full bg-white/90 p-1 sm:h-14 sm:w-14" />
-          <div className="leading-tight">
-            <p className="text-base font-bold sm:text-xl">วิทยาลัยเทคนิคชัยภูมิ</p>
-            <p className="text-xs text-white/70 sm:text-sm">เปิดรับสมัครนักเรียน นักศึกษา ปีการศึกษา 2570</p>
-          </div>
-        </div>
-        <div className="text-right leading-tight">
-          <p className="text-3xl font-bold tabular-nums sm:text-5xl">
-            {now.toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" })}
-          </p>
-          <p className="mt-1 text-xs text-white/70 sm:text-sm">
-            {now.toLocaleDateString("th-TH", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}
-          </p>
-        </div>
+      {/* รูปเต็มจอ — นาฬิกาและป้ายบอกให้แตะเป็นป้ายเล็กโปร่งแสงลอยอยู่มุมจอ ไม่มีแถบทึบบังโปสเตอร์
+          (ชื่อแผนกและโลโก้มีอยู่บนโปสเตอร์แล้ว ชื่อแผนกยังอยู่ใน alt ของรูปสำหรับโปรแกรมอ่านหน้าจอ) */}
+      <div className="pointer-events-none absolute right-3 top-3 rounded-2xl bg-slate-950/45 px-3 py-1.5 text-right leading-tight backdrop-blur-sm sm:right-5 sm:top-5 sm:px-4 sm:py-2">
+        <p className="text-xl font-bold tabular-nums sm:text-3xl">
+          {now.toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" })}
+        </p>
+        <p className="text-[11px] text-white/75 sm:text-xs">
+          {now.toLocaleDateString("th-TH", { weekday: "short", day: "numeric", month: "short", year: "numeric" })}
+        </p>
       </div>
 
-      {/* แถบล่าง: ชื่อแผนก + ปุ่มบอกให้แตะ */}
-      <div className="pointer-events-none absolute bottom-0 left-0 right-0 bg-gradient-to-t from-slate-950/90 via-slate-950/50 to-transparent px-5 pb-6 pt-8 text-center sm:px-8 sm:pb-8">
-        {current && (
-          <p key={`name-${step}`} className="sleep-caption text-xl font-bold drop-shadow-lg sm:text-3xl">
-            {current.department}
-          </p>
-        )}
+      <div className="pointer-events-none absolute bottom-3 left-0 right-0 flex flex-col items-center sm:bottom-5">
         {count > 1 && (
-          <div className="mt-3 flex justify-center gap-1.5" aria-hidden="true">
+          <div className="flex justify-center gap-1.5 rounded-full bg-slate-950/35 px-2.5 py-1.5" aria-hidden="true">
             {slides.map((slide, i) => (
               <span
                 key={slide.slug}
@@ -214,7 +238,7 @@ function SleepScreen({ slides, leaving, onWake }: { slides: SleepSlide[]; leavin
             ))}
           </div>
         )}
-        <p className="sleep-hint mt-4 inline-block rounded-full border border-white/30 bg-white/10 px-5 py-2 text-sm font-semibold sm:text-base">
+        <p className="sleep-hint mt-2 inline-block rounded-full border border-white/25 bg-slate-950/45 px-4 py-1.5 text-xs font-semibold backdrop-blur-sm sm:text-sm">
           👆 แตะหน้าจอเพื่อเริ่มใช้งาน
         </p>
       </div>
@@ -227,8 +251,8 @@ function SlideLayer({ slide, className, eager = false }: { slide: SleepSlide; cl
     <div className={`sleep-slide absolute left-0 top-0 h-full w-full overflow-hidden ${className}`}>
       {/* พื้นหลังเบลอจากรูปเดียวกัน เติมขอบจอเวลาสัดส่วนรูปไม่ตรงจอ */}
       <Image src={slide.src} alt="" fill sizes="100vw" loading={eager ? "eager" : "lazy"} className="sleep-slide-backdrop object-cover" />
-      {/* เว้นที่บน-ล่างให้แถบนาฬิกาและชื่อแผนก จะได้ไม่บังข้อความบนโปสเตอร์ */}
-      <div className="absolute bottom-36 left-4 right-4 top-24 sm:bottom-44 sm:left-8 sm:right-8 sm:top-32">
+      {/* เต็มจอ — รูปรับสมัครเป็น 16:9 เท่าจอ จึงเต็มพอดี จอสัดส่วนอื่นจะเห็นพื้นหลังเบลอที่ขอบแทนการตัดรูป */}
+      <div className="absolute inset-0">
         <Image
           src={slide.src}
           alt={`เปิดรับสมัคร ${slide.department}`}

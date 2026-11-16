@@ -5,6 +5,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef } from "react";
 import AppIcon, { ProgramGlyph } from "@/components/AppIcon";
+import { requestSleepNow } from "@/components/SleepMode";
+
+// กดโลโก้ค้างไว้เท่านี้ (ms) เพื่อเข้า Sleep mode ทันที — ใช้ตอนสาธิตบนแท็บเล็ต
+const LOGO_HOLD_MS = 3000;
 
 /*
  * เมนูใช้งานได้แม้ JavaScript ไม่ทำงาน (เครื่องเก่ามาก):
@@ -73,6 +77,23 @@ export default function Navbar({
   const pathname = usePathname();
   const NAV_ITEMS = buildNavItems(programLinks);
   const mobileRef = useRef<HTMLDetailsElement>(null);
+  const holdTimerRef = useRef<number | null>(null);
+  // กดค้างจนเข้า Sleep mode แล้ว — ไม่ต้องพาไปหน้าแรกตอนปล่อยนิ้ว
+  const heldRef = useRef(false);
+
+  const startLogoHold = () => {
+    heldRef.current = false;
+    if (holdTimerRef.current !== null) window.clearTimeout(holdTimerRef.current);
+    holdTimerRef.current = window.setTimeout(() => {
+      holdTimerRef.current = null;
+      heldRef.current = true;
+      requestSleepNow();
+    }, LOGO_HOLD_MS);
+  };
+  const cancelLogoHold = () => {
+    if (holdTimerRef.current !== null) window.clearTimeout(holdTimerRef.current);
+    holdTimerRef.current = null;
+  };
 
   // ปิดเมนูมือถือ และเมนูย่อยที่เปิดค้าง หลังกดลิงก์ (ถ้ามี JS)
   const closeMobile = () => {
@@ -92,7 +113,22 @@ export default function Navbar({
   return (
     <header className="new-year-header sticky top-0 z-40 border-b border-border-subtle bg-white/90 shadow-sm backdrop-blur-md print:hidden">
       <div className="relative mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
-        <Link href="/" className="flex shrink-0 items-center gap-3">
+        <Link
+          href="/"
+          className="flex shrink-0 select-none items-center gap-3 [-webkit-touch-callout:none]"
+          onPointerDown={startLogoHold}
+          onPointerUp={cancelLogoHold}
+          onPointerLeave={cancelLogoHold}
+          onPointerCancel={cancelLogoHold}
+          // กดค้างบนแท็บเล็ตจะเปิดเมนูของเบราว์เซอร์ (บันทึกรูป/เปิดลิงก์) — ปิดไว้
+          onContextMenu={(event) => event.preventDefault()}
+          onClick={(event) => {
+            if (heldRef.current) {
+              event.preventDefault();
+              heldRef.current = false;
+            }
+          }}
+        >
           <Image
             src="/college-logo.png"
             alt={`ตราสัญลักษณ์ ${collegeName}`}
@@ -100,6 +136,7 @@ export default function Navbar({
             height={40}
             className="h-10 w-10 shrink-0 drop-shadow-sm"
             loading="eager"
+            draggable={false}
           />
           <span className="leading-tight">
             <span className="block text-sm font-semibold text-brand-dark sm:text-base">{collegeName}</span>

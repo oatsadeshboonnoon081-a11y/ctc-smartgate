@@ -32,7 +32,7 @@ export default function ProgramsPage() {
       </Link>
 
       <PageHeader
-        eyebrow={`${programs.length} สาขาวิชา · ปวช. และ ปวส.`}
+        eyebrow={`${programs.length} แผนกวิชา · ปวช. และ ปวส.`}
         title="สาขาวิชาที่เปิดสอน"
         description={`${college.name} เปิดสอนหลักสูตรประกาศนียบัตรวิชาชีพ (ปวช.) และประกาศนียบัตรวิชาชีพชั้นสูง (ปวส.) ครอบคลุมสายช่างอุตสาหกรรมและสายบริหารธุรกิจ`}
       >
