@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="1480" viewBox="0 0 840 1480">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#111111"/>
+    </marker>
+    <style>
+      .label { font-family: "Leelawadee UI", "Tahoma", "TH SarabunPSK", sans-serif; font-size: 24px; fill: #111111; text-anchor: middle; }
+      .small { font-family: "Leelawadee UI", "Tahoma", "TH SarabunPSK", sans-serif; font-size: 21px; fill: #111111; text-anchor: middle; }
+      .shape { fill: #ffffff; stroke: #111111; stroke-width: 2.2; }
+      .line { fill: none; stroke: #111111; stroke-width: 2.2; marker-end: url(#arrow); }
+    </style>
+  </defs>
+
+  <rect x="0" y="0" width="840" height="1480" fill="#ffffff"/>
+
+  <!-- 1. Start Oval -->
+  <ellipse cx="480" cy="70" rx="135" ry="42" class="shape"/>
+  <text x="480" y="77" class="label">เริ่มต้น</text>
+  <line x1="480" y1="112" x2="480" y2="165" class="line"/>
+
+  <!-- 2. Box 1 -->
+  <rect x="230" y="168" width="500" height="90" rx="16" ry="16" class="shape"/>
+  <text x="480" y="220" class="label">ออกแบบโครงสร้างและวงจรหุ่นยนต์น้องดอกกระเจียว</text>
+  <line x1="480" y1="258" x2="480" y2="312" class="line"/>
+
+  <!-- 3. Box 2 -->
+  <rect x="230" y="315" width="500" height="96" rx="16" ry="16" class="shape"/>
+  <text x="480" y="352" class="label">ประกอบตัวหุ่นยนต์</text>
+  <text x="480" y="387" class="label">(ESP32-S3 + จอ TFT + ไมโครโฟน/ลำโพง)</text>
+  <line x1="480" y1="411" x2="480" y2="465" class="line"/>
+
+  <!-- 4. Box 3 -->
+  <rect x="230" y="468" width="500" height="90" rx="16" ry="16" class="shape"/>
+  <text x="480" y="520" class="label">เตรียมชุดข้อมูลวิทยาลัยสำหรับหุ่นยนต์</text>
+  <line x1="480" y1="558" x2="480" y2="612" class="line"/>
+
+  <!-- 5. Box 4 -->
+  <rect x="230" y="615" width="500" height="90" rx="16" ry="16" class="shape"/>
+  <text x="480" y="667" class="label">นำข้อมูลเข้า AI หุ่นยนต์และตั้งค่า Wi-Fi</text>
+  <line x1="480" y1="705" x2="480" y2="758" class="line"/>
+
+  <!-- 6. Connector Circle -->
+  <circle cx="480" cy="785" r="24" class="shape"/>
+  <line x1="480" y1="809" x2="480" y2="862" class="line"/>
+
+  <!-- 7. Decision Diamond -->
+  <polygon points="480,865 620,975 480,1085 340,975" class="shape"/>
+  <text x="480" y="965" class="label">ทดสอบการทำงาน</text>
+  <text x="480" y="1000" class="label">และเสียงพูดหุ่นยนต์</text>
+
+  <!-- Not Pass branch (Left) -->
+  <polyline points="340,975 215,975 215,1035" class="line"/>
+  <text x="278" y="960" class="small">ไม่ผ่าน</text>
+
+  <!-- Fix box -->
+  <rect x="95" y="1038" width="240" height="72" rx="14" ry="14" class="shape"/>
+  <text x="215" y="1081" class="label">แก้ไขปรับปรุง</text>
+
+  <!-- Loop back to Box 4 -->
+  <polyline points="215,1110 215,1210 55,1210 55,660 227,660" class="line"/>
+
+  <!-- Pass branch (Right -> End) -->
+  <polyline points="620,975 745,975 745,1265 480,1265 480,1322" class="line"/>
+  <text x="682" y="960" class="small">ผ่าน</text>
+
+  <!-- 8. End Terminator -->
+  <ellipse cx="480" cy="1368" rx="135" ry="42" class="shape"/>
+  <text x="480" y="1375" class="label">เสร็จสิ้น</text>
+</svg>

@@ -261,6 +261,10 @@ export async function POST(req: Request) {
   const latestQuestion = messages[messages.length - 1].content;
   const contextQuery = getContextQuery(messages, latestQuestion);
 
+  if ((process.env.VERCEL || process.env.RENDER) && !process.env.OLLAMA_BASE_URL) {
+    return new Response(AI_UNAVAILABLE_MESSAGE, { status: 502 });
+  }
+
   let ollamaRes: Response;
   try {
     ollamaRes = await fetch(`${OLLAMA_BASE_URL}/api/chat`, {

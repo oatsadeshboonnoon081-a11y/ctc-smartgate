@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { Users } from "lucide-react";
 import PageHeader from "@/components/PageHeader";
 import ProgramIcon from "@/components/ProgramIcon";
 import { ProgramPromoThumb } from "@/components/ProgramPromo";
 import { college, programGroups, programs } from "@/lib/college-data";
+import { applicantReports, reportTotalsByDepartment } from "@/lib/applicant-report";
 import AppIcon from "@/components/AppIcon";
 
 export const metadata: Metadata = {
@@ -12,6 +14,10 @@ export const metadata: Metadata = {
 };
 
 export default function ProgramsPage() {
+  const applicantTotals = reportTotalsByDepartment();
+  const reportDates = [...new Set(Object.values(applicantReports).flatMap((report) => (report ? [report.asOf] : [])))];
+  const applicantReportDate = reportDates.join(" · ");
+
   return (
     <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
       {/* ป้ายรับสมัคร 2570 — เปลี่ยนรูปได้ที่ public/programs/promo/admission-banner-2570.png (ไม่ต้อง build ใหม่) */}
@@ -52,6 +58,11 @@ export default function ProgramsPage() {
           </a>
         ))}
       </PageHeader>
+
+      <p className="mx-auto mt-8 max-w-3xl rounded-xl bg-surface px-4 py-3 text-center text-xs leading-5 text-foreground/60">
+        จำนวนผู้สมัครจากรายงานระบบรับสมัคร สอศ. ณ {applicantReportDate} นับจากสาขาอันดับ 1 ·
+        ผู้สมัครที่สมัครหลายแผนกอาจอยู่ในยอดของแต่ละแผนก · ไม่ใช่ข้อมูลเรียลไทม์
+      </p>
 
       {programGroups.map((group) => (
         <section key={group.id} id={group.id} aria-labelledby={`${group.id}-title`} className="mt-14 scroll-mt-24">
@@ -97,6 +108,11 @@ export default function ProgramsPage() {
                       </li>
                     ))}
                   </ul>
+
+                  <p className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-brand">
+                    <Users aria-hidden="true" className="h-4 w-4" />
+                    ผู้สมัคร {(applicantTotals[program.slug] ?? 0).toLocaleString("th-TH")} คน
+                  </p>
 
                   <div className="mt-5 flex items-center justify-between border-t border-border-subtle pt-4 text-sm">
                     <span className="text-foreground/60">

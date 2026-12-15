@@ -19,7 +19,7 @@ TOTAL_TIMEOUT_SECONDS = 30
 MAX_ATTEMPTS = 8  # รวมคำขอสำรอง — ลองใหม่เมื่อบริการตอบกลับว่าไม่มีเสียง
 
 # จำเสียงที่สร้างแล้ว ประโยคที่ซ้ำ (เบอร์โทร คำทักทาย) จะตอบได้ทันที
-CACHE_MAX_ENTRIES = 300
+CACHE_MAX_ENTRIES = 1000
 CACHE_MAX_BYTES_PER_ENTRY = 1_000_000
 _cache: "OrderedDict[str, bytes]" = OrderedDict()
 _cache_lock = threading.Lock()

@@ -2,7 +2,7 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   allowedDevOrigins: ["voip-event-fraser-advertise.trycloudflare.com"],
-  output: "standalone",
+  output: process.env.VERCEL || process.env.RENDER ? undefined : "standalone",
   async redirects() {
     return [
       // แผนกที่รวมกันแล้ว — ลิงก์/QR เดิมพาไปหน้าแผนกใหม่

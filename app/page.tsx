@@ -14,6 +14,14 @@ import ApplicantCount from "@/components/ApplicantCount";
 
 const FEATURED_PROGRAMS = programs.slice(0, 4);
 
+// ช่องทางออนไลน์ในกล่อง "ติดต่อสอบถาม" ท้ายหน้า — ปุ่มเล็กแถวเดียว ไม่รก (ลิงก์จาก lib/college-data.ts)
+const SOCIAL_LINKS = [
+  { label: "Facebook", emoji: "📘", href: college.facebookUrl },
+  { label: "LINE", emoji: "💬", href: college.lineUrl },
+  { label: "YouTube", emoji: "▶️", href: college.youtubeUrl },
+  { label: "TikTok", emoji: "🎵", href: college.tiktokUrl },
+];
+
 // ตัวเลขใต้วิดีโอแนะนำ — คำนวณจากข้อมูลจริง แก้ตารางรับสมัคร/ผลงานแล้วตัวเลขเปลี่ยนตามเอง
 const VIDEO_STATS = [
   {
@@ -401,6 +409,22 @@ export default function HomePage() {
               </a>
               <span className="text-white/75">{college.officeHours}</span>
             </div>
+            <ul aria-label="ช่องทางออนไลน์ของวิทยาลัย" className="mt-4 flex flex-wrap gap-2">
+              {SOCIAL_LINKS.map((social) => (
+                <li key={social.label}>
+                  <a
+                    href={social.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`${social.label} ของวิทยาลัย (เปิดในแท็บใหม่)`}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/5 px-3.5 py-2 text-xs font-semibold text-white/90 transition-colors hover:border-accent/60 hover:text-accent"
+                  >
+                    <AppIcon emoji={social.emoji} />
+                    {social.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
           </div>
           </ScrollReveal>
           <ScrollReveal delay={120}>

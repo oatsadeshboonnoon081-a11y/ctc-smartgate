@@ -21,6 +21,10 @@ export async function POST(request: Request) {
     return new Response("ข้อความสำหรับสร้างเสียงไม่ถูกต้อง", { status: 400 });
   }
 
+  if ((process.env.VERCEL || process.env.RENDER) && !process.env.TTS_BASE_URL) {
+    return new Response("เชื่อมต่อบริการเสียงภาษาไทยไม่ได้ กรุณาลองอีกครั้ง", { status: 502 });
+  }
+
   let response: Response;
   try {
     response = await fetch(`${TTS_BASE_URL}/synthesize`, {

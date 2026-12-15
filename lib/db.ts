@@ -17,7 +17,7 @@ export const pool =
     charset: "utf8mb4",
     namedPlaceholders: true,
     waitForConnections: true,
-    connectionLimit: 10,
+    connectionLimit: 25,
   });
 globalForDb.__pool = pool;
 
@@ -68,7 +68,15 @@ const CREATE_TABLE_SQL = `
 // สร้างตารางครั้งแรกที่ใช้งาน — ลองใหม่สักพักถ้า MariaDB ยังเริ่มระบบไม่เสร็จ
 // (ถึงจะมี healthcheck ใน docker-compose แล้ว ก็กันพลาดไว้อีกชั้น)
 let schemaReady: Promise<void> | null = null;
+
+export function isDatabaseConfigured(): boolean {
+  return Boolean(process.env.DB_HOST || process.env.MARIADB_USER);
+}
+
 async function ensureSchema(): Promise<void> {
+  if (!isDatabaseConfigured()) {
+    throw new Error("Database is not configured (missing DB_HOST / MARIADB_USER)");
+  }
   if (!schemaReady) {
     schemaReady = (async () => {
       const maxAttempts = 10;
@@ -77,7 +85,10 @@ async function ensureSchema(): Promise<void> {
           await pool.query(CREATE_TABLE_SQL);
           return;
         } catch (err) {
-          if (attempt === maxAttempts) throw err;
+          if (attempt === maxAttempts) {
+            schemaReady = null;
+            throw err;
+          }
           await new Promise((resolve) => setTimeout(resolve, 2000));
         }
       }

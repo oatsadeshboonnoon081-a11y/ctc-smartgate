@@ -35,26 +35,11 @@ export const metadata: Metadata = {
   },
 };
 
-// เปิดโหมด Lite ก่อนหน้าเว็บแสดงผล เมื่อเป็นเบราว์เซอร์เก่า (ไม่รองรับ aspect-ratio ≈ ก่อน Chrome 88),
-// เครื่อง RAM น้อย/CPU น้อย, ตั้งค่าลดการเคลื่อนไหว หรือเปิดโหมดประหยัดข้อมูล
-// หรือเน็ตช้า (2G) — ถ้ายังไม่เข้าเงื่อนไข จะวัดเฟรมเรต 2 วินาทีหลังโหลดเสร็จ ถ้าต่ำกว่า ~20 fps เปิด Lite ให้เอง
-// (จำผลอัตโนมัติไว้แค่ใน sessionStorage) ผู้ใช้บังคับเองได้ด้วย ?lite=1 หรือ ?lite=0 (จำไว้ใน localStorage)
-// เขียนแบบ ES5 ให้รันบนเครื่องเก่าได้
-const LITE_MODE_SCRIPT = `(function(){try{var d=document.documentElement,n=navigator,s=null,m=location.search.match(/[?&]lite=(0|1)/);
-try{if(m){localStorage.setItem('ctc-lite',m[1]);}s=localStorage.getItem('ctc-lite');}catch(e){}
-var lite;if(s==='1'){lite=true;}else if(s==='0'){lite=false;}else{
-var old=!(window.CSS&&CSS.supports&&CSS.supports('aspect-ratio','1 / 1'));
-var rm=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-var c=n.connection||{};
-lite=old||(n.deviceMemory&&n.deviceMemory<=2)||(n.hardwareConcurrency&&n.hardwareConcurrency<=2)||rm||c.saveData||/(^|-)2g$/.test(c.effectiveType||'');
-if(!lite){try{lite=sessionStorage.getItem('ctc-lite-auto')==='1';}catch(e){}}}
-if(lite){d.className+=' lite';}
-if(!lite&&s===null&&window.requestAnimationFrame){window.addEventListener('load',function(){setTimeout(function(){
-if(document.visibilityState&&document.visibilityState!=='visible'){return;}
-var frames=0,start=0;function tick(t){if(!start){start=t;}frames++;if(t-start<2000){requestAnimationFrame(tick);return;}
-if(document.visibilityState&&document.visibilityState!=='visible'){return;}
-if(frames<40){d.className+=' lite';try{sessionStorage.setItem('ctc-lite-auto','1');}catch(e){}}}
-requestAnimationFrame(tick);},1000);});}
+// เปิดโหมดเต็มรูปแบบ (100%) เป็นค่าเริ่มต้น — ปิดการลดระดับเป็น Lite อัตโนมัติ
+// ผู้ใช้ยังเลือกเปิด/ปิดโหมด Lite เองได้ผ่านปุ่มท้ายหน้า หรือ ?lite=1 / ?lite=0 (จำไว้ใน localStorage)
+const LITE_MODE_SCRIPT = `(function(){try{var d=document.documentElement,s=null,m=location.search.match(/[?&]lite=(0|1)/);
+try{if(m){localStorage.setItem('ctc-lite',m[1]);}s=localStorage.getItem('ctc-lite');sessionStorage.removeItem('ctc-lite-auto');}catch(e){}
+if(s==='1'){d.className+=' lite';}
 }catch(e){}})();`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

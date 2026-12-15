@@ -23,8 +23,19 @@ const SOCIAL_CONTACTS: ContactItem[] = [
   { emoji: "🌐", label: "เว็บไซต์ทางการ", value: college.officialWebsite, href: college.officialWebsite },
 ];
 
+// ภาษาไทยไม่มีช่องว่างระหว่างคำ เบราว์เซอร์เคยตัด "เฟ|ซบุ๊ก" — แยกข้อความในวงเล็บเป็นก้อน ให้ขึ้นบรรทัดใหม่ทั้งก้อน
+function splitParen(value: string) {
+  const i = value.indexOf(" (");
+  if (i < 0) return value;
+  return (
+    <>
+      {value.slice(0, i)} <span className="inline-block">{value.slice(i + 1)}</span>
+    </>
+  );
+}
+
 function ContactValue({ item }: { item: ContactItem }) {
-  if (!item.href) return <span className="break-words text-foreground/85">{item.value}</span>;
+  if (!item.href) return <span className="break-words text-foreground/85">{splitParen(item.value)}</span>;
   const external = item.href.startsWith("http");
   return (
     <a
@@ -32,7 +43,7 @@ function ContactValue({ item }: { item: ContactItem }) {
       {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
       className="break-words font-semibold text-sky-300 hover:underline"
     >
-      {item.value}
+      {splitParen(item.value)}
     </a>
   );
 }

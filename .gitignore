@@ -40,3 +40,10 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# python cache
+__pycache__/
+*.py[cod]
+
+# unpacked docx temp directories
+docs/รายงานโครงงาน/unpacked-*/
